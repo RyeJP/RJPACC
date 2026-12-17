@@ -1,0 +1,34 @@
+# Real financial data: never in git (workspace rules). Made-up test data under tests\ is fine.
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.ofx
+*.qif
+*.qfx
+!tests/**/*.xlsx
+!tests/**/*.csv
+!tests/**/*.ofx
+!tests/**/*.qif
+data/
+
+# Secrets
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Build output and dependencies
+node_modules/
+dist/
+build/
+target/
+coverage/
+
+# Editor and OS
+.vscode/*.log
+Thumbs.db
+.DS_Store
+.claude/settings.local.json
