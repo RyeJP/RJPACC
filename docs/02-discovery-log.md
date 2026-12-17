@@ -50,4 +50,44 @@ Claude agrees: everything else reads from the budget, so it comes first; trackin
 
 **D7. The first version is built in this order: (1) the monthly budget with its three plans (Normal, Frugal, Emergency); (2) tracking actual spending and bills; (3) the reserve → ETF → extra repayment order; (4) the loan, redraw, rates and levy what-ifs; (5) net worth; (6) ETF projections.**
 
-**Status (2026-12-18):** Discovery §1 done: D1–D7 logged, workspace and repo skeleton set up. Waiting on Riley to create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), to reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and to answer the second batch (`04-open-questions.md` Q1–Q5).
+**Superseded status (2026-12-18):** Discovery §1 done: D1–D7 logged, workspace and repo skeleton set up. Waiting on Riley to create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), to reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and to answer the second batch (`04-open-questions.md` Q1–Q5).
+
+## §2: Kind of app, data, matching the spreadsheet, the ING import (2026-12-18)
+
+Batch 2 (Q1–Q5 in `04-open-questions.md`).
+
+### Kind of app (Q1)
+
+Options were (a) an installed app with a window of its own, like FJAMNG, or (b) a page in the browser run by a small program on the PC. Claude leaned to (a), built with web technology like Riley's other apps, since its screens are web pages inside a window and can later become the phone version. Riley: "a"
+
+**D8. RJPACC is an installed PC app with a window of its own, built with web technology (its screens are web pages inside the window), so the same screens can later make the phone version (D4).**
+
+Claude checked the Tauri docs (Context7): Tauri 2, which FJAMNG uses with React and Vite, also builds Android and iOS apps from the same project (`tauri android init`, `tauri ios init`). Claude proposes the same stack as FJAMNG; Riley to confirm (Q12).
+
+### Where the data lives (Q2)
+
+Riley: "On the PC, I will back up onto a USB myself."
+
+**D9. The data lives on the PC only (no cloud). Riley backs it up to a USB drive by hand, so the app keeps all its data in one place that's easy to find and copy.** Whether the app should help (a "back up now" button, a reminder) is Q13.
+
+### Matching the spreadsheet (Q3)
+
+Claude recommended the app reproduce the workbook's numbers exactly, proven by tests on a made-up copy, and import the current workbook once so nothing is retyped. Riley: "Yes"
+
+**D10. The app's maths reproduces the workbook's numbers exactly; tests prove it against a made-up copy of the workbook (never Riley's real one). The app imports Riley's current workbook once (costs, plans, settings, purchase figures), so nothing is retyped.**
+
+### Sorting imported transactions (Q4)
+
+Riley, on sorting imported ING transactions into the spreadsheet's cost list by rules Riley confirms (e.g. "WOOLWORTHS" → Groceries, remembered for next time): "Yes". On which ING accounts: "Orange everyday, though could change in future"
+
+**D11. Imported transactions are sorted into the budget's cost lines by rules Riley confirms; a confirmed rule is remembered and applied to later imports.**
+
+**D12. The first account imported is ING Orange Everyday. Accounts may change later, so the app doesn't assume a single account: each imported transaction records which account it came from.**
+
+### Phone and PC sharing data (Q5)
+
+Claude suggested deciding later, but keeping the data in a form that makes syncing easy. Riley: "As you said."
+
+**D13. How the phone and PC share data is decided once the PC version works. Until then the data is kept in a form that makes syncing easy later.**
+
+**Status (2026-12-18):** Discovery §2 done: D8–D13 logged (installed app, data on the PC with USB backups, the workbook's numbers matched and imported once, ING Orange Everyday with remembered sorting rules, phone sync later). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and answer batch 3 (`04-open-questions.md` Q6, Q8, Q9, Q12, Q14).

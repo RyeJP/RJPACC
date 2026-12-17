@@ -7,6 +7,7 @@ What's particular to this project, in plain words.
 
 - [How Claude's rules files stack up](#how-claudes-rules-files-stack-up)
 - [How the hooks know which workspace they're in](#how-the-hooks-know-which-workspace-theyre-in)
+- [An installed app built with web technology](#an-installed-app-built-with-web-technology)
 - [The money order in the spreadsheet](#the-money-order-in-the-spreadsheet)
 <!-- /contents -->
 
@@ -23,6 +24,10 @@ They add together; the closer one wins if they disagree. That's why the project 
 ## How the hooks know which workspace they're in
 
 The commit check and the session-start summary are **hooks**: small programs that Claude Code runs at set moments (before a command, when a session starts), listed in your Claude settings. They run in every folder, so each one looks at the folder path first and does nothing outside the workspaces it knows. On 2026-12-18 they learnt `C:\RJP_Development` (D2): the session-start one reads `RJP_DOCS\PROJECTS.md` here instead of FJA's, and the commit check also asks about bank-style files here, because a CSV in this workspace is most likely a real bank export. (In FJA, CSVs are often real source files, such as FJALSP's layer standards, so it doesn't ask there.)
+
+## An installed app built with web technology
+
+An app like FJAMNG is two parts in one installer (D8). The **screens** are an ordinary web page (HTML, CSS and JavaScript, here written with React), the same kind of thing a website is made of. The **shell** (Tauri) is a small program that opens a window, shows that page inside it using the web view built into Windows (Edge's engine, WebView2), and does what a web page isn't allowed to: read and write files on the PC, open file pickers, make the installer. Because the screens are just a web page, the same screens can run inside a phone app later: Tauri 2 builds Android and iOS apps from the same project (checked in Tauri's docs, 2026-12-18). Only the shell's phone-specific parts would be new.
 
 ## The money order in the spreadsheet
 
