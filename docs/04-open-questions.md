@@ -53,8 +53,11 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 ## Discovery batch 6 (asked 2026-12-18)
 
 - **Q19. How much ING history to import?** The export covers 2021–2026. All of it (past years become viewable, D15, and the sorting rules get plenty to learn from), or only from a start date (e.g. 1 Jan 2027, the workbook's tracking year)?
+  **Resolved (2026-12-18):** from 1 Jan 2027 (D28).
 - **Q20. Money that isn't spending:** transfers between Riley's own accounts, and international fees with their matching rebates. Should these be left out of budget-vs-actual (shown, but not counted as spending)?
+  **Resolved (2026-12-18):** yes (D29).
 - **Q21. The second person's spending (D27):** one household budget that both people's spending counts against, with each transaction showing whose it is; or a budget each?
+  Riley (2026-12-18): "Would having a and b make sense?" Claude's proposal, awaiting Riley: yes, as "ours, mine, yours". Every budget line, account and income is marked **Shared**, **Riley** or **the partner**. The household view counts everything (a); each person's view shows their own lines plus the shared ones (b). It costs little now: with only Riley, everything is just Riley's or shared. How shared costs are split between two people (half each, or by income) is left until a partner joins.
 
 ## Later
 

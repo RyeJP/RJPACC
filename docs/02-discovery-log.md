@@ -200,4 +200,20 @@ Riley: "Also spending and accounts"
 
 Riley: "Repo has been created." Claude's push failed: its shell can't show the GitHub sign-in prompt, so Riley runs the first push in a VS Code terminal (git then remembers the RyeJP sign-in). Riley: "We can reopen the project in the folder once disco is done." and on the empty `C:\FJA_Development\DEV_RJPACC`: "You can delete once the switch is made at wrap up."
 
-**Status (2026-12-18):** Discovery §5 done: D25–D27 logged, Q14 resolved (ING format). Waiting on Riley: the first push of the repo (one command, in a VS Code terminal) and the last small batch (`04-open-questions.md` Q19–Q21). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
+**Superseded status (2026-12-18):** Discovery §5 done: D25–D27 logged, Q14 resolved (ING format). Waiting on Riley: the first push of the repo (one command, in a VS Code terminal) and the last small batch (`04-open-questions.md` Q19–Q21). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
+
+## §6: History, money that isn't spending, budgets for two (2026-12-18)
+
+Batch 6 (Q19–Q21).
+
+On how much ING history to import (the export covers 2021–2026; Claude suggested all of it), Riley: "Start from Jan 2027."
+
+**D28. Tracking starts on 1 January 2027. The importer skips transactions dated before then, so an export reaching further back can still be imported whole.**
+
+On transfers between Riley's own accounts, and international fees with their matching rebates, being shown but left out of budget vs actual, Riley: "Sure."
+
+**D29. Money that isn't spending (transfers between the household's own accounts, and international transaction fees with their matching rebates) is shown in tracking but left out of budget vs actual.**
+
+On the second person's spending, Claude offered (a) one household budget that both people's spending counts against, each transaction marked as whose it is, or (b) a budget each, suggesting (a). Riley: "Would having a and b make sense?" Claude's answer and proposal are in Q21, awaiting Riley.
+
+**Status (2026-12-18):** Discovery §6: D28–D29 logged. Waiting on Riley: Q21 (Claude's proposal for having both a household budget and one each), and the first push of the repo (one command in a VS Code terminal; Claude's second try also failed for want of the RyeJP sign-in). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
