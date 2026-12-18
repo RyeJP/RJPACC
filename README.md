@@ -6,7 +6,7 @@ A budgeting and planning app for Riley's household, built from the homeowner bud
 
 ## Status
 
-Discovery (started 2026-12-18). Nothing is built yet. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
+Discovery complete (2026-12-18); the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) is waiting on Riley's agreement. Nothing is built yet. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
 
 ## The idea in one paragraph
 

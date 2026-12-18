@@ -216,4 +216,16 @@ On transfers between Riley's own accounts, and international fees with their mat
 
 On the second person's spending, Claude offered (a) one household budget that both people's spending counts against, each transaction marked as whose it is, or (b) a budget each, suggesting (a). Riley: "Would having a and b make sense?" Claude's answer and proposal are in Q21, awaiting Riley.
 
-**Status (2026-12-18):** Discovery §6: D28–D29 logged. Waiting on Riley: Q21 (Claude's proposal for having both a household budget and one each), and the first push of the repo (one command in a VS Code terminal; Claude's second try also failed for want of the RyeJP sign-in). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
+**Superseded status (2026-12-18):** Discovery §6: D28–D29 logged. Waiting on Riley: Q21 (Claude's proposal for having both a household budget and one each), and the first push of the repo (one command in a VS Code terminal; Claude's second try also failed for want of the RyeJP sign-in). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
+
+## §7: Both budgets; discovery closes (2026-12-18)
+
+Claude's proposal for Q21 ("ours, mine, yours"): every budget line, account and income is marked Shared, Riley or the partner; a household view counts everything, and each person's view shows their own lines plus the shared ones; how shared costs are split is left until a partner joins. Riley: "Yes, go with both views and write the plan"
+
+**D30. Every budget line, account and income has an owner: Shared, Riley, or the partner. The household view counts everything; each person's view shows that person's lines plus the shared ones. How shared costs are split between two people (half each, by income…) is decided when a partner joins.**
+
+With Q21 settled, nothing in `04-open-questions.md` is open. Claude wrote `01-vision.md`, `03-design.md` and the proposed build plan, `07-build-plan.md` (steps 0–16), from D1–D30.
+
+Three choices in the design are Claude's proposals, not yet Riley's decisions, and are flagged there for Riley to confirm with the plan: re-imported ING rows are recognised and skipped (design §4); the data lives in `Documents\RJPACC` as a few JSON files (design §6); the workbook's numbers are checked against a made-up copy that Excel itself recalculates (design §9).
+
+**Status (2026-12-18):** Discovery complete (D1–D30). Build plan proposed in `07-build-plan.md`, waiting on Riley to agree it (and the three proposals in design §4, §6 and §9). Also waiting on Riley: the first push of the repo (one command in a VS Code terminal, signing in as RyeJP). Then wrap-up: Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`; the next session starts step 0.

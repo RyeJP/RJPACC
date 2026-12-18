@@ -1,0 +1,133 @@
+# RJPACC build plan
+
+Proposed 2026-12-18 at the close of discovery (log §7); **waiting on Riley's agreement. No code until then.**
+
+Each step is built with the `fja-step` skill: planned in plan mode and agreed, built, tested on test data, looked at (screens), reviewed with `/code-review`, documented, committed and pushed, reported, then Riley's go-ahead. Each "Riley tries" item also becomes a to-do. The order follows D7; all of it is the first version (D14). Effort: **high** for engine and import steps (maths, tricky logic), **medium** for screens and setup.
+
+The real workbook and ING exports are read only on Riley's PC, and only in steps that say so; tests use made-up data (design §9).
+
+| Step | What | Parts of D7 |
+|---|---|---|
+| 0 | App skeleton | n/a |
+| 1 | The made-up workbook | 1 |
+| 2 | Engine: budget, cash flow, money order | 1, 3 |
+| 3 | Data files, saving, backup reminder | n/a |
+| 4 | Importing the workbook | 1 |
+| 5 | Budget screens | 1 |
+| 6 | Transactions: typing in and ING import | 2 |
+| 7 | Sorting rules | 2 |
+| 8 | Budget vs actual | 2 |
+| 9 | Bills calendar | 2 |
+| 10 | Emergency reserve and money order screens | 3 |
+| 11 | Purchase and the settlement switch | 4 |
+| 12 | Loan schedule and redraw | 4 |
+| 13 | Interest rates and strata levies | 4 |
+| 14 | Net worth | 5 |
+| 15 | ETF projections | 6 |
+| 16 | Installer and first release | n/a |
+
+## Step 0: App skeleton (medium)
+
+A Tauri 2 + React + TypeScript app (Vite, Vitest), as FJAMNG (D17): a window with the navigation (This month, Budget, Tracking, Bills, Money order, Loan and what-ifs, Net worth, Investing, Settings), each page empty. `npm test` runs, and `.claude\fja-checks.json` lists it. Library versions checked in their docs first.
+- **Tested:** one placeholder test; the build runs.
+- **Looked at:** the screens on a spare port with `look.mjs`.
+- **Riley tries:** `npm run tauri dev`, the window opens, the pages switch.
+
+## Step 1: The made-up workbook (high)
+
+The script that makes `tests\fixtures\made-up-budget.xlsx` (design §9): a copy of the workbook with every input and name made up, recalculated and saved by Excel. A test helper reads any cell's input and Excel's cached result. The Schedule sheet is mapped cell by cell into `06-spreadsheet-map.md` while the workbook is open.
+- **Tested:** the helper reads known cells; no real figure from the original survives (the script compares and fails if one does).
+- **Riley tries:** opens the made-up workbook and confirms none of it is real before it's committed.
+
+## Step 2: Engine: budget, cash flow, money order (high)
+
+Frequencies and periods; plan overrides (blank = Normal, zero = paused); monthly totals per plan and group; the purchase's loan and repayment (`PMT`); the reserve target; Summary's cash flow and money order with the investment check. Income per person and owners from the start (D24, D30).
+- **Tested:** every Spending, Subscriptions, Periods, Summary and Purchase figure in the made-up workbook matches, to half a cent; the household and per-person totals add up.
+- **Riley tries:** nothing to see yet; reads the test list in the report.
+
+## Step 3: Data files, saving, backup reminder (medium)
+
+The data shapes (people, accounts, budget lines, settings…), each record with an ID and a last-changed time (D13). The `Documents\RJPACC` folder, JSON files saved safely (design §6); the dev copy in its own test folder. The backup reminder (D25) and the folder shown in Settings.
+- **Tested:** save and load give back the same data; an interrupted save leaves the old file whole; the reminder's 30-day count.
+- **Riley tries:** the reminder (with the date moved forward in the dev copy), *Open folder*, *I've backed it up*.
+
+## Step 4: Importing the workbook (high)
+
+The one-off import (D10, design §8). The library for reading `.xlsx` is chosen then, from its docs.
+- **Tested:** importing the made-up workbook, then running the engine, gives the made-up workbook's own figures.
+- **Riley tries:** imports the **real** workbook into the dev copy (on Riley's PC) and checks the totals against the spreadsheet.
+
+## Step 5: Budget screens (medium)
+
+*This month* (the three plans side by side, the tracking plan chosen); *Budget* (income per person; lines by group, editable: name, owner, frequency, amounts, overrides, first due month; add and remove lines); *Periods*; the household and per-person switch (hidden until a partner is added); adding the partner in Settings.
+- **Tested:** the editing logic; `look.mjs` on each page with test data.
+- **Riley tries:** edits lines and plans, and compares the cash flow with the spreadsheet.
+
+## Step 6: Transactions: typing in and ING import (high)
+
+Accounts (D12); typing a transaction in; the ING CSV importer (design §4): the real format, skipping before 1 January 2027 (D28), recognising rows already imported, a preview before adding. Transactions listed by month, with a search.
+- **Tested:** a made-up CSV in ING's format: quoted descriptions, dates, signs, the start date, duplicates across overlapping files.
+- **Riley tries:** imports a real ING export into the dev copy; re-imports it and sees nothing doubled.
+
+## Step 7: Sorting rules (high)
+
+Rules offered from the merchant part of a description, confirmed by Riley, applied to that and later transactions (D11); editing and deleting rules; *not spending* (transfers, fees and rebates, D29) and *irregular income* (D26).
+- **Tested:** rule matching on made-up descriptions in ING's patterns; later imports sorted; fee and rebate pairs left out of spending.
+- **Riley tries:** sorts a month of real transactions in the dev copy and checks the rules carry over to the next import.
+
+## Step 8: Budget vs actual (medium)
+
+Per line and month against the tracking plan; months marked complete; year to date and "ahead", as the workbook's Actuals; household and per-person views; any year (D15).
+- **Tested:** against the made-up workbook's Actuals figures, with made-up transactions that add up to its monthly entries.
+- **Riley tries:** a sorted month of real data, compared with what the spreadsheet would say.
+
+## Step 9: Bills calendar (medium)
+
+Quarterly and annual lines across the months, monthly totals, the unscheduled value, what's due soon.
+- **Tested:** against the made-up workbook's Bills sheet.
+- **Riley tries:** sets due months for the real bills.
+
+## Step 10: Emergency reserve and money order screens (medium)
+
+The reserve ledger (cash in and out, running balance), target, months covered, months to target per plan (D19); the money order shown step by step for the tracking plan.
+- **Tested:** against the made-up workbook's Reserve sheet.
+- **Riley tries:** enters a reserve movement; checks the investment check changes as expected.
+
+## Step 11: Purchase and the settlement switch (medium)
+
+The Purchase page (maximum price a setting, D20); "Settlement has happened" asking for the actual loan and cash kept, then hiding the page (D6, D18).
+- **Tested:** the funding checks against the made-up workbook; after the switch, the loan, the reserve's opening balance and net worth use the actual figures.
+- **Riley tries:** the switch in the dev copy, and showing the page again.
+
+## Step 12: Loan schedule and redraw (high)
+
+The Schedule sheet's monthly loan table (mapped in step 1) and the Redraw page.
+- **Tested:** against the made-up workbook's Schedule and Redraw figures.
+- **Riley tries:** an extra repayment and a redraw, compared with the spreadsheet.
+
+## Step 13: Interest rates and strata levies (medium)
+
+The Rates and Levies what-ifs.
+- **Tested:** against the made-up workbook's Rates and Levies sheets.
+- **Riley tries:** their own rate rise and levy scenarios.
+
+## Step 14: Net worth (medium)
+
+The settlement row (or the actual figures after the switch), month-end balances, equity and net worth, and a chart over time.
+- **Tested:** against the made-up workbook's NetWorth sheet.
+- **Riley tries:** enters a month's balances.
+
+## Step 15: ETF projections (high)
+
+Projections at 5, 10, 20 and 30 years; ETFs first versus loan first.
+- **Tested:** against the made-up workbook's Investing sheet.
+- **Riley tries:** their own return and contribution assumptions.
+
+## Step 16: Installer and first release (medium)
+
+Built with the `fja-release` skill: version, checks, the installer, recorded. Riley installs it, imports the real workbook and an ING export into the real data folder, and runs it alongside the spreadsheet until satisfied (D14).
+- **Riley tries:** installing, the first real import, the first USB backup.
+
+## After the first version
+
+The phone version and sync (D4, D13), splitting shared costs when a partner joins (D30): each starts with discovery of its own.

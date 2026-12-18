@@ -58,6 +58,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
   **Resolved (2026-12-18):** yes (D29).
 - **Q21. The second person's spending (D27):** one household budget that both people's spending counts against, with each transaction showing whose it is; or a budget each?
   Riley (2026-12-18): "Would having a and b make sense?" Claude's proposal, awaiting Riley: yes, as "ours, mine, yours". Every budget line, account and income is marked **Shared**, **Riley** or **the partner**. The household view counts everything (a); each person's view shows their own lines plus the shared ones (b). It costs little now: with only Riley, everything is just Riley's or shared. How shared costs are split between two people (half each, or by income) is left until a partner joins.
+  **Resolved (2026-12-18):** both views, an owner on everything, the split decided when a partner joins (D30).
 
 ## Later
 
@@ -77,6 +78,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Give the ING Orange Everyday CSV's format (Q14) · done 2026-12-18
 - [x] Answer discovery batch 4 (Q7, Q10, Q13, Q15) · done 2026-12-18
 - [x] Answer discovery batch 5 (Q16, Q17, Q18) · done 2026-12-18
-- [ ] Answer discovery batch 6 (Q19, Q20, Q21) · @waiting
-    Waiting on: Riley.
+- [x] Answer discovery batch 6 (Q19, Q20, Q21) · done 2026-12-18
+- [ ] Agree the build plan (docs\07-build-plan.md), with design §4 (re-imports skip rows already imported), §6 (where the data lives) and §9 (testing against a made-up workbook) · flagged · @waiting
+    Waiting on: Riley. No code until it's agreed.
 - [ ] At wrap-up, delete the empty C:\FJA_Development\DEV_RJPACC once Riley has switched windows · @claude

@@ -8,6 +8,7 @@ What's particular to this project, in plain words.
 - [How Claude's rules files stack up](#how-claudes-rules-files-stack-up)
 - [How the hooks know which workspace they're in](#how-the-hooks-know-which-workspace-theyre-in)
 - [An installed app built with web technology](#an-installed-app-built-with-web-technology)
+- [Testing the maths against the workbook itself](#testing-the-maths-against-the-workbook-itself)
 - [The money order in the spreadsheet](#the-money-order-in-the-spreadsheet)
 <!-- /contents -->
 
@@ -28,6 +29,12 @@ The commit check and the session-start summary are **hooks**: small programs tha
 ## An installed app built with web technology
 
 An app like FJAMNG is two parts in one installer (D8). The **screens** are an ordinary web page (HTML, CSS and JavaScript, here written with React), the same kind of thing a website is made of. The **shell** (Tauri) is a small program that opens a window, shows that page inside it using the web view built into Windows (Edge's engine, WebView2), and does what a web page isn't allowed to: read and write files on the PC, open file pickers, make the installer. Because the screens are just a web page, the same screens can run inside a phone app later: Tauri 2 builds Android and iOS apps from the same project (checked in Tauri's docs, 2026-12-18). Only the shell's phone-specific parts would be new.
+
+## Testing the maths against the workbook itself
+
+An `.xlsx` file is a zip of XML files. Each formula cell stores two things: the formula (`=B5-B9`) and the **cached result** Excel worked out the last time it saved (`591.09…`). So a workbook that Excel has just recalculated and saved holds both the inputs and Excel's own answers. RJPACC's tests use this (design §9): a script swaps every input in a copy of the workbook for a made-up one and has Excel recalculate and save it. The tests then feed the same made-up inputs to RJPACC's engine and check that each figure matches Excel's cached answer, to within half a cent. If they agree on made-up figures, the engine is doing the same sums as the workbook, without Riley's real figures ever going into the repo.
+
+"Within half a cent" because computers store most decimals approximately (0.1 can't be written exactly in binary), so two correct calculations done in a slightly different order can differ in the 12th decimal place. Anything under half a cent rounds to the same displayed amount.
 
 ## The money order in the spreadsheet
 

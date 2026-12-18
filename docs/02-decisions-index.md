@@ -35,6 +35,7 @@
 | D27 | The second person (D24) has their own income, spending and accounts too, not just income | [§5](02-discovery-log.md) |
 | D28 | Tracking starts on 1 January 2027. The importer skips transactions dated before then, so an export reaching… | [§6](02-discovery-log.md) |
 | D29 | Money that isn't spending (transfers between the household's own accounts, and international transaction fees… | [§6](02-discovery-log.md) |
+| D30 | Every budget line, account and income has an owner: Shared, Riley, or the partner. The household view counts… | [§7](02-discovery-log.md) |
 
 ## Log sections
 
@@ -46,3 +47,4 @@
 | 4 | Settlement, the spreadsheet's details, backups, a second person, ING's headings | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 5 | The ING file's format, the backup reminder, irregular income, the second person | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 6 | History, money that isn't spending, budgets for two | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
+| 7 | Both budgets; discovery closes | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
