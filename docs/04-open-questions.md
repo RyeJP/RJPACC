@@ -18,17 +18,26 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 ## Discovery batch 3 (asked 2026-12-18)
 
 - **Q6. What does "done" mean for the first version?** Which of the D7 parts must be in it before Riley relies on it instead of the spreadsheet?
+  **Resolved (2026-12-18):** all six (D14).
 - **Q8. Across years:** the workbook is one calendar year ("Save a separate copy at each year end"). Should the app simply carry on across years, with each year viewable?
+  **Resolved (2026-12-18):** yes (D15).
 - **Q9. Who uses it:** Riley alone, or a partner too?
+  **Resolved (2026-12-18):** Riley; a partner maybe later (D16). What that means now is Q15.
 - **Q12. The stack:** the same as FJAMNG (Tauri 2 for the window and installer, React for the screens, Vite to build, Vitest for tests)? Tauri 2 can also build the phone version from the same project (D8). The alternative is something new to learn, for no clear gain.
+  **Resolved (2026-12-18):** yes (D17).
 - **Q14. ING's CSV layout:** to build the import and its made-up test file, Claude needs the column headings of an Orange Everyday export. Riley opens an export in Notepad and pastes **only the first (heading) line**, plus one line with the amounts and descriptions changed, so no real transaction is shared.
+  Riley has PDF statements only so far; how to export a CSV is in log §3. Still open.
 
-## Later
+## Discovery batch 4 (asked 2026-12-18)
 
 - **Q7. The "settlement has happened" switch (D6):** once set, what do the figures that read from Purchase use: the actual loan balance and the actual cash kept, entered then?
 - **Q10. Spreadsheet details to confirm** (from `06-spreadsheet-map.md` § Things to confirm).
-- **Q11. The empty folder `C:\FJA_Development\DEV_RJPACC`** (where the project was first made): delete it now RJPACC lives in `C:\RJP_Development`? Asked 2026-12-18; once Riley has switched windows.
 - **Q13. Backups (D9):** should the app help with the USB backup, e.g. a "Back up now" button that copies its data to a folder Riley picks, and a reminder after N days without one? Or leave it entirely to Riley?
+- **Q15. A partner later (D16):** should the first version already allow more than one income line (two people's pay), or stay with the one net-pay figure the workbook has, and add a partner when it happens?
+
+## Later
+
+- **Q11. The empty folder `C:\FJA_Development\DEV_RJPACC`** (where the project was first made): delete it now RJPACC lives in `C:\RJP_Development`? Asked 2026-12-18; once Riley has switched windows.
 
 ## To-dos
 
@@ -39,5 +48,8 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [ ] Reopen VS Code on C:\RJP_Development\DEV_RJPACC\RJPACC · @waiting
     Waiting on: Riley. So the project's notes and rules load in its own window.
 - [x] Answer discovery batch 2 (Q1–Q5) · done 2026-12-18
-- [ ] Answer discovery batch 3 (Q6, Q8, Q9, Q12, Q14) · @waiting
+- [x] Answer discovery batch 3 (Q6, Q8, Q9, Q12) · done 2026-12-18
+- [ ] Export an ING Orange Everyday CSV and paste its heading line plus one made-up line (Q14) · @waiting
+    Waiting on: Riley. Steps in log §3.
+- [ ] Answer discovery batch 4 (Q7, Q10, Q13, Q15) · @waiting
     Waiting on: Riley.

@@ -19,6 +19,10 @@
 | D11 | Imported transactions are sorted into the budget's cost lines by rules Riley confirms; a confirmed rule is… | [§2](02-discovery-log.md) |
 | D12 | The first account imported is ING Orange Everyday. Accounts may change later, so the app doesn't assume a… | [§2](02-discovery-log.md) |
 | D13 | How the phone and PC share data is decided once the PC version works. Until then the data is kept in a form… | [§2](02-discovery-log.md) |
+| D14 | The first version has all six parts of D7: the budget and plans, tracking, the money order, the loan… | [§3](02-discovery-log.md) |
+| D15 | The app carries on from year to year, with any past year viewable; no new copy at each year end | [§3](02-discovery-log.md) |
+| D16 | RJPACC is built for one person, Riley. A partner may use it later | [§3](02-discovery-log.md) |
+| D17 | The stack is FJAMNG's: Tauri 2 (window and installer), React (screens), Vite (build), Vitest (tests) | [§3](02-discovery-log.md) |
 
 ## Log sections
 
@@ -26,3 +30,4 @@
 |---|---|---|---|
 | 1 | Kickoff, where it lives, and the first answers | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 2 | Kind of app, data, matching the spreadsheet, the ING import | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
+| 3 | The first version's scope, years, users, the stack | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |

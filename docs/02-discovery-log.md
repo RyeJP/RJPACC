@@ -90,4 +90,28 @@ Claude suggested deciding later, but keeping the data in a form that makes synci
 
 **D13. How the phone and PC share data is decided once the PC version works. Until then the data is kept in a form that makes syncing easy later.**
 
-**Status (2026-12-18):** Discovery §2 done: D8–D13 logged (installed app, data on the PC with USB backups, the workbook's numbers matched and imported once, ING Orange Everyday with remembered sorting rules, phone sync later). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and answer batch 3 (`04-open-questions.md` Q6, Q8, Q9, Q12, Q14).
+**Superseded status (2026-12-18):** Discovery §2 done: D8–D13 logged (installed app, data on the PC with USB backups, the workbook's numbers matched and imported once, ING Orange Everyday with remembered sorting rules, phone sync later). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and answer batch 3 (`04-open-questions.md` Q6, Q8, Q9, Q12, Q14).
+
+## §3: The first version's scope, years, users, the stack (2026-12-18)
+
+Batch 3 (Q6, Q8, Q9, Q12, Q14 in `04-open-questions.md`).
+
+On what must work before Riley stops using the spreadsheet (Q6), Riley: "Everything would be good for the first version."
+
+**D14. The first version has all six parts of D7: the budget and plans, tracking, the money order, the loan what-ifs, net worth and ETF projections. They're still built in the D7 order, one step at a time; the spreadsheet stays in use until the last is done.**
+
+On carrying on across years, with any past year viewable (Q8), Riley: "Yes."
+
+**D15. The app carries on from year to year, with any past year viewable; no new copy at each year end.**
+
+On who uses it (Q9), Riley: "Just me, potentially a partner in future."
+
+**D16. RJPACC is built for one person, Riley. A partner may use it later.** Whether anything should allow for that now (e.g. more than one income) is Q15.
+
+On the stack (Q12), Riley: "Yes."
+
+**D17. The stack is FJAMNG's: Tauri 2 (window and installer), React (screens), Vite (build), Vitest (tests).** Versions are chosen when the build starts, with their docs checked then (user-level rules § Tools).
+
+On the ING CSV layout (Q14), Riley asked: "How do I get the csv version? I have a PDF". Claude looked it up. ING's online banking page says transaction history can be viewed and exported from an account in online banking; a third-party guide (a file-converter site, so unconfirmed) gives the route: in a desktop browser, open the account's transaction history, set the date range, use the export icon and pick CSV (OFX and QIF also offered), with dates as DD/MM/YYYY. Q14 stays open until Riley has an export. Sources: https://www.ing.com.au/online-banking.html and https://ledgerbridge-2ja.pages.dev/convert/ing-australia (both 2026-12-18).
+
+**Status (2026-12-18):** Discovery §3 done: D14–D17 logged (all six parts in v1, built in order; carries on across years; one user, a partner maybe later; FJAMNG's stack). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, export an Orange Everyday CSV and paste its heading line plus one made-up line (Q14), and answer batch 4 (Q7, Q10, Q13, Q15). Then discovery closes: vision, design and build plan.
