@@ -55,6 +55,8 @@ All tracking is tied to one calendar year; the Guide says to save a separate cop
 
 ## Things to confirm (Q10)
 
+*Confirmed 2026-12-18 (log §4): the reserve target includes the mortgage (D19); the maximum price becomes a setting (D20); no other bill patterns are needed (D21); irregular income gets room (D22).*
+
 - The reserve target uses the Emergency plan's expenses **including the mortgage**. Intended?
 - Purchase's status check has the maximum price written into the formula. In the app it would be a setting.
 - Quarterly bills must start in Jan, Feb or Mar; costs paid on other patterns (e.g. two-monthly) can't be entered. Needed?

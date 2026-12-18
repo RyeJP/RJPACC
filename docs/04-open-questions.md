@@ -27,13 +27,24 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
   **Resolved (2026-12-18):** yes (D17).
 - **Q14. ING's CSV layout:** to build the import and its made-up test file, Claude needs the column headings of an Orange Everyday export. Riley opens an export in Notepad and pastes **only the first (heading) line**, plus one line with the amounts and descriptions changed, so no real transaction is shared.
   Riley has PDF statements only so far; how to export a CSV is in log §3. Still open.
+  **Partly answered (2026-12-18):** the headings are `Date,Description,Credit,Debit,Balance` (log §4). Still needed: one made-up line, to see how a debit is written (negative or positive) and the date format.
 
 ## Discovery batch 4 (asked 2026-12-18)
 
 - **Q7. The "settlement has happened" switch (D6):** once set, what do the figures that read from Purchase use: the actual loan balance and the actual cash kept, entered then?
+  **Resolved (2026-12-18):** yes, those (D18).
 - **Q10. Spreadsheet details to confirm** (from `06-spreadsheet-map.md` § Things to confirm).
+  **Resolved (2026-12-18):** reserve target includes the mortgage (D19); maximum price a setting (D20); no other bill patterns (D21); room for irregular income (D22).
 - **Q13. Backups (D9):** should the app help with the USB backup, e.g. a "Back up now" button that copies its data to a folder Riley picks, and a reminder after N days without one? Or leave it entirely to Riley?
+  **Resolved (2026-12-18):** a reminder (D23); details in Q16.
 - **Q15. A partner later (D16):** should the first version already allow more than one income line (two people's pay), or stay with the one net-pay figure the workbook has, and add a partner when it happens?
+  **Resolved (2026-12-18):** include an additional person (D24); scope in Q18.
+
+## Discovery batch 5 (asked 2026-12-18)
+
+- **Q16. The backup reminder (D23):** Riley copies the data by hand, so the app can't see a backup happen. Should the reminder have an "I've backed it up" button that restarts the count? After how many days should it remind (30 suggested)?
+- **Q17. Irregular income in the plan (D22):** when it arrives it shows in tracking (an ING credit, or typed in). Should expected irregular income also count in the monthly budget (e.g. a yearly tax refund as an income line with a frequency), or only show in tracking once it's received?
+- **Q18. The second person (D24):** income only, or also their own spending and accounts kept apart from Riley's?
 
 ## Later
 
@@ -49,7 +60,8 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Waiting on: Riley. So the project's notes and rules load in its own window.
 - [x] Answer discovery batch 2 (Q1–Q5) · done 2026-12-18
 - [x] Answer discovery batch 3 (Q6, Q8, Q9, Q12) · done 2026-12-18
-- [ ] Export an ING Orange Everyday CSV and paste its heading line plus one made-up line (Q14) · @waiting
-    Waiting on: Riley. Steps in log §3.
-- [ ] Answer discovery batch 4 (Q7, Q10, Q13, Q15) · @waiting
+- [ ] Paste one made-up line from the ING Orange Everyday CSV (Q14) · @waiting
+    Waiting on: Riley. The headings are in; one line shows the debit sign and date format.
+- [x] Answer discovery batch 4 (Q7, Q10, Q13, Q15) · done 2026-12-18
+- [ ] Answer discovery batch 5 (Q16, Q17, Q18) · @waiting
     Waiting on: Riley.

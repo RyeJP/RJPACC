@@ -114,4 +114,50 @@ On the stack (Q12), Riley: "Yes."
 
 On the ING CSV layout (Q14), Riley asked: "How do I get the csv version? I have a PDF". Claude looked it up. ING's online banking page says transaction history can be viewed and exported from an account in online banking; a third-party guide (a file-converter site, so unconfirmed) gives the route: in a desktop browser, open the account's transaction history, set the date range, use the export icon and pick CSV (OFX and QIF also offered), with dates as DD/MM/YYYY. Q14 stays open until Riley has an export. Sources: https://www.ing.com.au/online-banking.html and https://ledgerbridge-2ja.pages.dev/convert/ing-australia (both 2026-12-18).
 
-**Status (2026-12-18):** Discovery §3 done: D14–D17 logged (all six parts in v1, built in order; carries on across years; one user, a partner maybe later; FJAMNG's stack). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, export an Orange Everyday CSV and paste its heading line plus one made-up line (Q14), and answer batch 4 (Q7, Q10, Q13, Q15). Then discovery closes: vision, design and build plan.
+**Superseded status (2026-12-18):** Discovery §3 done: D14–D17 logged (all six parts in v1, built in order; carries on across years; one user, a partner maybe later; FJAMNG's stack). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, export an Orange Everyday CSV and paste its heading line plus one made-up line (Q14), and answer batch 4 (Q7, Q10, Q13, Q15). Then discovery closes: vision, design and build plan.
+
+## §4: Settlement, the spreadsheet's details, backups, a second person, ING's headings (2026-12-18)
+
+Batch 4 (Q7, Q10, Q13, Q15) and Q14.
+
+### ING's CSV (Q14)
+
+Riley exported an Orange Everyday CSV and gave its heading line: "Headings: Date,Description,Credit,Debit,Balance". No sample transaction line yet, so two details are still open (Q14): how a debit is written (a negative number or a positive one) and the date format (a third-party guide says DD/MM/YYYY; log §3).
+
+### Settlement (Q7)
+
+Claude suggested that once the "settlement has happened" switch is set, the app asks for the actual loan balance and the actual cash kept, and uses those from then on instead of the purchase estimates (for the loan, the reserve's opening balance and net worth). Riley: "Correct."
+
+**D18. Setting "settlement has happened" (D6) asks Riley for the actual loan balance and the actual cash kept at settlement; from then on the loan, the emergency reserve's opening balance and net worth use those, not the purchase estimates.**
+
+### The spreadsheet's details (Q10)
+
+On the reserve target including the mortgage repayment (the target is N months of Emergency-plan spending), Riley: "Yes"
+
+**D19. The emergency reserve target stays as in the workbook: N months of the Emergency plan's total monthly spending, including the mortgage repayment.**
+
+On the maximum price written into the purchase check's formula becoming a setting, Riley: "Yes"
+
+**D20. The maximum purchase price is a setting Riley can change, not a fixed number in the check.**
+
+On bills with patterns the workbook can't enter (quarterly starting after March, every two months), Riley: "No"
+
+**D21. Bill frequencies stay as in the workbook (weekly, fortnightly, monthly, quarterly, annual; quarterly bills start in Jan, Feb or Mar); no other patterns are needed.**
+
+On room for irregular income (overtime, a tax refund, a bonus), Riley: "Yes"
+
+**D22. Besides regular net pay, the app has room for irregular income (overtime, tax refunds, bonuses).** How it counts in the plan is Q17.
+
+### Backups (Q13)
+
+Claude offered a "Back up now" button that copies the data to a folder Riley picks, a reminder after (say) 30 days without a backup, or neither. Riley: "A reminder."
+
+**D23. The app reminds Riley to back up when it's been a while since the last backup; Riley copies the data to USB by hand (D9).** How the app knows a backup happened, and after how long it reminds, is Q16.
+
+### A second person (Q15)
+
+Claude asked whether the first version should already allow more than one income, or keep one net-pay figure until a partner joins. Riley: "Include additional person."
+
+**D24. The first version allows a second person: income is entered per person (Riley, and optionally one more), not as one net-pay figure.** Whether a second person touches anything beyond income is Q18.
+
+**Status (2026-12-18):** Discovery §4 done: D18–D24 logged. Waiting on Riley: batch 5, four small follow-ups (`04-open-questions.md` Q14 rest, Q16, Q17, Q18); create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes); reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. Then discovery closes: vision, design and build plan.

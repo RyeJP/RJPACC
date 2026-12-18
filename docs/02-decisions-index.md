@@ -23,6 +23,13 @@
 | D15 | The app carries on from year to year, with any past year viewable; no new copy at each year end | [§3](02-discovery-log.md) |
 | D16 | RJPACC is built for one person, Riley. A partner may use it later | [§3](02-discovery-log.md) |
 | D17 | The stack is FJAMNG's: Tauri 2 (window and installer), React (screens), Vite (build), Vitest (tests) | [§3](02-discovery-log.md) |
+| D18 | Setting "settlement has happened" (D6) asks Riley for the actual loan balance and the actual cash kept at… | [§4](02-discovery-log.md) |
+| D19 | The emergency reserve target stays as in the workbook: N months of the Emergency plan's total monthly… | [§4](02-discovery-log.md) |
+| D20 | The maximum purchase price is a setting Riley can change, not a fixed number in the check | [§4](02-discovery-log.md) |
+| D21 | Bill frequencies stay as in the workbook (weekly, fortnightly, monthly, quarterly, annual; quarterly bills… | [§4](02-discovery-log.md) |
+| D22 | Besides regular net pay, the app has room for irregular income (overtime, tax refunds, bonuses) | [§4](02-discovery-log.md) |
+| D23 | The app reminds Riley to back up when it's been a while since the last backup; Riley copies the data to USB… | [§4](02-discovery-log.md) |
+| D24 | The first version allows a second person: income is entered per person (Riley, and optionally one more), not… | [§4](02-discovery-log.md) |
 
 ## Log sections
 
@@ -31,3 +38,4 @@
 | 1 | Kickoff, where it lives, and the first answers | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 2 | Kind of app, data, matching the spreadsheet, the ING import | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 3 | The first version's scope, years, users, the stack | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
+| 4 | Settlement, the spreadsheet's details, backups, a second person, ING's headings | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
