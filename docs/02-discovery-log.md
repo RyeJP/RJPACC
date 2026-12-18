@@ -264,4 +264,26 @@ Every board shows the nine pages in the side menu, the Household / Riley / Partn
 
 Riley can mix: e.g. B's cards with C's tables. Comments left on the boards reach Claude.
 
-**Status (2026-12-18):** Step 0a's mockup boards are ready (D32); the old empty folder is deleted. **Waiting on Riley:** pick a direction on the boards, or a mix, in light and dark. **Next:** record the pick (D33) in `03-design.md` §11, then step 0b, the app skeleton in that look (`07-build-plan.md` § Step 0b), planned in plan mode, effort medium.
+**Superseded status (2026-12-18):** Step 0a's mockup boards are ready (D32); the old empty folder is deleted. **Waiting on Riley:** pick a direction on the boards, or a mix, in light and dark. **Next:** record the pick (D33) in `03-design.md` §11, then step 0b, the app skeleton in that look (`07-build-plan.md` § Step 0b), planned in plan mode, effort medium.
+
+## §10: B picked, and drawn out for every page (2026-12-18)
+
+Riley: "I like B. Do you wnat to try expanding on that design?"
+
+**D33. The look is B, Clear: roomy cards on a soft grey ground, one blue accent, Inter Tight for headings and figures over Inter, in light and dark. Its named colours are in `03-design.md` §11.**
+
+Claude drew B out on the same canvas, on a new page "B · Clear" (the canvas now opens on it; the first page, "Three directions", keeps A and C, with a note where B was). Besides This month and Tracking, there are boards for the other seven pages and the import:
+
+- **Budget:** income per person; living and home lines with owner, how often, and the Normal, Frugal and Emergency amounts (*same* where an override is blank, *paused* where it's 0); the subscriptions list feeding its line; totals per month (or week, fortnight, year).
+- **Bills:** what's due this month and next; the bill not scheduled yet; a bar chart of bills by month; when each bill falls.
+- **Money order:** the investment check as three steps (funding gap, build reserve, ready); this month's money order step by step; the reserve and its target; the reserve ledger with its running balance.
+- **Loan and what-ifs:** balance, rate, repayment, payoff date; extra repayments and a redraw, with a chart of the balance with and without them; rate changes per plan; a special levy per plan.
+- **Net worth:** the headline figure and equity, a chart of month-ends, and the month-end table from settlement.
+- **Investing:** a "not yet" banner while the check says Build reserve; what $500 a month could grow to; ETFs first or loan first.
+- **Settings:** the theme (Match Windows, Light, Dark), people, the plan settings, accounts, sorting rules, the data folder, backups and the hidden Purchase page.
+- **Import ING CSV:** the preview before anything is added: what's new, what's skipped as already imported or before tracking starts, and how each row will be sorted.
+- **Parts and colours:** every named colour in both themes, with what it's for; the type sizes; buttons, switches, chips, fields, under and over, chart lines and the banner.
+
+The made-up figures now agree across the pages: the budget lines add up to This month's totals, the reserve ledger ends at This month's balance, and the loan, net worth and investing figures come from the same made-up loan (a script in Claude's scratchpad worked them out). Charts follow the chart rules Claude works to: one blue for the figure and a dashed grey for what it's compared with, direct labels, and in the app a pointer tooltip and a table view. Two colours were added for charts (`--series`, `--context`) and one for behind dialogs (`--scrim`), and the chart colours were checked for colour-blind readers. Text contrast passes 4.5:1 in both themes.
+
+**Status (2026-12-18):** The look is chosen (D33): B, Clear, drawn out for all nine pages, the import and a parts sheet on the canvas's "B · Clear" page. **Waiting on Riley:** look over B's pages in light and dark, and comment on anything to change (comments on the boards reach Claude); confirm the rules in `03-design.md` §11. **Next:** step 0b, the app skeleton in B's look (`07-build-plan.md` § Step 0b), planned in plan mode, effort medium.

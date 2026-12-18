@@ -38,6 +38,7 @@
 | D30 | Every budget line, account and income has an owner: Shared, Riley, or the partner. The household view counts… | [§7](02-discovery-log.md) |
 | D31 | The build plan (`07-build-plan.md`, steps 0–16) is agreed, with Claude's three design proposals: re-imported… | [§8](02-discovery-log.md) |
 | D32 | A design step comes before the skeleton: step 0 becomes 0a (the look, chosen from mockup boards) and 0b (the… | [§9](02-discovery-log.md) |
+| D33 | The look is B, Clear: roomy cards on a soft grey ground, one blue accent, Inter Tight for headings and… | [§10](02-discovery-log.md) |
 
 ## Log sections
 
@@ -52,3 +53,4 @@
 | 7 | Both budgets; discovery closes | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 8 | The build plan agreed | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 9 | Step 0a, the look | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
+| 10 | B picked, and drawn out for every page | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |

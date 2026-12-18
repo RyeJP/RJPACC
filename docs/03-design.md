@@ -100,15 +100,44 @@ A one-off import reads Riley's real workbook's inputs (income, budget lines and 
 - Planned irregular income (D26).
 - Bill patterns beyond the workbook's (D21).
 
-## 11. The look (D32; the pick to come as D33)
+## 11. The look: B, Clear (D32, D33)
 
-To be chosen by Riley from the mockup boards made in step 0a: the design canvas "RJPACC design directions" on claude.ai (https://claude.ai/artifact/V45fhqAj8XqAAXU4dXVCXP, private to Riley). Three directions:
+Chosen by Riley from three directions drawn in step 0a (log §9–§10). Every page is drawn on the design canvas "RJPACC design directions" on claude.ai (https://claude.ai/artifact/V45fhqAj8XqAAXU4dXVCXP, private to Riley), page "B · Clear": the boards are the reference for each screen; the "Parts and colours" board shows every part below.
 
-- **A. Ledger:** an accounts book; white paper, ink-dark text, deep green accent, Source Serif 4 headings over Inter, double rules under totals.
-- **B. Clear:** roomy cards on soft grey, one blue accent, large figures in Inter Tight.
-- **C. Workbook:** close to the spreadsheet; dark sidebar, stone ground, gridded compact tables, brick-red accent, Schibsted Grotesk.
+- **Shape:** a white side menu with the nine pages; the page on a soft grey ground; content in white cards with rounded corners (14 px) and a faint shadow in light (none in dark).
+- **Type:** Inter Tight for page titles (40 bold), headline figures (36 bold) and card headings (20 semibold); Inter for everything else (15; labels 13–14 in `--muted`). Tabular numerals everywhere.
+- **Parts:** main and outline buttons (at least 44 px tall); pill-shaped switches (Household / person, theme, period, tracking plan); chips for what a transaction is; under/over bars with the words "under" or "over"; a warm banner for the backup reminder and other attention; dialogs over a dimmed page.
+- **Charts:** the figure in `--series`, what it's compared with in a dashed `--context` line; direct labels, a legend when there are two lines, a pointer tooltip and a table view.
 
-Whatever is picked, these hold *(Claude's proposal; Riley to confirm with the pick)*:
+**Named colours** (the screens use only the names; explainers: "Named colours"):
+
+| Name | Light | Dark | For |
+|---|---|---|---|
+| `--bg` | `#f3f4f6` | `#0f1115` | page ground |
+| `--side` | `#ffffff` | `#15181e` | side menu |
+| `--panel` | `#ffffff` | `#1b1f27` | cards |
+| `--active` | `#e8eefc` | `#1f2a44` | current page in the menu |
+| `--ink` | `#111827` | `#f3f4f6` | text |
+| `--muted` | `#4b5563` | `#a1a9b6` | second text, labels |
+| `--line` | `#e5e7eb` | `#2c323d` | lines, borders |
+| `--accent` | `#2457d6` | `#7aa2ff` | main buttons |
+| `--accent-ink` | `#1f4fc4` | `#8fb1ff` | links, accent text |
+| `--on-accent` | `#ffffff` | `#0b1020` | text on a main button |
+| `--tint` | `#eef3fe` | `#1a2337` | highlighted ground |
+| `--chip` | `#f1f2f4` | `#252a34` | chip ground |
+| `--n` | `#2457d6` | `#8fb1ff` | Normal plan |
+| `--f` | `#0f766e` | `#4fd1c5` | Frugal plan |
+| `--e` | `#be123c` | `#fb7185` | Emergency plan |
+| `--good` | `#2457d6` | `#8fb1ff` | under plan |
+| `--bad` | `#c2410c` | `#fb923c` | over plan |
+| `--warn-bg` | `#fff3e0` | `#2e2315` | attention ground |
+| `--warn-ink` | `#7a3e00` | `#fcd9a8` | attention text |
+| `--series` | `#2457d6` | `#6f96f5` | chart line or bar |
+| `--context` | `#6b7280` | `#737b89` | chart comparison line |
+| `--scrim` | `rgba(17,24,39,.55)` | `rgba(0,0,0,.6)` | behind a dialog |
+| `--shadow` | `0 1px 3px rgba(17,24,39,.08)` | `none` | card shadow |
+
+These also hold *(Claude's proposal; Riley to confirm)*:
 
 - **Light and dark**, following Windows unless Settings says otherwise.
 - **Every colour named once** (`--bg`, `--ink`, `--accent`…) for each theme, and the screens use only the names (explainers: "Named colours"). A test checks both themes name the same colours.

@@ -80,6 +80,8 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Agree the build plan (docs\07-build-plan.md), with design §4 (re-imports skip rows already imported), §6 (where the data lives) and §9 (testing against a made-up workbook) · done 2026-12-18
 - [x] Delete the empty C:\FJA_Development\DEV_RJPACC, first thing in the next session · done 2026-12-18
     It held one empty RJPACC folder and no files (log §9).
-- [ ] Pick a design direction (log §9): open the "RJPACC design directions" canvas on claude.ai and choose A, B, C or a mix · @waiting
-    Right looks like: each board read in light and in dark (the Dark switch under Tweaks); a pick, or comments on the boards saying which parts to keep. Claude then records it as D33 and plans step 0b.
-- [ ] Build step 0b: app skeleton in the chosen look (07-build-plan.md) · @claude
+- [x] Pick a design direction (log §9) · done 2026-12-18
+    B, Clear (D33, log §10).
+- [ ] Look over B's pages on the canvas (log §10): the "B · Clear" page of "RJPACC design directions" on claude.ai · @waiting
+    Right looks like: every page reads clearly in light and dark (the Dark switch under Tweaks), the figures make sense together, nothing you'd expect is missing; anything to change left as a comment on its board. Also confirm the rules at the end of design §11.
+- [ ] Build step 0b: app skeleton in B's look (07-build-plan.md) · @claude
