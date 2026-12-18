@@ -79,6 +79,6 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Answer discovery batch 4 (Q7, Q10, Q13, Q15) · done 2026-12-18
 - [x] Answer discovery batch 5 (Q16, Q17, Q18) · done 2026-12-18
 - [x] Answer discovery batch 6 (Q19, Q20, Q21) · done 2026-12-18
-- [ ] Agree the build plan (docs\07-build-plan.md), with design §4 (re-imports skip rows already imported), §6 (where the data lives) and §9 (testing against a made-up workbook) · flagged · @waiting
-    Waiting on: Riley. No code until it's agreed.
+- [x] Agree the build plan (docs\07-build-plan.md), with design §4 (re-imports skip rows already imported), §6 (where the data lives) and §9 (testing against a made-up workbook) · done 2026-12-18
+- [ ] Build step 0: app skeleton (07-build-plan.md) · @claude
 - [ ] At wrap-up, delete the empty C:\FJA_Development\DEV_RJPACC once Riley has switched windows · @claude

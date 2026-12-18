@@ -228,4 +228,12 @@ With Q21 settled, nothing in `04-open-questions.md` is open. Claude wrote `01-vi
 
 Three choices in the design are Claude's proposals, not yet Riley's decisions, and are flagged there for Riley to confirm with the plan: re-imported ING rows are recognised and skipped (design §4); the data lives in `Documents\RJPACC` as a few JSON files (design §6); the workbook's numbers are checked against a made-up copy that Excel itself recalculates (design §9).
 
-**Status (2026-12-18):** Discovery complete (D1–D30). Build plan proposed in `07-build-plan.md`, waiting on Riley to agree it (and the three proposals in design §4, §6 and §9). Also waiting on Riley: the first push of the repo (one command in a VS Code terminal, signing in as RyeJP). Then wrap-up: Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`; the next session starts step 0.
+**Superseded status (2026-12-18):** Discovery complete (D1–D30). Build plan proposed in `07-build-plan.md`, waiting on Riley to agree it (and the three proposals in design §4, §6 and §9). Also waiting on Riley: the first push of the repo (one command in a VS Code terminal, signing in as RyeJP). Then wrap-up: Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`; the next session starts step 0.
+
+## §8: The build plan agreed (2026-12-18)
+
+Riley: "Agreed with the build plan and proposals."
+
+**D31. The build plan (`07-build-plan.md`, steps 0–16) is agreed, with Claude's three design proposals: re-imported ING rows already imported are recognised and skipped (design §4); the data lives in `Documents\RJPACC` as JSON files, saved safely, every record with an ID and last-changed time (design §6); the maths is tested against a made-up copy of the workbook recalculated by Excel, to within half a cent (design §9).**
+
+**Status (2026-12-18):** Build plan agreed (D31); nothing built yet. Next: step 0 (app skeleton), in a fresh session opened on `C:\RJP_Development\DEV_RJPACC\RJPACC`, starting with the `fja-step` plan. Waiting on Riley: the first push to GitHub (`git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main` in a VS Code terminal, signing in as RyeJP). At wrap-up, Claude deletes the empty `C:\FJA_Development\DEV_RJPACC` once Riley has switched windows.

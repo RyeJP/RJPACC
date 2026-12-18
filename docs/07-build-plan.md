@@ -1,6 +1,6 @@
 # RJPACC build plan
 
-Proposed 2026-12-18 at the close of discovery (log §7); **waiting on Riley's agreement. No code until then.**
+Proposed 2026-12-18 at the close of discovery (log §7); **agreed by Riley the same day (D31, log §8).**
 
 Each step is built with the `fja-step` skill: planned in plan mode and agreed, built, tested on test data, looked at (screens), reviewed with `/code-review`, documented, committed and pushed, reported, then Riley's go-ahead. Each "Riley tries" item also becomes a to-do. The order follows D7; all of it is the first version (D14). Effort: **high** for engine and import steps (maths, tricky logic), **medium** for screens and setup.
 
