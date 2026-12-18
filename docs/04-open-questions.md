@@ -67,10 +67,9 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 
 ## To-dos
 
-- [ ] Create the empty private GitHub repo RyeJP/RJPACC · flagged · @waiting
-    Waiting on: Riley, signed in to github.com as RyeJP (Claude's GitHub sign-in is the FJA account). No README, licence or .gitignore, so the first push is clean.
-- [ ] Push RJPACC to GitHub for the first time · flagged · @waiting
-    Waiting on: Riley, in a VS Code terminal: `git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main`, signing in as RyeJP when asked. Claude's shell can't show the sign-in prompt (log §5). The first try failed (password refused); the repo now uses Git Credential Manager's browser sign-in (log §8).
+- [x] Create the empty private GitHub repo RyeJP/RJPACC · done 2026-12-18
+- [x] Push RJPACC to GitHub for the first time · done 2026-12-18
+    Riley pushed from a VS Code terminal after the repo was switched to Git Credential Manager's browser sign-in (log §8).
 - [ ] Reopen VS Code on C:\RJP_Development\DEV_RJPACC\RJPACC · @waiting
     Waiting on: Riley. So the project's notes and rules load in its own window.
 - [x] Answer discovery batch 2 (Q1–Q5) · done 2026-12-18
@@ -81,4 +80,5 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Answer discovery batch 6 (Q19, Q20, Q21) · done 2026-12-18
 - [x] Agree the build plan (docs\07-build-plan.md), with design §4 (re-imports skip rows already imported), §6 (where the data lives) and §9 (testing against a made-up workbook) · done 2026-12-18
 - [ ] Build step 0: app skeleton (07-build-plan.md) · @claude
-- [ ] At wrap-up, delete the empty C:\FJA_Development\DEV_RJPACC once Riley has switched windows · @claude
+- [ ] Delete the empty C:\FJA_Development\DEV_RJPACC, first thing in the next session · @claude
+    Couldn't be done at wrap-up: the 2026-12-18 session ran inside it. Look first that it's still empty.
