@@ -28,6 +28,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - **Q14. ING's CSV layout:** to build the import and its made-up test file, Claude needs the column headings of an Orange Everyday export. Riley opens an export in Notepad and pastes **only the first (heading) line**, plus one line with the amounts and descriptions changed, so no real transaction is shared.
   Riley has PDF statements only so far; how to export a CSV is in log §3. Still open.
   **Partly answered (2026-12-18):** the headings are `Date,Description,Credit,Debit,Balance` (log §4). Still needed: one made-up line, to see how a debit is written (negative or positive) and the date format.
+  **Resolved (2026-12-18):** Claude read the format from Riley's export without its values (log §5): DD/MM/YYYY, newest first, debits negative, descriptions quoted when they contain commas.
 
 ## Discovery batch 4 (asked 2026-12-18)
 
@@ -43,25 +44,36 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 ## Discovery batch 5 (asked 2026-12-18)
 
 - **Q16. The backup reminder (D23):** Riley copies the data by hand, so the app can't see a backup happen. Should the reminder have an "I've backed it up" button that restarts the count? After how many days should it remind (30 suggested)?
+  **Resolved (2026-12-18):** both as suggested (D25).
 - **Q17. Irregular income in the plan (D22):** when it arrives it shows in tracking (an ING credit, or typed in). Should expected irregular income also count in the monthly budget (e.g. a yearly tax refund as an income line with a frequency), or only show in tracking once it's received?
+  **Resolved (2026-12-18):** only once received (D26).
 - **Q18. The second person (D24):** income only, or also their own spending and accounts kept apart from Riley's?
+  **Resolved (2026-12-18):** also spending and accounts (D27).
+
+## Discovery batch 6 (asked 2026-12-18)
+
+- **Q19. How much ING history to import?** The export covers 2021–2026. All of it (past years become viewable, D15, and the sorting rules get plenty to learn from), or only from a start date (e.g. 1 Jan 2027, the workbook's tracking year)?
+- **Q20. Money that isn't spending:** transfers between Riley's own accounts, and international fees with their matching rebates. Should these be left out of budget-vs-actual (shown, but not counted as spending)?
+- **Q21. The second person's spending (D27):** one household budget that both people's spending counts against, with each transaction showing whose it is; or a budget each?
 
 ## Later
 
 - **Q11. The empty folder `C:\FJA_Development\DEV_RJPACC`** (where the project was first made): delete it now RJPACC lives in `C:\RJP_Development`? Asked 2026-12-18; once Riley has switched windows.
+  **Resolved (2026-12-18):** yes, at wrap-up once the switch is made (log §5; a to-do below).
 
 ## To-dos
 
 - [ ] Create the empty private GitHub repo RyeJP/RJPACC · flagged · @waiting
     Waiting on: Riley, signed in to github.com as RyeJP (Claude's GitHub sign-in is the FJA account). No README, licence or .gitignore, so the first push is clean.
-- [ ] Push RJPACC to GitHub for the first time · @claude
-    Once the repo exists. The first push asks Riley to sign in as RyeJP once.
+- [ ] Push RJPACC to GitHub for the first time · flagged · @waiting
+    Waiting on: Riley, in a VS Code terminal: `git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main`, signing in as RyeJP when asked. Claude's shell can't show the sign-in prompt (log §5).
 - [ ] Reopen VS Code on C:\RJP_Development\DEV_RJPACC\RJPACC · @waiting
     Waiting on: Riley. So the project's notes and rules load in its own window.
 - [x] Answer discovery batch 2 (Q1–Q5) · done 2026-12-18
 - [x] Answer discovery batch 3 (Q6, Q8, Q9, Q12) · done 2026-12-18
-- [ ] Paste one made-up line from the ING Orange Everyday CSV (Q14) · @waiting
-    Waiting on: Riley. The headings are in; one line shows the debit sign and date format.
+- [x] Give the ING Orange Everyday CSV's format (Q14) · done 2026-12-18
 - [x] Answer discovery batch 4 (Q7, Q10, Q13, Q15) · done 2026-12-18
-- [ ] Answer discovery batch 5 (Q16, Q17, Q18) · @waiting
+- [x] Answer discovery batch 5 (Q16, Q17, Q18) · done 2026-12-18
+- [ ] Answer discovery batch 6 (Q19, Q20, Q21) · @waiting
     Waiting on: Riley.
+- [ ] At wrap-up, delete the empty C:\FJA_Development\DEV_RJPACC once Riley has switched windows · @claude

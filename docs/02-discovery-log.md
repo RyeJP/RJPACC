@@ -160,4 +160,44 @@ Claude asked whether the first version should already allow more than one income
 
 **D24. The first version allows a second person: income is entered per person (Riley, and optionally one more), not as one net-pay figure.** Whether a second person touches anything beyond income is Q18.
 
-**Status (2026-12-18):** Discovery §4 done: D18–D24 logged. Waiting on Riley: batch 5, four small follow-ups (`04-open-questions.md` Q14 rest, Q16, Q17, Q18); create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes); reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. Then discovery closes: vision, design and build plan.
+**Superseded status (2026-12-18):** Discovery §4 done: D18–D24 logged. Waiting on Riley: batch 5, four small follow-ups (`04-open-questions.md` Q14 rest, Q16, Q17, Q18); create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes); reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. Then discovery closes: vision, design and build plan.
+
+## §5: The ING file's format, the backup reminder, irregular income, the second person (2026-12-18)
+
+Batch 5 (Q14 rest, Q16, Q17, Q18).
+
+### The ING CSV's format (Q14)
+
+Riley, on the request for one made-up line: "I'm confused what you're asking. Here is the link to the CSV: "C:\Users\RILEY\Downloads\Transactions.csv"". Claude copied it to its scratchpad and read its **format only**, with a script that reported patterns (digits as 9, letters masked), never transaction values; the copy was then deleted. Nothing from it is in the repo. Findings, for the importer and its made-up test file:
+
+- UTF-8 without a byte-order mark; LF line endings; headings `Date,Description,Credit,Debit,Balance`; always five fields.
+- **Date** `DD/MM/YYYY`; rows **newest first**.
+- **Credit** positive (`1234.56`), **Debit** negative (`-45.20`): exactly one of the two on every row, the other blank. No thousands separators, no `$`, always two decimals. **Balance** two decimals and can be negative.
+- **Description** quoted only when it contains a comma (standard CSV quoting), so a real CSV reader is needed, not a split on commas. Card purchases read *merchant* ` - Visa Purchase - Receipt `*number*` In `*place*` Date `*day month year*` Card `*masked number*: the merchant comes first (what sorting rules match on), and the purchase date inside can differ from the row's date. There are also ING's own lines: international transaction fees and their rebates, internal transfers, salary.
+- The export Riley took covers 2021 to 2026 (about 9 300 rows). How much history to import is Q19.
+
+**Resolved, Q14:** the format above.
+
+### The backup reminder (Q16)
+
+Claude suggested an "I've backed it up" button that restarts the count, and a reminder after 30 days. Riley: "As you've suggested for both."
+
+**D25. The backup reminder appears when 30 days have passed since Riley last confirmed a backup; it has an "I've backed it up" button that records the date and restarts the count.**
+
+### Irregular income (Q17)
+
+Riley: "Only once it's received, I cant plan for irregularity."
+
+**D26. Irregular income is never planned in the budget; it counts only once received, in tracking (an ING credit, or typed in).**
+
+### The second person (Q18)
+
+Riley: "Also spending and accounts"
+
+**D27. The second person (D24) has their own income, spending and accounts too, not just income.** How their spending sits against the budget (one household budget, or one each) is Q21.
+
+### Housekeeping
+
+Riley: "Repo has been created." Claude's push failed: its shell can't show the GitHub sign-in prompt, so Riley runs the first push in a VS Code terminal (git then remembers the RyeJP sign-in). Riley: "We can reopen the project in the folder once disco is done." and on the empty `C:\FJA_Development\DEV_RJPACC`: "You can delete once the switch is made at wrap up."
+
+**Status (2026-12-18):** Discovery §5 done: D25–D27 logged, Q14 resolved (ING format). Waiting on Riley: the first push of the repo (one command, in a VS Code terminal) and the last small batch (`04-open-questions.md` Q19–Q21). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
