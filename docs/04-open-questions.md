@@ -70,7 +70,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [ ] Create the empty private GitHub repo RyeJP/RJPACC · flagged · @waiting
     Waiting on: Riley, signed in to github.com as RyeJP (Claude's GitHub sign-in is the FJA account). No README, licence or .gitignore, so the first push is clean.
 - [ ] Push RJPACC to GitHub for the first time · flagged · @waiting
-    Waiting on: Riley, in a VS Code terminal: `git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main`, signing in as RyeJP when asked. Claude's shell can't show the sign-in prompt (log §5).
+    Waiting on: Riley, in a VS Code terminal: `git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main`, signing in as RyeJP when asked. Claude's shell can't show the sign-in prompt (log §5). The first try failed (password refused); the repo now uses Git Credential Manager's browser sign-in (log §8).
 - [ ] Reopen VS Code on C:\RJP_Development\DEV_RJPACC\RJPACC · @waiting
     Waiting on: Riley. So the project's notes and rules load in its own window.
 - [x] Answer discovery batch 2 (Q1–Q5) · done 2026-12-18
