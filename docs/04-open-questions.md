@@ -70,8 +70,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Create the empty private GitHub repo RyeJP/RJPACC · done 2026-12-18
 - [x] Push RJPACC to GitHub for the first time · done 2026-12-18
     Riley pushed from a VS Code terminal after the repo was switched to Git Credential Manager's browser sign-in (log §8).
-- [ ] Reopen VS Code on C:\RJP_Development\DEV_RJPACC\RJPACC · @waiting
-    Waiting on: Riley. So the project's notes and rules load in its own window.
+- [x] Reopen VS Code on C:\RJP_Development\DEV_RJPACC\RJPACC · done 2026-12-18
 - [x] Answer discovery batch 2 (Q1–Q5) · done 2026-12-18
 - [x] Answer discovery batch 3 (Q6, Q8, Q9, Q12) · done 2026-12-18
 - [x] Give the ING Orange Everyday CSV's format (Q14) · done 2026-12-18
@@ -79,6 +78,8 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Answer discovery batch 5 (Q16, Q17, Q18) · done 2026-12-18
 - [x] Answer discovery batch 6 (Q19, Q20, Q21) · done 2026-12-18
 - [x] Agree the build plan (docs\07-build-plan.md), with design §4 (re-imports skip rows already imported), §6 (where the data lives) and §9 (testing against a made-up workbook) · done 2026-12-18
-- [ ] Build step 0: app skeleton (07-build-plan.md) · @claude
-- [ ] Delete the empty C:\FJA_Development\DEV_RJPACC, first thing in the next session · @claude
-    Couldn't be done at wrap-up: the 2026-12-18 session ran inside it. Look first that it's still empty.
+- [x] Delete the empty C:\FJA_Development\DEV_RJPACC, first thing in the next session · done 2026-12-18
+    It held one empty RJPACC folder and no files (log §9).
+- [ ] Pick a design direction (log §9): open the "RJPACC design directions" canvas on claude.ai and choose A, B, C or a mix · @waiting
+    Right looks like: each board read in light and in dark (the Dark switch under Tweaks); a pick, or comments on the boards saying which parts to keep. Claude then records it as D33 and plans step 0b.
+- [ ] Build step 0b: app skeleton in the chosen look (07-build-plan.md) · @claude

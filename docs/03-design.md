@@ -99,3 +99,20 @@ A one-off import reads Riley's real workbook's inputs (income, budget lines and 
 - Bank connections and PDF statements: CSV and typing only.
 - Planned irregular income (D26).
 - Bill patterns beyond the workbook's (D21).
+
+## 11. The look (D32; the pick to come as D33)
+
+To be chosen by Riley from the mockup boards made in step 0a: the design canvas "RJPACC design directions" on claude.ai (https://claude.ai/artifact/V45fhqAj8XqAAXU4dXVCXP, private to Riley). Three directions:
+
+- **A. Ledger:** an accounts book; white paper, ink-dark text, deep green accent, Source Serif 4 headings over Inter, double rules under totals.
+- **B. Clear:** roomy cards on soft grey, one blue accent, large figures in Inter Tight.
+- **C. Workbook:** close to the spreadsheet; dark sidebar, stone ground, gridded compact tables, brick-red accent, Schibsted Grotesk.
+
+Whatever is picked, these hold *(Claude's proposal; Riley to confirm with the pick)*:
+
+- **Light and dark**, following Windows unless Settings says otherwise.
+- **Every colour named once** (`--bg`, `--ink`, `--accent`…) for each theme, and the screens use only the names (explainers: "Named colours"). A test checks both themes name the same colours.
+- **Each plan keeps its own colour** everywhere (Normal, Frugal, Emergency); the tracking plan is marked.
+- **Under and over plan** differ in lightness as well as colour, and always say "under" or "over" in words, so colour is never the only sign.
+- **Text contrast at least 4.5:1** in both themes; figures in tabular numerals so columns line up.
+- **Fonts bundled with the app** (Fontsource), so it works offline.

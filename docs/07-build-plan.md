@@ -8,7 +8,8 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 
 | Step | What | Parts of D7 |
 |---|---|---|
-| 0 | App skeleton | n/a |
+| 0a | The look: design directions (D32) | n/a |
+| 0b | App skeleton | n/a |
 | 1 | The made-up workbook | 1 |
 | 2 | Engine: budget, cash flow, money order | 1, 3 |
 | 3 | Data files, saving, backup reminder | n/a |
@@ -26,9 +27,15 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 15 | ETF projections | 6 |
 | 16 | Installer and first release | n/a |
 
-## Step 0: App skeleton (medium)
+## Step 0a: The look (high)
 
-A Tauri 2 + React + TypeScript app (Vite, Vitest), as FJAMNG (D17): a window with the navigation (This month, Budget, Tracking, Bills, Money order, Loan and what-ifs, Net worth, Investing, Settings), each page empty. `npm test` runs, and `.claude\fja-checks.json` lists it. Library versions checked in their docs first.
+Added 2026-12-18 (D32, log §9). Three design directions as mockup boards on a claude.ai design canvas, private to Riley ("RJPACC design directions"): the window and side menu, This month, Tracking, budget vs actual and the backup reminder, in light and dark, with made-up figures. Riley picks one or a mix; the pick is written into `03-design.md` §11 as the colours, fonts and light/dark rules the app follows.
+- **Checked:** text contrast in both themes (4.5:1 for every pair); the boards read through for anything cut off or overlapping.
+- **Riley tries:** looks at the boards in light and dark, and picks.
+
+## Step 0b: App skeleton (medium)
+
+A Tauri 2 + React + TypeScript app (Vite, Vitest), as FJAMNG (D17), in the look chosen in step 0a: a window with the navigation (This month, Budget, Tracking, Bills, Money order, Loan and what-ifs, Net worth, Investing, Settings), each page empty. `npm test` runs, and `.claude\fja-checks.json` lists it. Library versions checked in their docs first.
 - **Tested:** one placeholder test; the build runs.
 - **Looked at:** the screens on a spare port with `look.mjs`.
 - **Riley tries:** `npm run tauri dev`, the window opens, the pages switch.

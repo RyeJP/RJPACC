@@ -244,4 +244,24 @@ Riley asked whether the push command runs in the old folder or the new one: eith
 
 Riley: "It pushed, wrap up". The repo is on GitHub (`RyeJP/RJPACC`, everything pushed). The empty `C:\FJA_Development\DEV_RJPACC` couldn't be deleted at wrap-up, since this session ran inside it; it's the next session's first job (a to-do).
 
-**Status (2026-12-18):** Discovery done and the build plan agreed: D1–D31 in §1–§8; vision, design and plan in `01-vision.md`, `03-design.md`, `07-build-plan.md`; workspace `C:\RJP_Development` set up, hooks extended, repo pushed. Nothing built yet. **Waiting on Riley:** reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. **Next:** first delete the empty `C:\FJA_Development\DEV_RJPACC` (look first that it's empty); then step 0, the app skeleton (`07-build-plan.md` § Step 0), planned in plan mode with the `fja-step` skill, effort medium.
+**Superseded status (2026-12-18):** Discovery done and the build plan agreed: D1–D31 in §1–§8; vision, design and plan in `01-vision.md`, `03-design.md`, `07-build-plan.md`; workspace `C:\RJP_Development` set up, hooks extended, repo pushed. Nothing built yet. **Waiting on Riley:** reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. **Next:** first delete the empty `C:\FJA_Development\DEV_RJPACC` (look first that it's empty); then step 0, the app skeleton (`07-build-plan.md` § Step 0), planned in plan mode with the `fja-step` skill, effort medium.
+
+## §9: Step 0a, the look (2026-12-18)
+
+The session opened in `C:\RJP_Development\DEV_RJPACC\RJPACC`, so Riley's switch of VS Code windows is done. Claude looked inside `C:\FJA_Development\DEV_RJPACC` first: one empty `RJPACC` folder, no files (hidden ones included). It's deleted.
+
+Planning step 0, Claude found discovery had never settled how the app looks (colours, fonts, light and dark), and asked whether to start plain, copy FJAMNG's look, or design one first. Riley: "Full design step with artifacts". Asked where it goes, Riley chose "Design first, then skeleton": the design step comes first, so the skeleton is built once, in the chosen look.
+
+**D32. A design step comes before the skeleton: step 0 becomes 0a (the look, chosen from mockup boards) and 0b (the app skeleton, built in that look).**
+
+Claude made the mockup boards as a design canvas on claude.ai, private to Riley: "RJPACC design directions", https://claude.ai/artifact/V45fhqAj8XqAAXU4dXVCXP. Three directions, each drawn twice with the same made-up content (This month, light; Tracking, dark; each board has a Dark switch under Tweaks to see the other theme):
+
+- **A. Ledger:** an accounts book: white paper, ink-dark text, a deep green accent, serif headings (Source Serif 4) over Inter, double rules under totals.
+- **B. Clear:** roomy white cards on soft grey, one blue accent, large figures (Inter Tight), chips for what each transaction is.
+- **C. Workbook:** close to the spreadsheet: a dark sidebar, stone ground, gridded compact tables, a brick-red accent (Schibsted Grotesk), a strip of key figures on top.
+
+Every board shows the nine pages in the side menu, the Household / Riley / Partner switch (hidden in the app until a partner is added, D30), the backup reminder (D25), the three plans side by side with their own colours, the cash flow and money order with the investment check, the reserve, an unsorted transaction offering a rule (D11), transfers, fees and rebates marked as not spending (D29), and budget vs actual. Every figure is made up; the This month figures add up as the workbook's Summary would. Text contrast was measured in both themes of all three: every pair passes 4.5:1. All fonts are free and can be bundled with the app, so it works offline.
+
+Riley can mix: e.g. B's cards with C's tables. Comments left on the boards reach Claude.
+
+**Status (2026-12-18):** Step 0a's mockup boards are ready (D32); the old empty folder is deleted. **Waiting on Riley:** pick a direction on the boards, or a mix, in light and dark. **Next:** record the pick (D33) in `03-design.md` §11, then step 0b, the app skeleton in that look (`07-build-plan.md` § Step 0b), planned in plan mode, effort medium.

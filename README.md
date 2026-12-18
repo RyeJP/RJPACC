@@ -6,7 +6,7 @@ A budgeting and planning app for Riley's household, built from the homeowner bud
 
 ## Status
 
-Discovery complete and the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) agreed (2026-12-18). Nothing is built yet; step 0 is next. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
+Discovery complete and the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) agreed (2026-12-18). Step 0a, the look: three design directions are drawn as mockup boards, waiting on Riley's pick; then step 0b, the app skeleton. No app code yet. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
 
 ## The idea in one paragraph
 
