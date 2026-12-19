@@ -44,7 +44,7 @@ All tracking is tied to one calendar year; the Guide says to save a separate cop
   - loan = price − deposit; LVR = loan ÷ price;
   - repayment = Excel `PMT(rate ÷ 12, years × 12, loan)` (principal and interest; loan ÷ months if the rate is 0);
   - funding gap = loan over the limit + any shortfall in cash kept; status "Check inputs", "Shortfall" or "Funded".
-- **Schedule:** a 360-month table behind Redraw and Investing. *Not yet mapped cell by cell; to be mapped before the what-if step (D7 part 4).*
+- **Schedule:** a 360-month table behind Redraw and Investing, mapped cell by cell in §5 below (step 1, 2026-12-20).
 - **Redraw:** a separate projection: starting balance (or an override), redraw available, an extra monthly payment, one redraw in a chosen month; shows interest with and without extras, interest saved, months saved, debt and redraw at a chosen month.
 
 ## 4. What-ifs
@@ -52,6 +52,47 @@ All tracking is tied to one calendar year; the Guide says to save a separate cop
 - **Rates:** rate shifts from −2 to +3 points: the new repayment and each plan's monthly surplus. A second table: cash kept at settlement from 0 to 50 000 → loan, repayment, surplus.
 - **Levies:** a special levy of 5 000 to 30 000 on Riley's lot, less what's saved in the levy reserve by the due date, paid over N interest-free months → each plan's monthly surplus.
 - **Investing:** ETF value after 5, 10, 20 and 30 years for a monthly amount at an after-tax return; and "ETFs first" vs "loan first" for the same monthly outlay.
+
+## 5. The Schedule sheet, cell by cell
+
+Mapped 2026-12-20 for step 1 (log §12). Rows 5 to 364 are months 1 to 360 (column A holds the month number); rows 1–4 are the title, a note and the headings. Every row's formulas are the same as row 5's, moved down a row, except where row 5 starts from an opening figure. `r` is Purchase's annual rate (Purchase B7).
+
+**Columns B–K follow Redraw** (its own copy of the loan, with extras and one redraw). Each is 0 once the month is past Redraw's months remaining (B8: the term override, else 12 × Purchase's term).
+
+| Col | Heading | Month 1 (row 5) | Later months |
+|---|---|---|---|
+| B | Base opening | Redraw B6 (the override, else Purchase's loan) | last month's D |
+| C | Base interest | B × r ÷ 12 | the same |
+| D | Base closing | max(0, B + C − Redraw B10), rounded to 8 decimals | the same |
+| E | Extra plan opening | Redraw B6 | last month's J |
+| F | Redraw taken | in Redraw B12's month only, if E > 0: the smaller of the redraw available (Redraw B7) and the redraw asked for (B13) | the same, with last month's K as the redraw available |
+| G | Interest | (E + F) × r ÷ 12 | the same |
+| H | Required paid | the smaller of E + F + G and Redraw B10 | the same |
+| I | Extra paid | the smaller of what's still owed after H, and Redraw B11 | the same |
+| J | Loan closing | max(0, E + F + G − H − I), rounded to 8 decimals | the same |
+| K | Redraw left | 0 once J is 0.0001 or less; else max(0, Redraw B7 + I − F) | the same, from last month's K |
+
+Redraw B10, the monthly payment: the override (B9) if given, else `PMT(r ÷ 12, B8, B6)` (B6 ÷ B8 if the rate is 0).
+
+What Redraw reads from it: interest without extras = sum of C; with extras = sum of G; interest saved = the difference; extra paid = sum of I; redraw received = sum of F; months saved = months with D above 0.01 less months with J above 0.01, or "Check term" if either loan is still above 0.01 at the end of the term (or there's no loan); debt and redraw at the inspection month = J and K in the smaller of B14 and B8; unpaid at the term's end = J in month B8.
+
+**Columns L–P follow Investing** (always the loan at settlement, Purchase B6, and Purchase's repayment B11, whatever Redraw says). `m` is Investing's monthly return, B10 = (1 + annual return)^(1/12) − 1; `c` is the comparison amount, Investing B7.
+
+| Col | Heading | Month 1 (row 5) | Later months |
+|---|---|---|---|
+| L | Loan first debt | max(0, loan × (1 + r ÷ 12) − M) | max(0, last L × (1 + r ÷ 12) − M) |
+| M | Loan first paid | the smaller of loan × (1 + r ÷ 12) and B11 + c | the same, from last month's L |
+| N | ETF first value | Investing B5 × (1 + m) + B11 + c − the smaller of loan × (1 + r ÷ 12) and B11 | last N × (1 + m) + B11 + c − the smaller of last P × (1 + r ÷ 12) and B11 |
+| O | Loan first value | Investing B5 × (1 + m) + B11 + c − M | last O × (1 + m) + B11 + c − M |
+| P | ETF first debt | max(0, loan × (1 + r ÷ 12) − B11) | max(0, last P × (1 + r ÷ 12) − B11) |
+
+So "ETFs first" pays only the required repayment and invests c, then invests the whole repayment too once its loan is paid; "loan first" puts the repayment and c into the loan, then invests everything once it's paid. Investing's comparison table reads N, P, O and L at months 60, 120, 240 and 360 (rows 64, 124, 244, 364) for 5, 10, 20 and 30 years; the advantage of ETFs first = (N − P) − (O − L).
+
+Investing's own projections (not from Schedule): for 5, 10, 20 and 30 years, `FV(m, years × 12, −contribution, −opening ETFs)` for three contributions: the comparison amount, what the tracking plan allows now (Summary row 15) and once funded (Reserve row 17).
+
+**Stored results.** The workbook was written by a script (openpyxl), not saved by Excel: its formulas carry no stored results until Excel opens and saves it (the file asks for a full calculation on opening). Step 4's import reads only inputs, so this doesn't matter there; the made-up workbooks are saved by Excel, so they do have results (05-explainers, "Inside an .xlsx").
+
+**Figures written into the template.** Purchase B29's funding status has the maximum price written into its formula, and Purchase B5's validation limits the price to the same figure (D20 makes it a setting). Other numbers written into formulas are tolerances (0.005, 0.01, 0.0001) or the schedule's length.
 
 ## Things to confirm (Q10)
 

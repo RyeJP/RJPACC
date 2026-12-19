@@ -9,6 +9,9 @@ What's particular to this project, in plain words.
 - [How the hooks know which workspace they're in](#how-the-hooks-know-which-workspace-theyre-in)
 - [An installed app built with web technology](#an-installed-app-built-with-web-technology)
 - [Testing the maths against the workbook itself](#testing-the-maths-against-the-workbook-itself)
+- [Inside an .xlsx](#inside-an-xlsx)
+- [The made-up workbook](#the-made-up-workbook)
+- [How a script drives Excel](#how-a-script-drives-excel)
 - [The money order in the spreadsheet](#the-money-order-in-the-spreadsheet)
 - [Named colours (design tokens)](#named-colours-design-tokens)
 - [The app's two halves, in the files](#the-apps-two-halves-in-the-files)
@@ -39,6 +42,48 @@ An app like FJAMNG is two parts in one installer (D8). The **screens** are an or
 An `.xlsx` file is a zip of XML files. Each formula cell stores two things: the formula (`=B5-B9`) and the **cached result** Excel worked out the last time it saved (`591.09…`). So a workbook that Excel has just recalculated and saved holds both the inputs and Excel's own answers. RJPACC's tests use this (design §9): a script swaps every input in a copy of the workbook for a made-up one and has Excel recalculate and save it. The tests then feed the same made-up inputs to RJPACC's engine and check that each figure matches Excel's cached answer, to within half a cent. If they agree on made-up figures, the engine is doing the same sums as the workbook, without Riley's real figures ever going into the repo.
 
 "Within half a cent" because computers store most decimals approximately (0.1 can't be written exactly in binary), so two correct calculations done in a slightly different order can differ in the 12th decimal place. Anything under half a cent rounds to the same displayed amount.
+
+## Inside an .xlsx
+
+Rename any `.xlsx` to `.zip` and open it: it's a folder of XML text files (step 1, D38).
+
+- `xl/workbook.xml` lists the sheets in tab order; `xl/_rels/workbook.xml.rels` says which file holds each (`xl/worksheets/sheet3.xml` is Spending).
+- Each sheet file has a `<c>` element per cell that holds something: `<c r="C5" s="12"><v>165</v></c>` is the number 165 in C5, drawn in style 12 (`xl/styles.xml` says style 12 is the light blue input fill). A formula cell has both: `<c r="F5"><f>C5*52/12</f><v>715</v></c>`. The `<v>` beside a formula is the **stored result**: what Excel worked out when it last saved.
+- Text is usually kept once in `xl/sharedStrings.xml` and cells point at it by number (`t="s"`), so a word used 500 times is stored once; text can also sit in the cell itself (`t="inlineStr"`).
+- When a block of cells has the same formula filled down, Excel may write it once, as a **shared formula**, and give the other cells only its number. Their own formulas are worked out by moving the references, as filling down does: `C5*$B$1` becomes `C7*$B$1` two rows down, since `$` pins what it's in front of.
+- Rules for what may be typed in a cell (**data validation**, e.g. "a whole number from 1 to 30", or the drop-down of frequencies) and colouring rules (**conditional formatting**) are in the sheet file too, after the cells.
+
+Riley's workbook was written by a Python script (openpyxl), not saved by Excel, so its formulas have **no stored results**: Excel works them out when it opens the file. That doesn't matter for step 4's import, which reads only the inputs, but it's why the made-up workbook has to go through Excel.
+
+RJPACC's reader (`src\workbook\xlsx.ts`) unzips the file with **fflate** (a small library that unzips in any JavaScript, Node or the app's window) and reads these XML files with simple text scanning, since Excel's XML is regular. It gives every cell's value and formula, by sheet and address.
+
+## The made-up workbook
+
+The tests need Excel's own answers for a budget, but Riley's real figures must never go into git. So `npm run made-up-workbook -- "<the real workbook>"` makes made-up copies (D36–D39):
+
+1. It reads the real workbook and lists everything of Riley's: every input (light blue, or with a validation rule), every line name, every note holding a figure or naming a line, any figure written into a formula, and validation limits that aren't the template's own. `--list` prints that list, with the amounts masked ("whole number, 6 digits").
+2. `scripts\made-up-workbook\inputs.json` must replace every one of them, or say why it's kept ("the calendar year", "template wording"). Its invented budget is a single person's $545,000 flat with Frugal as the tracking plan. `base` makes `made-up-budget.xlsx` (the investment check says Build reserve); `ready` adds one reserve top-up on top for `made-up-budget-ready.xlsx` (it says Ready), so both branches of the money order get tested.
+3. Excel fills a copy, recalculates and saves it (next section). The script then takes out who saved it (the Office user name and company Excel writes into `docProps`) and where (the folder Excel records in `workbook.xml`).
+4. **The leak check** looks through everything in each saved file: every cell's value, stored result and formula; charts; properties; validations and colouring rules, both their text and their attributes. It fails on any input still holding its real value (zero, blank and list choices aside); any real figure of 100 or more, or with more than two decimals (a rate), anywhere, unless the template itself uses that number (360 months, the 0.005 tolerance); any real line name or rewritten note (as a whole word, any case); the Office user's name; a folder path; or a file inside the workbook it can't read. It names where (`Reserve!B21: a real figure`), never what.
+5. Only when both files pass are they written to `tests\fixtures\`. Otherwise nothing is written, the old files are deleted, and the temporary copy of the real workbook is removed however the script ends.
+
+The check was proved by putting a real input and a real name back on purpose: it caught both (and the name again in Bills, which repeats it by formula). It also caught honest accidents: four invented values that happened to equal Riley's, and "Local council rates", which contains a real line name.
+
+Why figures under 100 aren't searched for across the file: small numbers (12, 30, 52, 45…) turn up everywhere by chance, so every run would fail. They're checked where it counts instead: no input may keep its real value.
+
+The tests (`tests\made-up-workbook.test.ts`) read the made-up files through `tests\helpers\made-up.ts`: `madeUp().input('Spending!C5')` for a typed-in value, `.result('Summary!B15')` or `.figure(…)` for Excel's answer. Step 2's engine tests compare against those.
+
+## How a script drives Excel
+
+Windows programs can offer their insides to other programs through **COM** (Component Object Model), a Windows standard from the 1990s. Excel offers everything you can do by hand: open a workbook, write a cell, recalculate, save. PowerShell can use COM directly (`New-Object -ComObject Excel.Application`), so `scripts\made-up-workbook\excel-fill.ps1` does the Excel part, and `make.ts` (Node) does the rest.
+
+- `New-Object` starts a **new, separate Excel** of its own, hidden, with its messages and macros turned off. Riley's open Excel windows are a different program running and are never touched.
+- Calculation is switched to manual while about 480 cells are written, so Excel doesn't recalculate 6,844 formulas after each one; then a full recalculation, and save.
+- Text is written with a leading apostrophe (`'Jan`), Excel's sign for "this is text": without it Excel would turn "Jan" or "May 2027" into a date. The apostrophe isn't part of the value.
+- Excel can't change a validation limit in place, so the price's rule is read, deleted and added back with the made-up limit.
+- Afterwards it closes the workbook, quits Excel and releases its COM handles. It writes down Excel's process ID at the start, so if Excel doesn't close (or the script is stopped after 5 minutes), that one Excel is stopped by its ID and no other.
+
+It runs in Windows PowerShell 5.1 started by Node, with the `PSModulePath` setting removed: one inherited from PowerShell 7 stops 5.1 loading its own commands (a trap on this laptop).
 
 ## The money order in the spreadsheet
 

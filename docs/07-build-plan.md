@@ -10,7 +10,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 |---|---|---|
 | 0a | The look: design directions (D32); B picked (D33) | n/a |
 | 0b | App skeleton; built 2026-12-20 (D34, D35) | n/a |
-| 1 | The made-up workbook | 1 |
+| 1 | The made-up workbook; built 2026-12-20 (D36–D39), checked by Riley | 1 |
 | 2 | Engine: budget, cash flow, money order | 1, 3 |
 | 3 | Data files, saving, backup reminder | n/a |
 | 4 | Importing the workbook | 1 |
@@ -47,6 +47,7 @@ A Tauri 2 + React + TypeScript app (Vite, Vitest), as FJAMNG (D17), in B's look 
 The script that makes `tests\fixtures\made-up-budget.xlsx` (design §9): a copy of the workbook with every input and name made up, recalculated and saved by Excel. A test helper reads any cell's input and Excel's cached result. The Schedule sheet is mapped cell by cell into `06-spreadsheet-map.md` while the workbook is open.
 - **Tested:** the helper reads known cells; no real figure from the original survives (the script compares and fails if one does).
 - **Riley tries:** opens the made-up workbook and confirms none of it is real before it's committed.
+- **Built 2026-12-20** (log §12): two made-up workbooks, Build reserve and Ready (D36), with the tracking sheets filled (D37); the reader, ours (D38); `npm run made-up-workbook` with its leak check (D39); the Schedule mapped in `06-spreadsheet-map.md` §5.
 
 ## Step 2: Engine: budget, cash flow, money order (high)
 
@@ -62,7 +63,7 @@ The data shapes (people, accounts, budget lines, settings…), each record with 
 
 ## Step 4: Importing the workbook (high)
 
-The one-off import (D10, design §8). The library for reading `.xlsx` is chosen then, from its docs.
+The one-off import (D10, design §8). It reads the workbook with RJPACC's own reader, `src\workbook\xlsx.ts`, built in step 1 (D38).
 - **Tested:** importing the made-up workbook, then running the engine, gives the made-up workbook's own figures.
 - **Riley tries:** imports the **real** workbook into the dev copy (on Riley's PC) and checks the totals against the spreadsheet.
 

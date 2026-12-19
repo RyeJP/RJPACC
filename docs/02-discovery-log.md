@@ -315,4 +315,47 @@ The review (`/code-review`) found eight small points. Fixed: a saved Light or Da
 
 Riley, on the report: "Looks good wrap up". The try-by-hand items stay open until Riley has run the dev copy.
 
-**Status (2026-12-20):** Step 0b built (D34–D35): the app opens in B's look with the nine pages and the theme switch. **Waiting on Riley:** try it by hand (`npm run dev`; to-dos in `04-open-questions.md`), and look over B's pages on the canvas. **Next:** step 1, the made-up workbook (`07-build-plan.md` § Step 1), planned in plan mode, effort high.
+**Superseded status (2026-12-20):** Step 0b built (D34–D35): the app opens in B's look with the nine pages and the theme switch. **Waiting on Riley:** try it by hand (`npm run dev`; to-dos in `04-open-questions.md`), and look over B's pages on the canvas. **Next:** step 1, the made-up workbook (`07-build-plan.md` § Step 1), planned in plan mode, effort high.
+
+## §12: Step 1, the made-up workbook (2026-12-20)
+
+Riley: "Plan step 1: the made-up workbook". Claude first read the real workbook's structure, with every amount masked, and found:
+
+- It was written by a script (openpyxl), never saved by Excel, so **its formulas carry no stored results**; only Excel can work them out, as design §9 planned.
+- 160 blue input cells, plus input ranges that are all empty: **none of the tracking sheets has entries yet** (Actuals, Bills' due months, the reserve ledger, NetWorth).
+- Riley's details outside the blue cells: the line names (Riley's hobbies and services), a few notes (the payslip's month, an allowance's amount, a note naming services), and **the maximum price written into Purchase's funding check** (D20), which also turned out to be the price's validation limit.
+
+Claude asked three things, and Riley chose:
+
+- Fill the empty tracking sheets with made-up entries? Riley: "Fill them (Recommended)".
+- One made-up workbook or two, since the investment check is only in one state per workbook? Riley: "Two (Recommended)".
+- Which reader for the `.xlsx`? Riley: "Small one of our own (Recommended)".
+
+**D36. There are two made-up workbooks: `made-up-budget.xlsx`, where the investment check says Build reserve, and `made-up-budget-ready.xlsx`, where it says Ready. They differ only in the reserve ledger, so every money-order formula has an Excel figure to test against.**
+
+**D37. The made-up workbooks fill the tracking sheets with made-up entries (January to April closed, May entered but open; first due months for the bills, one annual bill left unscheduled; reserve movements; four months of net worth and one missing a balance), so steps 8, 9, 10 and 14 are tested against Excel too.**
+
+**D38. RJPACC reads `.xlsx` files with its own small reader (`src\workbook\xlsx.ts`, on the fflate unzip library), and step 4's import uses it: this settles step 4's "library chosen then".**
+
+**D39. The made-up workbooks are made by a script from `scripts\made-up-workbook\inputs.json`, and pass a leak check against the real workbook before they're written: no input keeps its real value (zero, blank and list choices aside); no real figure of 100 or more, or with more than two decimals, appears anywhere in the file unless the template itself uses it; no real line name or rewritten note appears; nor the Office user's name or a folder path. Cells kept as they are (the calendar year, the template's own wording) are listed in `inputs.json` with the reason.**
+
+Riley agreed the plan, and Claude built it:
+
+- **The reader** (`src\workbook\xlsx.ts`): every cell's stored value and formula, shared and inline text, booleans, Excel's errors, and shared formulas (one formula written once for a block of cells, moved for each). One change from the plan: Node has no built-in XML reader (`DOMParser`), so the reader scans Excel's XML itself; it's simple enough for that, and the same code runs in Node, the tests and the app's window.
+- **The script** (`npm run made-up-workbook -- "<the real workbook>"`): copies the workbook into a temporary folder (never the repo), checks `inputs.json` replaces everything of Riley's, then has **its own hidden Excel** fill each copy, recalculate and save it. It takes out the Office user's name and the save folder Excel writes into a file, runs the leak check, and only then writes both files to `tests\fixtures\`. On any problem it writes nothing, deletes the old files and names the cells, never their values.
+- **The made-up budget** (`inputs.json`, 477 cells): a single person's flat bought for $545,000 with an 84% loan over 25 years, Funded; take-home pay $7,240.35; Frugal is the tracking plan. Every frequency, blank and zero overrides, spare rows used and unused; the what-ifs' inputs changed too. Notes that held Riley's details are rewritten; 11 cells are kept as they are, each with its reason (the calendar year, the Subscriptions line, template wording such as "Enter 1 to 30 years").
+- **The Schedule sheet** mapped cell by cell in `06-spreadsheet-map.md` §5.
+
+Checked: the type check; 47 tests (the reader on small workbooks built in the test; both made-up workbooks hold every input, all 6,844 of the template's formulas have Excel's result and none is an error, and the figures hang together; the leak check's rules); the web build. Excel's run: 6,844 formulas worked out in each file, no errors. The leak check was **proved to fail**: with a real input and a real name put back (copied by a script, never shown), it caught both, including the name carried into Bills by a formula, and wrote nothing. Along the way it also caught four of Claude's made-up values that happened to equal real ones, a made-up name containing a real one ("Local council rates"), and the price's validation limit; all were changed. Riley's own open Excel was never touched; the script's Excel closed each time.
+
+The review (`/code-review`) found nine points, all fixed: the files are now written only after both pass (a leaking file could have been left behind if Excel failed partway); a stopped run could leave a copy of the real workbook in the temporary folder (five such copies from Claude's earlier test runs were found and deleted); "0,612000" in a formula was read as 612; attributes without spaces and files that aren't XML weren't checked (now every attribute is, except the theme's and styles' design figures, and any other kind of file fails the check); whole-row and whole-column ranges in shared formulas weren't moved; the price limit's other settings are now kept; an Excel left by a timed-out run is stopped by its process ID; a rounding wobble in "more than two decimals"; and the explainers below.
+
+Left for later: Redraw's overrides (a later loan balance, a lender's minimum, a term override) are blank in both made-up workbooks, as in Riley's; step 12 can add a variant that sets them.
+
+**Waiting on Riley before the commit:** the build plan says Riley opens the made-up workbooks and confirms none of it is real before they go into git.
+
+**Superseded status (2026-12-20):** Step 1 built (D36–D39): two made-up workbooks recalculated by Excel, the reader, the script with its leak check, the Schedule mapped. **Not committed yet. Waiting on Riley:** open both made-up workbooks and confirm nothing in them is real (to-dos in `04-open-questions.md`); then Claude commits and pushes. Still open from step 0b: try the dev copy by hand, look over B's pages. **Next:** step 2, the engine (`07-build-plan.md` § Step 2), planned in plan mode, effort high.
+
+Riley, having opened both made-up workbooks: "Checked both, nothing real in them, commit and push". Committed and pushed.
+
+**Status (2026-12-20):** Step 1 done (D36–D39): two made-up workbooks recalculated by Excel, checked by Riley and committed; the reader; the script with its leak check; the Schedule mapped. **Waiting on Riley:** still open from step 0b, try the dev copy by hand (`npm run dev`) and look over B's pages on the canvas. **Next:** step 2, the engine (`07-build-plan.md` § Step 2), planned in plan mode, effort high.

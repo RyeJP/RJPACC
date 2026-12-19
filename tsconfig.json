@@ -12,7 +12,12 @@
     "strict": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    // The scripts run in Node, which runs TypeScript files directly but
+    // needs each import to name its file in full (xlsx.ts, not xlsx).
+    "allowImportingTsExtensions": true,
+    // ...and Node only removes types: no TypeScript-only features that emit code (enums).
+    "erasableSyntaxOnly": true
   },
   "include": ["src", "tests", "scripts", "vite.config.ts"]
 }

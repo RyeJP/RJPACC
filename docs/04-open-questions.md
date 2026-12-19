@@ -89,4 +89,8 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: a window "RJPACC (dev copy)" with an orange R icon opens; the side menu matches the canvas's B boards; clicking each of the nine pages switches the title; the window can be resized down to about 900 × 600 without anything cut off.
 - [ ] Try the theme switch by hand (log §11): Settings › Look, choose Light, then Dark, then Match Windows; with Match Windows on, change Windows' own colour mode (Settings › Personalisation › Colours) · @waiting
     Right looks like: the page and the window's title bar change together each time; with Match Windows, the app follows Windows within a moment and the line under the switch names Windows' mode correctly; close and reopen the app and the last choice is kept.
-- [ ] Build step 1: the made-up workbook (07-build-plan.md) · @claude
+- [x] Build step 1: the made-up workbook (07-build-plan.md) · done 2026-12-20
+    Built, tested and reviewed (log §12); committed once Riley has checked the files (next to-do).
+- [x] Check the made-up workbooks by hand (log §12): open C:\RJP_Development\DEV_RJPACC\RJPACC\tests\fixtures\made-up-budget.xlsx and made-up-budget-ready.xlsx in Excel, and skim scripts\made-up-workbook\inputs.json · done 2026-12-20
+    Right looks like: no amount, line name or note in them is yours (Purchase's price, limit and maximum-price note, Spending and Subscriptions names, Summary's pay, the Guide notes); it reads as a believable budget; Summary's investment check says Build reserve in the first and Ready in the second. Close them without saving. Then tell Claude, who commits and pushes.
+- [x] Commit and push step 1 once Riley has checked the made-up workbooks · done 2026-12-20

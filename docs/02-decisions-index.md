@@ -41,6 +41,10 @@
 | D33 | The look is B, Clear: roomy cards on a soft grey ground, one blue accent, Inter Tight for headings and… | [§10](02-discovery-log.md) |
 | D34 | Until step 3, the theme choice (Match Windows, Light, Dark) is kept in the window's own storage; step 3 moves… | [§11](02-discovery-log.md) |
 | D35 | RJPACC's icon is the blue rounded square from the canvas's side menu with a white R; the dev copy's is the… | [§11](02-discovery-log.md) |
+| D36 | There are two made-up workbooks: `made-up-budget.xlsx`, where the investment check says Build reserve, and… | [§12](02-discovery-log.md) |
+| D37 | The made-up workbooks fill the tracking sheets with made-up entries (January to April closed, May entered but… | [§12](02-discovery-log.md) |
+| D38 | RJPACC reads `.xlsx` files with its own small reader (`src\workbook\xlsx.ts`, on the fflate unzip library),… | [§12](02-discovery-log.md) |
+| D39 | The made-up workbooks are made by a script from `scripts\made-up-workbook\inputs.json`, and pass a leak check… | [§12](02-discovery-log.md) |
 
 ## Log sections
 
@@ -57,3 +61,4 @@
 | 9 | Step 0a, the look | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 10 | B picked, and drawn out for every page | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 11 | Step 0b, the app skeleton | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 12 | Step 1, the made-up workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
