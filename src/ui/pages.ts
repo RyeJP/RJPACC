@@ -1,0 +1,28 @@
+// The nine pages in the side menu, in order (design §11, the canvas's
+// "B · Clear" boards), and the build step that fills each one
+// (docs/07-build-plan.md). Settings has its Look card from step 0b.
+
+export type PageId =
+  | 'month'
+  | 'budget'
+  | 'tracking'
+  | 'bills'
+  | 'money-order'
+  | 'loan'
+  | 'net-worth'
+  | 'investing'
+  | 'settings'
+
+export type Page = { id: PageId; name: string; builtIn: string }
+
+export const PAGES: readonly Page[] = [
+  { id: 'month', name: 'This month', builtIn: 'step 5' },
+  { id: 'budget', name: 'Budget', builtIn: 'step 5' },
+  { id: 'tracking', name: 'Tracking', builtIn: 'steps 6 to 8' },
+  { id: 'bills', name: 'Bills', builtIn: 'step 9' },
+  { id: 'money-order', name: 'Money order', builtIn: 'step 10' },
+  { id: 'loan', name: 'Loan and what-ifs', builtIn: 'steps 12 and 13' },
+  { id: 'net-worth', name: 'Net worth', builtIn: 'step 14' },
+  { id: 'investing', name: 'Investing', builtIn: 'step 15' },
+  { id: 'settings', name: 'Settings', builtIn: 'steps 3 to 11' },
+]

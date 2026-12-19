@@ -1,0 +1,18 @@
+{
+  // TypeScript settings for the whole project (screens, engine and tests).
+  // `npm run typecheck` checks every file without producing any output;
+  // Vite does the actual building and Vitest runs the tests.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    "strict": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "tests", "scripts", "vite.config.ts"]
+}

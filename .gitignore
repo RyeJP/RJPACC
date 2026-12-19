@@ -26,6 +26,8 @@ dist/
 build/
 target/
 coverage/
+src-tauri/gen/
+tests/tmp/
 
 # Editor and OS
 .vscode/*.log

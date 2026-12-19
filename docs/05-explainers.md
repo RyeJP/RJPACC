@@ -11,6 +11,9 @@ What's particular to this project, in plain words.
 - [Testing the maths against the workbook itself](#testing-the-maths-against-the-workbook-itself)
 - [The money order in the spreadsheet](#the-money-order-in-the-spreadsheet)
 - [Named colours (design tokens)](#named-colours-design-tokens)
+- [The app's two halves, in the files](#the-apps-two-halves-in-the-files)
+- [The dev copy](#the-dev-copy)
+- [How "Match Windows" follows Windows](#how-match-windows-follows-windows)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -52,3 +55,29 @@ That's what the mockup boards do: each board's Dark switch swaps one set of name
 **Contrast** is how different two colours' brightness is, as a ratio from 1:1 (identical) to 21:1 (black on white). The usual accessibility rule (WCAG AA) asks for at least 4.5:1 for ordinary text, so it stays readable on a dim laptop screen or in sunlight. Because colours are named, contrast can be checked once per pair of names (text on page, accent on panel…) rather than on every screen.
 
 **Chart colours** have names too, by the job they do rather than the data: `--series` for the figure the chart is about (the loan balance with extra repayments), `--context` for what it's compared with (the balance as scheduled). The comparison line is grey and dashed, so the eye goes to the figure first, and the two still differ for someone who can't tell some colours apart. Roughly 1 in 12 men has some colour-blindness, most often red–green. A checker script simulates how the two colours look to the common kinds of colour-blindness and measures how far apart they stay. Each line is also labelled in words on the chart, so colour is never the only way to tell them apart. That's also why the plans' colours are kept for the plans: a chart never reuses Frugal's teal for something else, which would make it look like it meant Frugal.
+
+## The app's two halves, in the files
+
+Step 0b made the two parts described above ("An installed app built with web technology") real, and each has its own folder:
+
+- **`src/`, the screens** (TypeScript and React). `src/main.tsx` starts them; `src/ui/` holds the window's parts: `App.tsx` (the side menu and the page shown), `pages.ts` (the nine pages), `Settings.tsx`, `theme.ts`, and `styles.css` (the named colours and every style). Later, `src/engine/` (the maths) and `src/data/` (the files) join it, as design §1 lays out.
+- **`src-tauri/`, the shell** (Rust). `src/main.rs` opens the window; `tauri.conf.json` says its size, title and icon and how to build the installer; `capabilities/default.json` lists what the screens may ask the shell to do (for now only: set the title bar light or dark). A screen can't do anything the list doesn't allow, which is Tauri's main safety rule.
+
+The tools that build them:
+
+- **npm** fetches the JavaScript libraries listed in `package.json` (React, Tauri's helpers, the fonts) into `node_modules\`, and runs the project's short commands: `npm test`, `npm run dev`. `package-lock.json` pins the exact versions, so every install gets the same ones.
+- **Vite** serves the screens while developing (at `http://localhost:5180`, and reloads the page the moment a file is saved) and bundles them into `dist\` for the installer.
+- **Cargo** is Rust's npm: it fetches the Rust libraries (Tauri itself) and compiles the shell. The first compile takes a few minutes, since it builds every library once; after that only what changed (about a second). Its work goes in `src-tauri\target\`, which isn't kept in git.
+- **Vitest** runs the tests in `tests\`. The screen tests run the whole app inside a pretend web page (happy-dom), so they can click the menu and check what shows, with no window needed.
+
+## The dev copy
+
+`npm run dev` doesn't start "RJPACC"; it starts **RJPACC (dev copy)**, with an orange icon instead of blue (D35). It uses a second settings file, `tauri.dev.conf.json`, laid over the main one, which gives it a different **identifier** (`com.ryejp.rjpacc.dev` instead of `com.ryejp.rjpacc`). Windows keeps each identifier's stored things apart, so the dev copy and the installed app never share anything: not the window's remembered theme now, and from step 3 not the data folder either (the dev copy will use a test folder, design §6). It's the same arrangement as FJAMNG's dev copy, and it's what lets Claude's and Riley's experiments never touch the real budget.
+
+## How "Match Windows" follows Windows
+
+Web pages can ask the browser "is the system in dark mode?" through a **media query**, `prefers-color-scheme`. In the app, the browser is WebView2, and it answers with Windows' own setting (Settings › Personalisation › Colours), and tells the page the moment it changes.
+
+`styles.css` sets the named colours three times: light (the default), dark when the page is marked `data-theme="dark"`, and dark when Windows is dark **unless** the page is marked `data-theme="light"`. Settings › Look just sets or clears that mark: *Light* and *Dark* set it, *Match Windows* clears it, so the media query decides and the page follows Windows live, with nothing to restart. The app also tells Tauri the same choice, so the window's title bar matches the page.
+
+The choice is remembered in the window's own storage (`localStorage`, a small store each web page has, kept by WebView2 per app identifier) until step 3 moves it into the settings file with everything else (D34).

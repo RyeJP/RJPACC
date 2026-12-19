@@ -1,0 +1,208 @@
+/* RJPACC's look: B, Clear (D33, design §11), in light and dark.
+   Every colour is named once below, for each theme, and the rules after use
+   only the names, so nothing else here (or in the screens) holds a colour of
+   its own (tests/theme.test.ts checks). Explainers: "Named colours". */
+
+/* Light. Shown when Windows is light, or Settings says "Light". */
+:root {
+  color-scheme: light;
+  --bg: #f3f4f6;          /* page ground */
+  --side: #ffffff;        /* side menu */
+  --panel: #ffffff;       /* cards */
+  --active: #e8eefc;      /* current page in the menu */
+  --ink: #111827;         /* text */
+  --muted: #4b5563;       /* second text, labels */
+  --line: #e5e7eb;        /* lines, borders */
+  --accent: #2457d6;      /* main buttons */
+  --accent-ink: #1f4fc4;  /* links, accent text */
+  --on-accent: #ffffff;   /* text on a main button */
+  --tint: #eef3fe;        /* highlighted ground */
+  --chip: #f1f2f4;        /* chip ground */
+  --n: #2457d6;           /* Normal plan */
+  --f: #0f766e;           /* Frugal plan */
+  --e: #be123c;           /* Emergency plan */
+  --good: #2457d6;        /* under plan */
+  --bad: #c2410c;         /* over plan */
+  --warn-bg: #fff3e0;     /* attention ground */
+  --warn-ink: #7a3e00;    /* attention text */
+  --series: #2457d6;      /* chart line or bar */
+  --context: #6b7280;     /* chart comparison line */
+  --scrim: rgba(17, 24, 39, 0.55); /* behind a dialog */
+  --shadow: 0 1px 3px rgba(17, 24, 39, 0.08); /* card shadow */
+}
+
+/* Dark, always: Settings says "Dark". */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --side: #15181e;
+  --panel: #1b1f27;
+  --active: #1f2a44;
+  --ink: #f3f4f6;
+  --muted: #a1a9b6;
+  --line: #2c323d;
+  --accent: #7aa2ff;
+  --accent-ink: #8fb1ff;
+  --on-accent: #0b1020;
+  --tint: #1a2337;
+  --chip: #252a34;
+  --n: #8fb1ff;
+  --f: #4fd1c5;
+  --e: #fb7185;
+  --good: #8fb1ff;
+  --bad: #fb923c;
+  --warn-bg: #2e2315;
+  --warn-ink: #fcd9a8;
+  --series: #6f96f5;
+  --context: #737b89;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow: none;
+}
+
+/* Dark, following Windows: "Match Windows" (no data-theme) while Windows is
+   dark. The same values as above (the test checks they match). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --side: #15181e;
+    --panel: #1b1f27;
+    --active: #1f2a44;
+    --ink: #f3f4f6;
+    --muted: #a1a9b6;
+    --line: #2c323d;
+    --accent: #7aa2ff;
+    --accent-ink: #8fb1ff;
+    --on-accent: #0b1020;
+    --tint: #1a2337;
+    --chip: #252a34;
+    --n: #8fb1ff;
+    --f: #4fd1c5;
+    --e: #fb7185;
+    --good: #8fb1ff;
+    --bad: #fb923c;
+    --warn-bg: #2e2315;
+    --warn-ink: #fcd9a8;
+    --series: #6f96f5;
+    --context: #737b89;
+    --scrim: rgba(0, 0, 0, 0.6);
+    --shadow: none;
+  }
+}
+
+/* Type (design §11): Inter for text, Inter Tight for titles and figures,
+   both bundled (src/main.tsx); figures in tabular numerals so columns line up. */
+:root {
+  --text-font: 'Inter Variable', Inter, system-ui, sans-serif;
+  --title-font: 'Inter Tight Variable', 'Inter Tight', 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text-font);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+button { font: inherit; color: inherit; }
+
+/* Where the keyboard is: a clear ring on whatever has focus. */
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* The window: side menu and page. */
+.app { display: flex; height: 100vh; }
+
+.side {
+  width: 240px;
+  flex: none;
+  box-sizing: border-box;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  padding: 28px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 14px 24px; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); }
+.brand-name { font-family: var(--title-font); font-size: 20px; font-weight: 700; }
+
+.nav {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  /* Menu labels hold no figures, and Inter's tabular setting widens hyphens ("what-ifs"). */
+  font-variant-numeric: normal;
+}
+.nav:hover { background: var(--active); }
+.nav[aria-current='page'] { background: var(--active); color: var(--accent-ink); font-weight: 600; }
+
+.page {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px clamp(16px, 4vw, 44px) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--title-font);
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Cards: white (or dark panel) with rounded corners and a faint shadow. */
+.cards { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.card {
+  flex: 1 1 340px;
+  min-width: 0;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card h2 { margin: 0; font-family: var(--title-font); font-size: 20px; font-weight: 600; }
+.sub { font-size: 14px; color: var(--muted); margin: 0; }
+
+/* Pill-shaped switch (theme now; Household / person, period, plan later). */
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.seg {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.seg:hover { color: var(--ink); }
+.seg[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; }

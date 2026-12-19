@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- The dev copy's icon (D35): rjpacc-icon.svg in orange, so the dev copy
+       (npm run dev) and the installed RJPACC can be told apart on the taskbar.
+       Every size in src-tauri/icons/dev is made from this file: npm run icons -->
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#c2410c"/>
+  <path d="M330 790 V234 H540 C660 234 730 300 730 400 C730 482 682 540 604 560 L748 790 H618 L490 572 H446 V790 Z M446 480 H530 C590 480 616 450 616 402 C616 354 590 326 530 326 H446 Z" fill="#ffffff"/>
+</svg>

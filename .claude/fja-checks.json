@@ -1,1 +1,7 @@
-{"checks": []}
+{
+  "about": "Checks the commit hook runs before Claude commits code (C:\\FJA_Development\\FJA_DOCS\\tools\\hooks\\commit-check.mjs).",
+  "checks": [
+    { "name": "type check", "run": "npm run typecheck" },
+    { "name": "tests", "run": "npm test" }
+  ]
+}

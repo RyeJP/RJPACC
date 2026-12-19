@@ -9,7 +9,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | Step | What | Parts of D7 |
 |---|---|---|
 | 0a | The look: design directions (D32); B picked (D33) | n/a |
-| 0b | App skeleton | n/a |
+| 0b | App skeleton; built 2026-12-20 (D34, D35) | n/a |
 | 1 | The made-up workbook | 1 |
 | 2 | Engine: budget, cash flow, money order | 1, 3 |
 | 3 | Data files, saving, backup reminder | n/a |
@@ -39,7 +39,8 @@ Added 2026-12-18 (D32, log §9). Three design directions as mockup boards on a c
 A Tauri 2 + React + TypeScript app (Vite, Vitest), as FJAMNG (D17), in B's look (D33, `03-design.md` §11: the named colours for both themes, Inter and Inter Tight bundled from Fontsource, the side menu and theme switch as on the canvas): a window with the navigation (This month, Budget, Tracking, Bills, Money order, Loan and what-ifs, Net worth, Investing, Settings), each page empty. `npm test` runs, and `.claude\fja-checks.json` lists it. Library versions checked in their docs first.
 - **Tested:** one placeholder test; the build runs.
 - **Looked at:** the screens on a spare port with `look.mjs`.
-- **Riley tries:** `npm run tauri dev`, the window opens, the pages switch.
+- **Riley tries:** `npm run dev`, the window opens, the pages switch.
+- **Built 2026-12-20** (log §11): the window, side menu and nine empty pages, Settings › Look, B's named colours checked against §11 by a test, the dev copy (orange icon, port 5180). Riley chose the theme's storage until step 3 (D34) and the icon (D35).
 
 ## Step 1: The made-up workbook (high)
 
@@ -55,7 +56,7 @@ Frequencies and periods; plan overrides (blank = Normal, zero = paused); monthly
 
 ## Step 3: Data files, saving, backup reminder (medium)
 
-The data shapes (people, accounts, budget lines, settings…), each record with an ID and a last-changed time (D13). The `Documents\RJPACC` folder, JSON files saved safely (design §6); the dev copy in its own test folder. The backup reminder (D25) and the folder shown in Settings.
+The data shapes (people, accounts, budget lines, settings…), each record with an ID and a last-changed time (D13). The `Documents\RJPACC` folder, JSON files saved safely (design §6); the dev copy in its own test folder. The backup reminder (D25) and the folder shown in Settings. The theme choice moves from the window's storage into the settings file (D34). A content security policy for the window (`tauri.conf.json`, now `null`), set with the first file commands and checked in the real window (left from step 0b's review, log §11).
 - **Tested:** save and load give back the same data; an interrupted save leaves the old file whole; the reminder's 30-day count.
 - **Riley tries:** the reminder (with the date moved forward in the dev copy), *Open folder*, *I've backed it up*.
 

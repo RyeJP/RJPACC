@@ -39,6 +39,8 @@
 | D31 | The build plan (`07-build-plan.md`, steps 0–16) is agreed, with Claude's three design proposals: re-imported… | [§8](02-discovery-log.md) |
 | D32 | A design step comes before the skeleton: step 0 becomes 0a (the look, chosen from mockup boards) and 0b (the… | [§9](02-discovery-log.md) |
 | D33 | The look is B, Clear: roomy cards on a soft grey ground, one blue accent, Inter Tight for headings and… | [§10](02-discovery-log.md) |
+| D34 | Until step 3, the theme choice (Match Windows, Light, Dark) is kept in the window's own storage; step 3 moves… | [§11](02-discovery-log.md) |
+| D35 | RJPACC's icon is the blue rounded square from the canvas's side menu with a white R; the dev copy's is the… | [§11](02-discovery-log.md) |
 
 ## Log sections
 
@@ -54,3 +56,4 @@
 | 8 | The build plan agreed | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 9 | Step 0a, the look | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 10 | B picked, and drawn out for every page | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
+| 11 | Step 0b, the app skeleton | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |

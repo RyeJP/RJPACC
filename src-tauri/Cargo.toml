@@ -1,0 +1,21 @@
+# The RJPACC desktop app (Tauri 2, design §1). The Rust side does what a web
+# page can't: for now, only the window; reading and writing the data files
+# comes in step 3.
+[package]
+name = "rjpacc"
+version = "0.0.1"
+description = "RJPACC: Riley's household budget and planning app"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+# A smaller program.
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

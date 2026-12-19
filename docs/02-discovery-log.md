@@ -286,4 +286,31 @@ Claude drew B out on the same canvas, on a new page "B · Clear" (the canvas now
 
 The made-up figures now agree across the pages: the budget lines add up to This month's totals, the reserve ledger ends at This month's balance, and the loan, net worth and investing figures come from the same made-up loan (a script in Claude's scratchpad worked them out). Charts follow the chart rules Claude works to: one blue for the figure and a dashed grey for what it's compared with, direct labels, and in the app a pointer tooltip and a table view. Two colours were added for charts (`--series`, `--context`) and one for behind dialogs (`--scrim`), and the chart colours were checked for colour-blind readers. Text contrast passes 4.5:1 in both themes.
 
-**Status (2026-12-18):** The look is chosen (D33): B, Clear, drawn out for all nine pages, the import and a parts sheet on the canvas's "B · Clear" page. **Waiting on Riley:** look over B's pages in light and dark, and comment on anything to change (comments on the boards reach Claude); confirm the rules in `03-design.md` §11. **Next:** step 0b, the app skeleton in B's look (`07-build-plan.md` § Step 0b), planned in plan mode, effort medium.
+**Superseded status (2026-12-18):** The look is chosen (D33): B, Clear, drawn out for all nine pages, the import and a parts sheet on the canvas's "B · Clear" page. **Waiting on Riley:** look over B's pages in light and dark, and comment on anything to change (comments on the boards reach Claude); confirm the rules in `03-design.md` §11. **Next:** step 0b, the app skeleton in B's look (`07-build-plan.md` § Step 0b), planned in plan mode, effort medium.
+
+## §11: Step 0b, the app skeleton (2026-12-20)
+
+Riley: "Plan step 0b: app skeleton in B's look". No comments had been left on the canvas boards yet, so the skeleton follows them as drawn. Planning it, Claude asked two things the build plan didn't settle:
+
+- Where the theme choice is kept until step 3 brings the settings file. Riley chose "Window's own storage".
+- What icon the app has. Riley chose "Canvas mark": the blue rounded square from the side menu, with a white R.
+
+**D34. Until step 3, the theme choice (Match Windows, Light, Dark) is kept in the window's own storage; step 3 moves it into the settings file.**
+
+**D35. RJPACC's icon is the blue rounded square from the canvas's side menu with a white R; the dev copy's is the same in orange, so the two can be told apart.**
+
+Riley agreed the plan, and Claude built it:
+
+- **The app:** Tauri 2.13, React 19.3, TypeScript 7.1, Vite 8.4, Vitest 5.1 (FJAMNG's stack, D17; versions checked on npm and Tauri's docs the same day). Inter and Inter Tight are bundled (Fontsource), so it works offline.
+- **The window:** the side menu with the nine pages, as on the canvas; each page empty but for "Nothing here yet: built in step N"; Settings has the Look card (Match Windows, Light, Dark), which also sets the window's title bar.
+- **B's 23 named colours** in both themes, in one stylesheet. A test reads the table in `03-design.md` §11 and checks the stylesheet against it, so the two can't drift; it also checks no other colour is written anywhere in the screens, and that every text colour is at least 4.5:1 on its grounds in both themes.
+- **The dev copy:** `npm run dev` opens "RJPACC (dev copy)" with the orange icon and its own identifier, so it never shares anything with an installed RJPACC (explainers: "The dev copy"). Its Vite port is 5180, the next free one on this laptop.
+
+Checked: type check; 15 tests (the very first run failed to start, "reading 'config'"; it didn't come back in five runs since, one from a cleared cache); the web build; `cargo check` of the Rust side. Claude looked at This month, Settings and Loan and what-ifs in light and dark on a spare port, against the "B · Clear" boards, and fixed two things seen: the hyphen in "what-ifs" sat wide in the menu (Inter's tabular-figures setting widens hyphens; menu labels hold no figures, so it's off there), and a missing page icon logged an error in a browser.
+
+The review (`/code-review`) found eight small points. Fixed: a saved Light or Dark is now applied before the first paint, so opening the app never flashes the other theme; Vite no longer watches the Rust build folder; the colour test now also checks the screens' code; an unused Rust library removed; D34–D35 and `CLAUDE.md` recorded. Left, with reasons:
+
+- **A content security policy** (which stops a page running scripts it didn't ship with): moved to step 3, which adds the first Rust commands that read and write files; it needs checking in the real window, where Vite's dev server runs a script of its own. Added to step 3 in the build plan.
+- **The "Windows is set to…" line in the real window:** Tauri may report the chosen theme instead of Windows' own for a moment after switching back to Match Windows; it corrects itself when the window catches up. On the "try by hand" list.
+
+**Status (2026-12-20):** Step 0b built (D34–D35): the app opens in B's look with the nine pages and the theme switch. **Waiting on Riley:** try it by hand (`npm run dev`; to-dos in `04-open-questions.md`), and look over B's pages on the canvas. **Next:** step 1, the made-up workbook (`07-build-plan.md` § Step 1), planned in plan mode, effort high.

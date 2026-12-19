@@ -84,4 +84,9 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     B, Clear (D33, log §10).
 - [ ] Look over B's pages on the canvas (log §10): the "B · Clear" page of "RJPACC design directions" on claude.ai · @waiting
     Right looks like: every page reads clearly in light and dark (the Dark switch under Tweaks), the figures make sense together, nothing you'd expect is missing; anything to change left as a comment on its board. Also confirm the rules at the end of design §11.
-- [ ] Build step 0b: app skeleton in B's look (07-build-plan.md) · @claude
+- [x] Build step 0b: app skeleton in B's look (07-build-plan.md) · done 2026-12-20
+- [ ] Try step 0b by hand (log §11): in a VS Code terminal in the RJPACC folder, run `npm run dev` (the first time takes a few minutes while Rust builds) · @waiting
+    Right looks like: a window "RJPACC (dev copy)" with an orange R icon opens; the side menu matches the canvas's B boards; clicking each of the nine pages switches the title; the window can be resized down to about 900 × 600 without anything cut off.
+- [ ] Try the theme switch by hand (log §11): Settings › Look, choose Light, then Dark, then Match Windows; with Match Windows on, change Windows' own colour mode (Settings › Personalisation › Colours) · @waiting
+    Right looks like: the page and the window's title bar change together each time; with Match Windows, the app follows Windows within a moment and the line under the switch names Windows' mode correctly; close and reopen the app and the last choice is kept.
+- [ ] Build step 1: the made-up workbook (07-build-plan.md) · @claude
