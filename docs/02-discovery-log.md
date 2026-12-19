@@ -313,4 +313,6 @@ The review (`/code-review`) found eight small points. Fixed: a saved Light or Da
 - **A content security policy** (which stops a page running scripts it didn't ship with): moved to step 3, which adds the first Rust commands that read and write files; it needs checking in the real window, where Vite's dev server runs a script of its own. Added to step 3 in the build plan.
 - **The "Windows is set to…" line in the real window:** Tauri may report the chosen theme instead of Windows' own for a moment after switching back to Match Windows; it corrects itself when the window catches up. On the "try by hand" list.
 
+Riley, on the report: "Looks good wrap up". The try-by-hand items stay open until Riley has run the dev copy.
+
 **Status (2026-12-20):** Step 0b built (D34–D35): the app opens in B's look with the nine pages and the theme switch. **Waiting on Riley:** try it by hand (`npm run dev`; to-dos in `04-open-questions.md`), and look over B's pages on the canvas. **Next:** step 1, the made-up workbook (`07-build-plan.md` § Step 1), planned in plan mode, effort high.
