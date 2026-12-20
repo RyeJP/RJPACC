@@ -1,0 +1,4 @@
+# The made-up ING exports stay byte for byte as ING writes its files (LF line
+# endings, log §5): Git's line-ending conversion would otherwise give them
+# Windows ones on a fresh checkout, and they'd no longer be in ING's format.
+tests/fixtures/*.csv -text
