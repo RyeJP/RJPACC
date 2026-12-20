@@ -109,7 +109,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: it reopens Dark; budget.json in Notepad then shows "theme": "dark" and, after the Tab, "backupDays": 14. A 0 or "ten" in the box shows "A whole number of days, from 1 to 3650." and isn't saved.
 - [x] Build step 4: importing the workbook (07-build-plan.md) · done 2026-12-20
     Built, tested on the made-up workbooks, looked at in the real window, reviewed (log §15, D49–D51).
-- [ ] Try importing the workbook by hand (log §15): run `npm run dev`, open Settings › Data and backups › Import workbook…, and choose C:\Users\RILEY\Downloads\Homeowner_Budget_Complete.xlsx · @waiting
+- [x] Try importing the workbook by hand (log §15): run `npm run dev`, open Settings › Data and backups › Import workbook…, and choose C:\Users\RILEY\Downloads\Homeowner_Budget_Complete.xlsx · done 2026-12-20
     Right looks like: the preview shows 32 budget lines (15 living, 7 home, 10 subscriptions), 0 bill months, 0 reserve entries and "Matches the workbook"; the table's Normal, Frugal and Emergency figures are the ones on the workbook's Summary, with your tracking plan marked. Nothing changes until you press Import. Then press Import: the row says "Imported Homeowner_Budget_Complete.xlsx: 32 lines.", This month no longer asks you to import, and budget.json in Documents\RJPACC (dev copy) lists your lines in Notepad.
-- [ ] Try importing again by hand (log §15): in the dev copy, Import workbook… and choose the same file again · @waiting
+- [x] Try importing again by hand (log §15): in the dev copy, Import workbook… and choose the same file again · done 2026-12-20
     Right looks like: the warm "This replaces the budget RJPACC has now" box shows and the button says Import and replace; after pressing it, budget.before-import.json appears beside budget.json, and each line in budget.json keeps the same "id" as before.
