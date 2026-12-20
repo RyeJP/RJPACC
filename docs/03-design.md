@@ -61,7 +61,13 @@ Built in step 6 (log §17; `src\data\ing-csv.ts`, `src\data\transactions.ts`, `s
 - **Tracking starts** is a setting (D56): transactions before it are kept but not shown or counted. RJPACC opens every year that has a file, and the years tracking covers.
 - **Accounts** are in Settings; one with transactions can't be removed, and a removed line's transactions go back to Not sorted (D60).
 
-**Sorting rules** (D11): for card purchases the merchant is the description's first part (before ` - Visa Purchase`). An unsorted transaction offers a rule ("descriptions starting `COLES` → Groceries"); once Riley confirms it, it sorts that transaction and every later one. Rules can be edited or deleted. A rule can also mark *not spending* or *irregular income*.
+**Sorting rules** (D11; built in step 7, log §18, D61–D65; `src\data\rules.ts`, `src\ui\NewRule.tsx`, `SettingsRules.tsx`):
+
+- **Offered** on Tracking's "New rule?" card, from the newest Not sorted transaction shown, and in a transaction's dialog when a Not sorted one is sorted there ("Also make a rule", unticked) (D61). The words offered are the merchant: the description up to ING's ` - `, cut before a later word with a digit (a store number), so `COLES 0742 MARRICKVILLE - Visa Purchase…` offers `COLES`; they can be changed, as long as they still start that description.
+- **Matching** (D65): the start of a description, as whole words, in any case; the longer words win when two rules match; one rule per words. A rule sorts as a budget line, Pay, Irregular income or Not spending.
+- **What it sorts** (D62, D63): every Not sorted transaction that matches, in any month, and every later import; never one sorted by hand. Changing a rule re-sorts what it sorted; deleting one sends them back to Not sorted (or to another rule). Removing a line deletes its rules. Each transaction records what sorted it (`sortedBy`: a rule, `pair`, or none).
+- **Fees and rebates** (D64): an international transaction fee and a rebate of the same amount in the same account, the rebate within 7 days, are paired as Not spending without a rule ("Fee, rebated", "Rebate"); a fee without a rebate is left for a rule or by hand. Pairs come before rules.
+- RJPACC works the sorting out again after every change to the transactions, and once on opening. Settings › Sorting rules lists the rules with how many each sorts; the import preview says how many the rules and pairs will sort.
 
 **Budget vs actual:** per budget line and month against the tracking plan, as the workbook's Actuals sheet: a month counts in the year-to-date figures once it's marked complete; "ahead" is positive when spending is under plan (or pay over plan). In the household and per-person views (§2). Any past year can be chosen (D15).
 

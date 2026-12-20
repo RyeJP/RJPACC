@@ -25,6 +25,8 @@ export interface BudgetEdits {
   onRemoveLine: (id: string) => void
   /** How many transactions are sorted to a line (step 6): removing it puts them back to Not sorted. */
   sortedTo: (id: string) => number
+  /** How many sorting rules sort to a line (step 7): removing it deletes them. */
+  rulesTo?: (id: string) => number
   onSaveIncome: (id: string | null, fields: IncomeFields) => void
   onRemoveIncome: (id: string) => void
 }
@@ -188,6 +190,7 @@ export function Budget({ budget, figures, view, edits }: { budget: BudgetFile; f
           people={budget.people}
           takenNames={takenNames(editing.group, editing.line?.id ?? null)}
           sorted={editing.line ? edits.sortedTo(editing.line.id) : 0}
+          rules={editing.line && edits.rulesTo ? edits.rulesTo(editing.line.id) : 0}
           onSave={(fields) => {
             edits.onSaveLine(editing.line?.id ?? null, fields)
             close()

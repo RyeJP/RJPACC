@@ -239,6 +239,7 @@ export function planImport(rows: IngRow[], account: string, existing: Transactio
       imported: now,
       kind: 'unsorted',
       line: null,
+      sortedBy: null,
     })
   }
 

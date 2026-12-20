@@ -35,6 +35,9 @@ What's particular to this project, in plain words.
 - [Money in whole cents](#money-in-whole-cents)
 - [Recognising a row already imported](#recognising-a-row-already-imported)
 - [Undoing an import](#undoing-an-import)
+- [How a sorting rule matches](#how-a-sorting-rule-matches)
+- [Hand beats rule, and sorting from scratch](#hand-beats-rule-and-sorting-from-scratch)
+- [Fees and their rebates](#fees-and-their-rebates)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -285,3 +288,25 @@ The preview also checks that each row's balance follows on from the row before i
 ## Undoing an import
 
 Every row an import adds carries the import's time (`"imported"` in `transactions-2027.json`). That's what **Undo this import** goes by: it takes out every row with the latest import's time, and puts their IDs on the year file's `removed` list (as a removed budget line is, D52). Importing the same file again then finds them missing and brings them back as new, unsorted rows. Imported rows can't be removed one at a time (D58): they're the bank's record, and a gap in the middle of it would go unnoticed.
+
+## How a sorting rule matches
+
+A rule is a few words and what they mean: `COLES` → Groceries. RJPACC compares the words with the **start** of each description, ignoring capitals and extra spaces, and only as **whole words**: `COLES` sorts `COLES 0742 MARRICKVILLE - Visa Purchase…` but not `COLESWORTH…`, because the letter after `COLES` would make it a different word. That matters on your export: matching the plain start, 15 of the words RJPACC would offer would also catch 226 rows that aren't theirs (a short name like `BP` catching every `BPAY` line).
+
+The words offered come from ING's layout: a card purchase reads *merchant* ` - Visa Purchase - Receipt …`, so the merchant is everything before the first ` - `. The store number and suburb that follow the merchant's name change from store to store, so the words stop before the first word with a digit in it (`COLES 0742 MARRICKVILLE` → `COLES`). You can change them before making the rule, for example to `COLES EXPRESS` for the petrol stations.
+
+When two rules match, **the longer words win**. That lets a general rule and an exception live together: `PRETEND CAFE` → Eating out, and `PRETEND CAFE REFUND` → Irregular income. Two rules can't have the same words, since neither would be longer.
+
+## Hand beats rule, and sorting from scratch
+
+Each transaction records what sorted it (`"sortedBy"` in `transactions-2027.json`): a rule's ID, `pair` for a fee and its rebate, or nothing, meaning you chose it by hand (or it isn't sorted). A rule only ever changes the ones that are Not sorted or that a rule or pair sorted, so whatever you choose in a transaction's dialog stays as you chose it (D62).
+
+After every change (a rule made, changed or deleted, an import, an undo), and once when RJPACC opens, it works the whole sorting out again **from scratch** for those transactions, by the rules as they are now. That's simpler and safer than keeping track of what each change ought to undo: change a rule's line and its transactions follow (D63); delete it and they're Not sorted again, unless a shorter rule still matches. Only the transactions whose sorting actually changes get a new last-changed time and are saved.
+
+One thing follows from it: choosing **Not sorted** by hand for a transaction a rule matches doesn't stick, because the rule sorts every Not sorted one that matches. Choose the line you want instead, or change the rule.
+
+## Fees and their rebates
+
+When you pay in another currency, ING charges an International Transaction Fee, and in a month its conditions are met it gives the fee back as an International Transaction Fee Rebate, as a separate row. Both are money moving but not spending (D29), so RJPACC pairs them without a rule: a fee and a rebate of the **same amount** in the **same account**, the rebate on the fee's day or up to **7 days** later (D64). On your export every rebate came the same day as its fee; 11 fees in six years had none.
+
+They're paired one to one, oldest fee first, and pairs already made keep their partner, so an older fee of the same amount brought in later doesn't take a rebate from its fee. A fee with no rebate is real spending, so it's left Not sorted, for a rule (`International Transaction Fee` → a bank fees line) or for you. Pairing comes before rules, so such a rule only ever gets the fees that weren't rebated.

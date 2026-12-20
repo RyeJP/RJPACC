@@ -9,6 +9,8 @@
 // - Imported (D58): the bank's date, description, amount and account stay as
 //   they are; only what it is can change. The latest import can be undone as
 //   a whole.
+// - What it is, chosen in a dialog, is by hand: sortedBy null, and no rule
+//   changes it after (D62). The rules and fee pairs are rules.ts's.
 // - Tracking starts (D56): transactions before it are kept, but not shown and
 //   not counted.
 import { isDate } from './check'
@@ -100,7 +102,8 @@ function find(years: Years, id: string): { year: number; t: Transaction } {
   throw new Error(`No transaction has the id ${id}`)
 }
 
-const whatFields = (what: What) => ({ kind: what.kind, line: what.kind === 'spending' ? what.line : null })
+/** What it is, chosen by hand in its dialog: no rule changes it after (D62). */
+const whatFields = (what: What) => ({ kind: what.kind, line: what.kind === 'spending' ? what.line : null, sortedBy: null })
 
 /** Adds a typed-in transaction (D5). */
 export function addTransaction(years: Years, f: TypedFields, now: string): Years {
@@ -120,11 +123,17 @@ export function addTransaction(years: Years, f: TypedFields, now: string): Years
   return { ...years, [y]: { ...file, transactions: byDate([...file.transactions, t]) } }
 }
 
-/** Changes a typed-in transaction, moving it to another year's file if its date moves there. */
+/**
+ * Changes a typed-in transaction, moving it to another year's file if its date
+ * moves there. What it is stays sorted by its rule or pair unless it's chosen
+ * differently here (then it's by hand, D62).
+ */
 export function changeTransaction(years: Years, id: string, f: TypedFields, now: string): Years {
   const { year, t } = find(years, id)
   if (t.imported !== null) throw new Error("An imported transaction's date, description, amount and account are the bank's, and stay as they are")
-  const changed: Transaction = { ...t, changed: now, date: f.date, description: f.description.trim(), cents: f.cents, account: f.account, ...whatFields(f.what) }
+  const what = whatFields(f.what)
+  const same = what.kind === t.kind && what.line === t.line
+  const changed: Transaction = { ...t, changed: now, date: f.date, description: f.description.trim(), cents: f.cents, account: f.account, ...what, sortedBy: same ? t.sortedBy : null }
   const to = yearOf(f.date)
   if (to === year) {
     const file = years[year]
@@ -210,7 +219,7 @@ export function unsortLine(years: Years, line: string, now: string): Years {
   for (const y of Object.keys(years).map(Number)) {
     const file = years[y]
     if (!file.transactions.some((t) => t.line === line)) continue
-    out[y] = { ...file, transactions: file.transactions.map((t) => (t.line === line ? { ...t, changed: now, kind: 'unsorted', line: null } : t)) }
+    out[y] = { ...file, transactions: file.transactions.map((t) => (t.line === line ? { ...t, changed: now, kind: 'unsorted', line: null, sortedBy: null } : t)) }
   }
   return out
 }

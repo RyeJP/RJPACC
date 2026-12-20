@@ -1,14 +1,16 @@
 // Tracking (step 6), as the canvas's Tracking board draws it: the account and
 // month, Add a transaction and Import ING CSV, then the month's transactions
-// with a search that looks through every month (D59). Sorting rules (the
-// board's "New rule?") come in step 7, and Budget vs actual in step 8.
+// with a search that looks through every month (D59). Since step 7, the
+// board's "New rule?" card (NewRule.tsx) above them, offering a rule from the
+// newest Not sorted one shown (D61). Budget vs actual comes in step 8.
 //
 // Transactions before tracking starts are kept but not shown (D56). A person's
 // view (D30) shows their own accounts and the Shared ones.
 import { useState } from 'react'
+import { normalWords, offeredWords, wouldSort, type RuleDraft } from '../data/rules'
 import { localDate } from '../data/today'
 import { inMonth, latestImport, search, shownTransactions, allTransactions, type TypedFields, type What, type Years } from '../data/transactions'
-import type { BudgetFile, Transaction } from '../data/types'
+import { PAIR, type BudgetFile, type Transaction } from '../data/types'
 import type { View } from '../engine'
 import { SHARED } from '../engine/types'
 import { RowButton } from './Budget'
@@ -16,6 +18,8 @@ import { addMonths, dayMonth, monthName, showDate } from './dates'
 import { Dialog } from './Dialog'
 import { ImportIng } from './ImportIng'
 import { centsText } from './money'
+import { NewRule } from './NewRule'
+import { WhatChip } from './WhatChip'
 import { Switch } from './Switch'
 import { TransactionDialog } from './TransactionDialog'
 import { KIND_NAMES, ownerName } from './words'
@@ -31,12 +35,31 @@ export interface TrackingEdits {
   onImport: (added: Transaction[]) => Promise<boolean>
   onUndoImport: (at: string) => void
   onGoToSettings: () => void
+  /** Makes a sorting rule (step 7); returns whether it was made. */
+  onMakeRule: (draft: Omit<RuleDraft, 'id'>) => boolean
+  /** Passes over the "New rule?" card's words until RJPACC closes. */
+  onSkip: (words: string) => void
 }
 
 const ALL = 'all'
 const monthOf = (date: string) => date.slice(0, 7)
 
-export function Tracking({ budget, years, today, view, edits }: { budget: BudgetFile; years: Years; today: string; view: View; edits: TrackingEdits }) {
+export function Tracking({
+  budget,
+  years,
+  today,
+  view,
+  skipped = [],
+  edits,
+}: {
+  budget: BudgetFile
+  years: Years
+  today: string
+  view: View
+  /** The words passed over on the "New rule?" card (normalWords). */
+  skipped?: string[]
+  edits: TrackingEdits
+}) {
   const start = budget.settings.trackingStart
   const kept = allTransactions(years)
   const shown = shownTransactions(years, start)
@@ -60,6 +83,8 @@ export function Tracking({ budget, years, today, view, edits }: { budget: Budget
   type Editing = { t: Transaction | null }
   const [editing, setEditing] = useState<Editing | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  // What the "New rule?" card last made, said just under it.
+  const [made, setMade] = useState<string | null>(null)
   const [undoing, setUndoing] = useState(false)
   const latest = latestImport(years)
 
@@ -70,6 +95,9 @@ export function Tracking({ budget, years, today, view, edits }: { budget: Budget
 
   const close = () => setEditing(null)
   const say = (message: string) => setDone(message)
+
+  // The rule offered: from the newest Not sorted one shown whose words weren't skipped (D61).
+  const offerFrom = list.find((t) => t.kind === 'unsorted' && !skipped.includes(normalWords(offeredWords(t.description))))
 
   return (
     <div className="cards">
@@ -84,6 +112,7 @@ export function Tracking({ budget, years, today, view, edits }: { budget: Budget
           <ImportIng
             accounts={budget.accounts}
             existing={kept}
+            budget={budget}
             trackingStart={start}
             onAddAccount={edits.onAddAccount}
             onImport={edits.onImport}
@@ -132,6 +161,15 @@ export function Tracking({ budget, years, today, view, edits }: { budget: Budget
           <Switch label="Account" choices={[{ value: ALL, label: 'All accounts' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))]} value={account} onChange={setAccount} soft />
         )}
       </div>
+
+      {offerFrom && (
+        <NewRule key={offerFrom.id} t={offerFrom} budget={budget} years={years} onMake={edits.onMakeRule} onSkip={edits.onSkip} onMade={setMade} />
+      )}
+      {made && (
+        <p className="sub wide-row" role="status">
+          {made}
+        </p>
+      )}
 
       <section className="card wide-row" aria-labelledby="transactions">
         <div className="card-head">
@@ -244,6 +282,8 @@ export function Tracking({ budget, years, today, view, edits }: { budget: Budget
             close()
           }}
           onClose={close}
+          wouldSort={(draft) => wouldSort(years, draft, budget.rules)}
+          onMakeRule={edits.onMakeRule}
         />
       )}
       {undoing && latest && (
@@ -280,18 +320,6 @@ export function Tracking({ budget, years, today, view, edits }: { budget: Budget
       )}
     </div>
   )
-}
-
-/** What a transaction is, as a chip (design §11): Not sorted warm, Not spending quiet. */
-function WhatChip({ t, budget }: { t: Transaction; budget: BudgetFile }) {
-  if (t.kind === 'unsorted') return <span className="chip warn">{KIND_NAMES.unsorted}</span>
-  if (t.kind === 'not-spending') return <span className="chip quiet">{KIND_NAMES['not-spending']}</span>
-  if (t.kind === 'spending') return <span className="chip">{budget.lines.find((l) => l.id === t.line)?.name ?? 'A removed line'}</span>
-  if (t.kind === 'income') {
-    const owner = budget.accounts.find((a) => a.id === t.account)?.owner ?? SHARED
-    return <span className="chip">{owner === SHARED ? KIND_NAMES.income : `${KIND_NAMES.income}: ${ownerName(owner, budget.people)}`}</span>
-  }
-  return <span className="chip">{KIND_NAMES[t.kind]}</span>
 }
 
 function Arrow({ back = false }: { back?: boolean }) {

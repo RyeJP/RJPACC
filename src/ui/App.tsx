@@ -10,7 +10,9 @@
 // runBudget) after each change, shows This month and Budget, and keeps the
 // Household / person view the two pages share. Since step 6 it also holds the
 // open years of transactions (transactions-2027.json…), each saved by itself
-// when it changes, and shows Tracking.
+// when it changes, and shows Tracking. Since step 7 every change to them ends
+// with the sorting rules and fee pairs worked out again (rules.ts, sortAll), and
+// it makes, changes and deletes the rules (Tracking's card, Settings).
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -25,11 +27,14 @@ import {
   changeSettings,
   importInto,
   isEmpty,
+  removeLine,
   removeRecord,
+  rulesFor,
   serialize,
   toInputs,
   type Imported,
 } from '../data/budget-file'
+import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleDraft } from '../data/rules'
 import { loadYears, type Loaded, type YearState } from '../data/load'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
 import type { Store } from '../data/store'
@@ -102,6 +107,8 @@ export function App({
   const [yearSaves, setYearSaves] = useState<Record<number, SaveState>>({})
   const savers = useRef(new Map<number, Saver>())
   const [onDisk, setOnDisk] = useState<number[] | null>(listedYears ?? null)
+  // The words passed over on Tracking's "New rule?" card (Skip), until RJPACC closes.
+  const [skipped, setSkipped] = useState<string[]>([])
   useToday()
 
   const today = pretend ?? localDate()
@@ -156,6 +163,16 @@ export function App({
   // The years that read back right: the ones that can be shown and changed.
   const openYears = useMemo(() => okYears(years), [years])
 
+  // Once every year is open, the sorting is worked out once (step 7): data from
+  // before step 7 gets its fees and rebates paired, and a year a failed save left
+  // behind catches up, before anything is shown as Not sorted that shouldn't be.
+  const sortedOnOpen = useRef(false)
+  useEffect(() => {
+    if (sortedOnOpen.current || !latest.current || transactionsProblem()) return
+    sortedOnOpen.current = true
+    updateYears(same)
+  })
+
   // A first save that failed on opening is tried again (saving needs a change to save).
   useEffect(() => {
     if (loaded.budget && loaded.save.state === 'failed') saver.change(serialize(loaded.budget))
@@ -208,12 +225,20 @@ export function App({
    * back new ones; each year file it changed is saved. A change it refuses
    * (an imported row's bank fields, a year that can't be read) changes
    * nothing, and says why at the top. Returns whether it was made.
+   *
+   * Every change ends with the sorting worked out again by the rules as they
+   * are now (step 7, sortAll): an import's new rows are sorted, a rebate
+   * pairs with its fee, an undone import's fee goes back to Not sorted. A
+   * rule's own change is passed as no change to the years (`same`), and the
+   * sorting does the rest. `rules` are the budget's, unless a change to the
+   * budget that's about to be made takes some away (a line removed).
    */
-  const updateYears = (change: (ys: Years, now: string) => Years): boolean => {
+  const updateYears = (change: (ys: Years, now: string) => Years, rules = latest.current?.rules ?? []): boolean => {
     const before = okYears(yearsRef.current)
     let next: Years
     try {
-      next = change(before, new Date().toISOString())
+      const now = new Date().toISOString()
+      next = sortAll(change(before, now), rules, now)
     } catch (e) {
       setNotice(`That change wasn't made: ${String(e instanceof Error ? e.message : e)}.`)
       return false
@@ -230,20 +255,48 @@ export function App({
     return true
   }
 
-  const update = (change: (b: BudgetFile, now: string) => BudgetFile) => {
-    if (!latest.current) return
+  /** Changes the budget; returns whether the change was made. */
+  const update = (change: (b: BudgetFile, now: string) => BudgetFile): boolean => {
+    if (!latest.current) return false
     let next: BudgetFile
     try {
       next = change(latest.current, new Date().toISOString())
     } catch (e) {
       // A change the data refuses (the screens check first, so this is a safeguard): nothing changes, and it says why.
       setNotice(`That change wasn't made: ${String(e instanceof Error ? e.message : e)}.`)
-      return
+      return false
     }
     latest.current = next
     setBudget(next)
     saver.change(serialize(next))
+    return true
   }
+
+  /**
+   * Makes, changes or deletes a sorting rule (step 7, D62–D63): the rule in
+   * budget.json, then the transactions sorted again by the rules as they now
+   * are. Only once every year is open and readable, so no year is left sorted
+   * by a rule that's gone. Returns whether it was made.
+   */
+  const changeRules = (what: string, change: (b: BudgetFile, now: string) => BudgetFile): boolean => {
+    const why = transactionsProblem()
+    if (why) {
+      setNotice(`That rule wasn't ${what}: ${why}.`)
+      return false
+    }
+    return update(change) && updateYears(same)
+  }
+  const checkedRule = (b: BudgetFile, draft: RuleDraft): Omit<RuleDraft, 'id'> => {
+    const problem = wordsProblem(draft.words, b.rules, draft.id)
+    if (problem) throw new Error(problem)
+    if (draft.kind === 'spending' && !b.lines.some((l) => l.id === draft.line)) throw new Error('a rule for spending needs one of the budget lines')
+    return { words: draft.words.trim().replace(/\s+/g, ' '), kind: draft.kind, line: draft.kind === 'spending' ? draft.line : null }
+  }
+  const saveRule = (draft: RuleDraft): boolean =>
+    changeRules(draft.id ? 'changed' : 'made', (b, now) => {
+      const fields = checkedRule(b, draft)
+      return draft.id ? changeRecord(b, 'rules', draft.id, fields, now) : addRecord(b, 'rules', fields, now)
+    })
 
   const chooseTheme = (t: Theme) => (budget ? update((b, now) => changeSettings(b, { theme: t }, now)) : setUnsavedTheme(t))
   const backedUp = () => update((b, now) => changeSettings(b, { lastBackup: today }, now))
@@ -275,7 +328,7 @@ export function App({
         throw new Error(`RJPACC couldn't keep the budget as it is now in ${BEFORE_IMPORT_FILE}: ${String(e instanceof Error ? e.message : e)}`)
       }
     }
-    if (gone.length > 0 && !updateYears((ys, t) => gone.reduce((y, id) => unsortLine(y, id, t), ys))) throw new Error('see the message at the top')
+    if (gone.length > 0 && !updateYears((ys, t) => gone.reduce((y, id) => unsortLine(y, id, t), ys), next.rules)) throw new Error('see the message at the top')
     update(() => next)
     return flushAll()
   }
@@ -308,9 +361,12 @@ export function App({
       if (!latest.current?.lines.some((l) => l.id === id)) return
       const why = transactionsProblem()
       if (why) return setNotice(`That line wasn't removed: ${why}.`)
-      if (updateYears((ys, now) => unsortLine(ys, id, now))) update((b, now) => removeRecord(b, 'lines', id, now))
+      // The line's rules go with it (D65): the years are sorted again without them, so none sorts back to the line.
+      const rules = latest.current.rules.filter((r) => r.line !== id)
+      if (updateYears((ys, now) => unsortLine(ys, id, now), rules)) update((b, now) => removeLine(b, id, now))
     },
     sortedTo: (id) => sortedTo(openYears, id),
+    rulesTo: (id) => (budget ? rulesFor(budget, [id]).length : 0),
     onSaveIncome: (id, fields) => update((b, now) => (id ? changeRecord(b, 'incomes', id, fields, now) : addRecord(b, 'incomes', fields, now))),
     onRemoveIncome: (id) => update((b, now) => removeRecord(b, 'incomes', id, now)),
   }
@@ -340,6 +396,15 @@ export function App({
             update((b, now) => removeRecord(b, 'accounts', id, now))
           },
         },
+        // Settings › Sorting rules (step 7).
+        rules: {
+          rules: budget.rules,
+          lines: budget.lines,
+          sorted: (id: string) => sortedByRule(openYears, id),
+          wouldSort: (draft: RuleDraft) => wouldSort(openYears, draft, budget.rules),
+          onSave: saveRule,
+          onRemove: (id: string) => changeRules('deleted', (b, now) => removeRecord(b, 'rules', id, now)),
+        },
       }
     : null
 
@@ -355,15 +420,18 @@ export function App({
         const same = b.accounts.find((a) => a.name.trim().toLowerCase() === ING_ORANGE.name.toLowerCase())
         return same ? changeRecord(b, 'accounts', same.id, { imported: true }, now) : addRecord(b, 'accounts', ING_ORANGE, now)
       }),
-    // Saved straight away rather than after the usual pause, as the workbook import is.
+    // Saved straight away rather than after the usual pause, as the workbook import is: every
+    // year it changed, which can be one without new rows (a rebate pairing with last year's fee).
     onImport: async (added) => {
       if (!updateYears((ys) => addImported(ys, added))) throw new Error('see the message at the top')
-      const years = [...new Set(added.map((t) => Number(t.date.slice(0, 4))))]
-      const saved = await Promise.all(years.map((y) => yearSaver(y).flush()))
+      const saved = await Promise.all([...savers.current.values()].map((s) => s.flush()))
       return saved.every(Boolean)
     },
     onUndoImport: (at) => void updateYears((ys, now) => undoImport(ys, at, now)),
     onGoToSettings: () => setCurrent('settings'),
+    // Sorting rules (step 7): Tracking's "New rule?" card and the transaction's dialog.
+    onMakeRule: (draft) => saveRule({ ...draft, id: null }),
+    onSkip: (words) => setSkipped((s) => [...s, normalWords(words)]),
   }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
@@ -496,7 +564,7 @@ export function App({
         ) : page.id === 'budget' && budget && figures?.ok ? (
           <Budget budget={budget} figures={figures.figures} view={view} edits={edits} />
         ) : page.id === 'tracking' && budget ? (
-          <Tracking budget={budget} years={openYears} today={today} view={view} edits={trackingEdits} />
+          <Tracking budget={budget} years={openYears} today={today} view={view} skipped={skipped} edits={trackingEdits} />
         ) : page.id === 'settings' ? (
           <Settings
             theme={theme}
@@ -562,6 +630,9 @@ function useToday(): void {
     }
   }, [])
 }
+
+/** No change to the years: a rule's change, after which the sorting is worked out again. */
+const same = (ys: Years): Years => ys
 
 /** The years whose files read back right. */
 function okYears(years: Record<number, YearState>): Years {

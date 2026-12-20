@@ -3,7 +3,7 @@
 // budget workbook, ImportWorkbook.tsx) and, in the dev copy only,
 // the Dev copy card. Since step 5, People and Plans and money order
 // (SettingsBudget.tsx). Since step 6, Accounts (SettingsAccounts.tsx) and
-// Tracking starts; sorting rules join in step 7.
+// Tracking starts; since step 7, Sorting rules (SettingsRules.tsx).
 import { useEffect, useState } from 'react'
 import { backupDue, daysSinceBackup } from '../data/backup'
 import type { SettingsChange } from '../data/budget-file'
@@ -11,6 +11,7 @@ import type { StoredSettings } from '../data/types'
 import { daysAgo, showDate } from './dates'
 import { ImportRow, type ImportProps } from './ImportWorkbook'
 import { AccountsCard, type AccountsProps } from './SettingsAccounts'
+import { RulesCard, type RulesProps } from './SettingsRules'
 import { PeopleCard, PlansCard, type PeopleProps } from './SettingsBudget'
 import { systemIsDark, type Theme } from './theme'
 
@@ -45,6 +46,7 @@ export interface BudgetSettingsProps {
   hidden: number
   onPlans: (change: SettingsChange) => void
   accounts: AccountsProps
+  rules: RulesProps
 }
 
 export function Settings({
@@ -83,6 +85,7 @@ export function Settings({
       {budget && <PeopleCard {...budget.people} />}
       {budget && <PlansCard settings={budget.settings} hidden={budget.hidden} onChange={budget.onPlans} />}
       {budget && <AccountsCard {...budget.accounts} />}
+      {budget && <RulesCard {...budget.rules} />}
       <DataCard {...data} />
       {dev && <DevCard {...dev} today={data.today} />}
     </div>

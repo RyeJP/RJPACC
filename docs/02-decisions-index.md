@@ -66,6 +66,11 @@
 | D58 | An imported row is the bank's: its date, description, amount and account can't be edited, and it can't be… | [§17](02-discovery-log.md) |
 | D59 | Tracking's search looks through every month's descriptions, any case, newest first with the year shown;… | [§17](02-discovery-log.md) |
 | D60 | An ING export is brought in whole or not at all: a row that isn't right refuses the file, naming its line and… | [§17](02-discovery-log.md) |
+| D61 | A rule is offered in two places: Tracking's "New rule?" card, from the newest Not sorted transaction shown… | [§18](02-discovery-log.md) |
+| D62 | A new rule sorts every Not sorted transaction that matches, in any month, and every later import. A… | [§18](02-discovery-log.md) |
+| D63 | Changing a rule re-sorts what it sorted; deleting one sends what it sorted back to Not sorted (or to another… | [§18](02-discovery-log.md) |
+| D64 | An international transaction fee and a rebate of the same amount in the same account, the rebate on the fee's… | [§18](02-discovery-log.md) |
+| D65 | A rule's words match the start of a description as whole words, in any case (COLES doesn't catch COLESWORTH);… | [§18](02-discovery-log.md) |
 
 ## Log sections
 
@@ -88,3 +93,4 @@
 | 15 | Step 4, importing the workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 16 | Step 5, the budget screens | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 17 | Step 6, transactions | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 18 | Step 7, sorting rules | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |

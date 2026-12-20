@@ -213,6 +213,7 @@ describe('a year of transactions', () => {
     imported: T0,
     kind: 'unsorted',
     line: null,
+    sortedBy: null,
     ...over,
   })
 

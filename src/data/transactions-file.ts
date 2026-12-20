@@ -1,10 +1,11 @@
 // transactions-YYYY.json: one year's transactions (design §6). About 2,000 a
 // year is about half a megabyte, so a file per year keeps each save small.
 // Step 3 gave the file; step 6 types transactions in and imports them, and
-// adds each one's import time and the file's removed list (D58), both read as
-// "none" from an older file, so the format number stays 1.
+// adds each one's import time and the file's removed list (D58), and step 7
+// what sorted each one (a rule, a fee pair, or by hand), all read as "none"
+// from an older file, so the format number stays 1.
 import { date, each, FileProblem, format, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
-import { FORMAT, TRANSACTION_KINDS, type RemovedTransaction, type Transaction, type TransactionsFile } from './types'
+import { FORMAT, PAIR, TRANSACTION_KINDS, type RemovedTransaction, type Transaction, type TransactionsFile } from './types'
 
 export function transactionsFile(year: number): string {
   return `transactions-${year}.json`
@@ -41,9 +42,12 @@ export function parseYear(text: string, year: number): Parsed<TransactionsFile> 
         imported: r.imported === undefined || r.imported === null ? null : time(r, 'imported', at),
         kind: oneOf(r, 'kind', at, TRANSACTION_KINDS),
         line: r.line === null ? null : str(r, 'line', at),
+        sortedBy: r.sortedBy === undefined || r.sortedBy === null ? null : str(r, 'sortedBy', at),
       }
       if (!t.date.startsWith(`${year}-`)) throw new FileProblem(`${at} › date isn't in ${year}`)
       if ((t.kind === 'spending') !== (t.line !== null)) throw new FileProblem(`${at} › line should be set for spending, and only for spending`)
+      if (t.kind === 'unsorted' && t.sortedBy !== null) throw new FileProblem(`${at} › sortedBy should be null for one that isn't sorted`)
+      if (t.sortedBy === PAIR && t.kind !== 'not-spending') throw new FileProblem(`${at} › a fee or rebate paired (sortedBy "${PAIR}") should be not-spending`)
       return t
     })
     uniqueIds(transactions, `${name} › transactions`)

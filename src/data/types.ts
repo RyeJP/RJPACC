@@ -68,8 +68,24 @@ export interface StoredSettings extends Settings, Stamped {
 
 export type StoredPurchase = PurchaseInputs & Stamped
 
+/** What a sorting rule can sort a transaction as: anything but Not sorted (design §4). */
+export const RULE_KINDS = ['spending', 'income', 'irregular-income', 'not-spending'] as const
+export type RuleKind = (typeof RULE_KINDS)[number]
+
+/**
+ * A sorting rule (step 7; D11, D61–D65): descriptions starting with its words,
+ * in any case, are sorted as its kind (and line, for spending). When two rules
+ * match, the one with the longer words wins; sorting by hand beats any rule.
+ */
+export interface Rule extends Stamped {
+  words: string
+  kind: RuleKind
+  /** The budget line, for kind "spending"; otherwise null. */
+  line: string | null
+}
+
 /** The lists of records in budget.json. */
-export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve'] as const
+export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules'] as const
 export type ListKey = (typeof LISTS)[number]
 
 /**
@@ -94,11 +110,13 @@ export interface BudgetFile {
   purchase: StoredPurchase
   /** The emergency reserve's ledger, in order. */
   reserve: StoredMovement[]
+  /** The sorting rules (step 7), in the order they were made. A file from before step 7 has none: read as empty. */
+  rules: Rule[]
   /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
   removed: Removed[]
 }
 
-/** What a transaction is (design §4). Until it's sorted (step 7), it's unsorted. */
+/** What a transaction is (design §4). Until it's sorted, by hand or by a rule (step 7), it's unsorted. */
 export const TRANSACTION_KINDS = ['unsorted', 'spending', 'income', 'irregular-income', 'not-spending'] as const
 export type TransactionKind = (typeof TRANSACTION_KINDS)[number]
 
@@ -122,7 +140,17 @@ export interface Transaction extends Stamped {
   kind: TransactionKind
   /** The budget line it's spending against, for kind "spending"; otherwise null. */
   line: string | null
+  /**
+   * What sorted it (step 7): a rule's ID, PAIR for an international fee and
+   * its rebate (D64), or null when it was sorted by hand, or isn't sorted.
+   * One sorted by hand is never changed by a rule (D62). A file from before
+   * step 7 has none: read as null.
+   */
+  sortedBy: string | null
 }
+
+/** Transaction.sortedBy for an international fee and its rebate, paired (D64). */
+export const PAIR = 'pair'
 
 /** A transaction that was removed: its ID and when (D52's pattern), for a later phone–PC sync (D13). */
 export interface RemovedTransaction {

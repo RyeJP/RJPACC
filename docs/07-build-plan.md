@@ -16,7 +16,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 4 | Importing the workbook; built 2026-12-20 (D49–D51), tried by Riley | 1 |
 | 5 | Budget screens; built 2026-12-20 (D52–D55), tried by Riley | 1 |
 | 6 | Transactions: typing in and ING import; built 2026-12-20 (D56–D60), tried by Riley | 2 |
-| 7 | Sorting rules | 2 |
+| 7 | Sorting rules; built 2026-12-21 (D61–D65) | 2 |
 | 8 | Budget vs actual | 2 |
 | 9 | Bills calendar | 2 |
 | 10 | Emergency reserve and money order screens | 3 |
@@ -89,6 +89,7 @@ Accounts (D12); typing a transaction in; the ING CSV importer (design §4): the 
 Rules offered from the merchant part of a description, confirmed by Riley, applied to that and later transactions (D11); editing and deleting rules; *not spending* (transfers, fees and rebates, D29) and *irregular income* (D26).
 - **Tested:** rule matching on made-up descriptions in ING's patterns; later imports sorted; fee and rebate pairs left out of spending.
 - **Riley tries:** sorts a month of real transactions in the dev copy and checks the rules carry over to the next import.
+- **Built 2026-12-21** (log §18): `src\data\rules.ts`, `src\ui\NewRule.tsx`, `SettingsRules.tsx`, `WhatChip.tsx`, and changes to Tracking, the transaction's dialog and the ING import's preview. Offered on Tracking's "New rule?" card and in a transaction's dialog (D61); a new rule sorts every Not sorted match and later imports, never one sorted by hand (D62); changing a rule re-sorts, deleting sends back to Not sorted (D63); fees and rebates pair by themselves (D64); whole-word matching, the longest winning, the merchant offered (D65).
 
 ## Step 8: Budget vs actual (medium)
 

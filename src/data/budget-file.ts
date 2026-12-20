@@ -4,7 +4,8 @@
 import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs } from '../engine/types'
 import { RILEY } from '../workbook/budget-inputs'
 import { bool, date, dateOrNull, each, FileProblem, format, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
-import { ACCOUNT_KINDS, FORMAT, LISTS, THEMES, type Account, type BudgetFile, type ListKey, type Removed, type StoredLine, type StoredSettings } from './types'
+import { normalWords } from './rules'
+import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ListKey, type Removed, type Rule, type StoredLine, type StoredSettings } from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -62,6 +63,7 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     },
     purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE) },
     reserve: [],
+    rules: [],
     removed: [],
   }
 }
@@ -78,6 +80,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...appSettings(today) },
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase) },
     reserve: inputs.reserve.map(stamp),
+    rules: [],
     removed: [],
   }
 }
@@ -128,7 +131,8 @@ export interface Imported {
  * a partner's own follow.
  *
  * The lines, income and reserve entries it replaces without keeping their ID
- * go on the removed list (D52), as removing them by hand would.
+ * go on the removed list (D52), as removing them by hand would; so do the
+ * sorting rules for those lines (D65). The other rules stay.
  */
 export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
@@ -153,6 +157,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
     ...b.lines.filter((l) => !replaced(l.owner)),
   ]
   const gone = (list: ListKey, records: { id: string }[]): Removed[] => records.map(({ id }) => ({ id, list, changed: now }))
+  const goneRules = rulesFor(b, oldLines.map((l) => l.id))
   return {
     ...b,
     people,
@@ -161,8 +166,25 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
     settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
     purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase) },
     reserve: imp.inputs.reserve.map((r) => stamped(r, newId())),
-    removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve)],
+    rules: b.rules.filter((r) => !goneRules.includes(r)),
+    removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve), ...gone('rules', goneRules)],
   }
+}
+
+/** The sorting rules that sort to any of these lines. */
+export function rulesFor(b: BudgetFile, lines: string[]): Rule[] {
+  return b.rules.filter((r) => r.line !== null && lines.includes(r.line))
+}
+
+/**
+ * Removes a budget line, and the sorting rules that sort to it (D65), each on
+ * the removed list. App sends the line's transactions back to Not sorted first
+ * (unsortLine), as removing a line has done since step 6.
+ */
+export function removeLine(b: BudgetFile, id: string, now: string): BudgetFile {
+  const withoutLine = removeRecord(b, 'lines', id, now)
+  const going = rulesFor(b, [id])
+  return { ...withoutLine, rules: b.rules.filter((r) => !going.includes(r)), removed: [...withoutLine.removed, ...going.map((r) => ({ id: r.id, list: 'rules' as const, changed: now }))] }
 }
 
 /** What the engine works from (src/engine), taken from the file: its fields without the IDs' stamps or the app's own settings. */
@@ -285,6 +307,32 @@ function readBudget(o: Obj): BudgetFile {
   }))
   uniqueIds(reserve, `${w} › reserve`)
 
+  // A file from before step 7 has no rules: none made yet.
+  const rules =
+    o.rules === undefined
+      ? []
+      : each(o, 'rules', w, (r, at): Rule => {
+          const rule: Rule = {
+            ...stamps(r, at),
+            words: str(r, 'words', at),
+            kind: oneOf(r, 'kind', at, RULE_KINDS),
+            line: r.line === null ? null : str(r, 'line', at),
+          }
+          if (normalWords(rule.words) === '') throw new FileProblem(`${at} › words is empty`)
+          if ((rule.kind === 'spending') !== (rule.line !== null)) throw new FileProblem(`${at} › line should be set for spending, and only for spending`)
+          return rule
+        })
+  uniqueIds(rules, `${w} › rules`)
+  const seen = new Set<string>()
+  const lineIds = new Set(lines.map((l) => l.id))
+  rules.forEach((r, i) => {
+    const k = normalWords(r.words)
+    if (seen.has(k)) throw new FileProblem(`${w} › rules[${i}] has the same words as an earlier rule`)
+    seen.add(k)
+    // RJPACC deletes a line's rules with it (D65), so a rule for a missing line means the file was changed by hand.
+    if (r.line !== null && !lineIds.has(r.line)) throw new FileProblem(`${w} › rules[${i}] › line isn't one of the budget's lines`)
+  })
+
   // A file from before step 5 has no removed list: nothing removed yet (D52).
   const removed =
     o.removed === undefined
@@ -294,7 +342,7 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, removed }
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, rules, removed }
 }
 
 export type SettingsChange = Partial<Omit<StoredSettings, 'id' | 'changed'>>

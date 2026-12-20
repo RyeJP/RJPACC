@@ -20,10 +20,14 @@ export type Variant = keyof typeof MADE_UP_FILES
  * The made-up ING exports (step 6), in ING's exact format, every name and
  * figure invented: January's runs 28 Dec 2026 to 20 Jan 2027, February's
  * 13 Jan to 5 Feb, so they overlap. Made by a script, kept as they are.
+ * March's (step 7, written by hand the same way) runs 3 Feb to 8 Mar,
+ * overlapping February's by two rows: a fee rebated the next day, a fee not
+ * rebated, a second store of the made-up grocer, a café and its refund.
  */
 export const MADE_UP_ING = {
   jan: readFileSync(join(fixtures, 'made-up-ing-jan.csv'), 'utf8'),
   feb: readFileSync(join(fixtures, 'made-up-ing-feb.csv'), 'utf8'),
+  mar: readFileSync(join(fixtures, 'made-up-ing-mar.csv'), 'utf8'),
 }
 
 export interface MadeUp {

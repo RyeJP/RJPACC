@@ -5,8 +5,14 @@
 // A typed-in transaction can change in every field. An imported one is the
 // bank's record: its date, description, amount and account are shown but stay
 // as they are, and only what it is can change (D58).
+//
+// Sorting a Not sorted one here offers a rule from it (step 7, D61): "Also
+// make a rule", unticked, with the words to match. Ticked, the rule sorts this
+// one and every other match (D62). Choosing here is otherwise by hand, and no
+// rule changes it after.
 import { useState } from 'react'
-import type { Account, BudgetFile, Transaction } from '../data/types'
+import { matches, offeredWords, ruleFor, wordsProblem, type RuleDraft } from '../data/rules'
+import { PAIR, type Account, type BudgetFile, type RuleKind, type StoredLine, type Transaction } from '../data/types'
 import { dateProblem as dateCheck, typedProblem, type TypedFields, type What } from '../data/transactions'
 import { GROUPS } from '../engine/types'
 import { showDate } from './dates'
@@ -29,13 +35,35 @@ export interface TransactionDialogProps {
   onWhat: (what: What) => void
   onRemove: () => void
   onClose: () => void
+  /** How many transactions a rule would sort (the tick box's count). */
+  wouldSort: (draft: RuleDraft) => number
+  /** Makes a rule; returns whether it was made. */
+  onMakeRule: (draft: RuleDraft) => boolean
 }
 
 /** What it is, as the select box holds it: a kind, or "line:" and the line's ID. */
 const whatValue = (t: Transaction | null): string => (!t ? 'unsorted' : t.kind === 'spending' ? `line:${t.line}` : t.kind)
-const whatOf = (v: string): What => (v.startsWith('line:') ? { kind: 'spending', line: v.slice(5) } : { kind: v as Exclude<What['kind'], 'spending'> })
+export const whatOf = (v: string): What => (v.startsWith('line:') ? { kind: 'spending', line: v.slice(5) } : { kind: v as Exclude<What['kind'], 'spending'> })
 
-export function TransactionDialog({ transaction: t, budget, account: startAccount, trackingStart, today, onSave, onWhat, onRemove, onClose }: TransactionDialogProps) {
+/** A rule's draft from the select box's value and the words (the value isn't Not sorted). */
+export const draftOf = (v: string, words: string, id: string | null = null): RuleDraft => {
+  const what = whatOf(v)
+  return { id, words, kind: what.kind as RuleKind, line: what.kind === 'spending' ? what.line : null }
+}
+
+export function TransactionDialog({
+  transaction: t,
+  budget,
+  account: startAccount,
+  trackingStart,
+  today,
+  onSave,
+  onWhat,
+  onRemove,
+  onClose,
+  wouldSort,
+  onMakeRule,
+}: TransactionDialogProps) {
   const imported = t !== null && t.imported !== null
   const [date, setDate] = useState(t?.date ?? (today < trackingStart ? trackingStart : today))
   const [description, setDescription] = useState(t?.description ?? '')
@@ -45,6 +73,9 @@ export function TransactionDialog({ transaction: t, budget, account: startAccoun
   const [what, setWhat] = useState(whatValue(t))
   const [tried, setTried] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  // The rule offered (D61): ticked or not, and its words (until changed, the description's offered words).
+  const [ruling, setRuling] = useState(false)
+  const [ownWords, setWords] = useState<string | null>(null)
 
   const read = parseAmount(amount)
   const cents = read.ok && read.value !== null ? toCents(read.value) : null
@@ -55,14 +86,73 @@ export function TransactionDialog({ transaction: t, budget, account: startAccoun
   const descriptionProblem = description.trim() === '' ? 'A description is needed' : null
   const problem = amountProblem ?? typedProblem(fields, trackingStart, today)
 
+  // A rule is offered when a Not sorted one (or a new one) is sorted here.
+  const offersRule = (t === null || t.kind === 'unsorted') && what !== 'unsorted' && description.trim() !== ''
+  const words = ownWords ?? offeredWords(description)
+  const rule = offersRule && ruling ? draftOf(what, words) : null
+  // A longer rule already there would sort this one first (D65), so the new rule wouldn't sort it.
+  const longer = rule ? ruleFor([...budget.rules, { ...rule, id: '(new rule)', changed: '' }], description) : null
+  const ruleProblem = rule
+    ? (wordsProblem(words, budget.rules) ??
+      (!matches(words, description)
+        ? 'The words should be the start of this description, as whole words'
+        : longer && longer.id !== '(new rule)'
+          ? `The rule ${longer.words} sorts this one, its words being longer: untick this to sort it here by hand, or change that rule in Settings › Sorting rules`
+          : null))
+    : null
+
   const save = () => {
     setTried(true)
-    if (imported) return what === whatValue(t) ? onClose() : onWhat(whatOf(what))
-    if (!amountProblem && !problem) onSave(fields)
+    if (ruleProblem) return
+    if (imported) {
+      if (what === whatValue(t)) return onClose()
+      // The rule sorts this one with the rest; if it can't be made, this one is sorted by hand all the same.
+      if (rule && onMakeRule(rule)) return onClose()
+      return onWhat(whatOf(what))
+    }
+    if (amountProblem || problem) return
+    // Saved Not sorted, the new rule then sorts it with the rest (App sorts after every change).
+    if (rule && onMakeRule(rule)) return onSave({ ...fields, what: { kind: 'unsorted' } })
+    onSave(fields)
   }
+  const sortedBy = t?.sortedBy === PAIR ? 'pair' : t?.sortedBy ? (budget.rules.find((r) => r.id === t.sortedBy) ?? null) : null
 
   const accountName = (id: string) => budget.accounts.find((a) => a.id === id)?.name ?? 'An account no longer there'
   const title = !t ? 'Add a transaction' : imported ? 'Imported transaction' : 'Edit transaction'
+
+  // What sorted it, when not by hand; choosing again here sorts it by hand.
+  const sortedNote = sortedBy && what === whatValue(t) && (
+    <p className="sub wide" data-testid="sorted-by">
+      {sortedBy === 'pair' ? (
+        <>Paired with its {t!.cents < 0 ? 'rebate' : 'fee'}: an international fee that ING gave back, so not spending.</>
+      ) : (
+        <>
+          Sorted by the rule <span className="mono">{sortedBy.words}</span>. Choosing here sorts this one by hand, and the rule stays (Settings › Sorting rules).
+        </>
+      )}
+    </p>
+  )
+  // The others it would sort: a Not sorted one already kept counts itself in wouldSort; a new one isn't kept yet.
+  const n = rule && !ruleProblem ? wouldSort(rule) : 0
+  const others = t !== null && t.kind === 'unsorted' && matches(words, t.description) ? Math.max(0, n - 1) : n
+  const ruleOffer = offersRule && (
+    <div className="rule-offer wide">
+      <label className="check">
+        <input type="checkbox" checked={ruling} onChange={(e) => setRuling(e.target.checked)} />
+        <span>Also make a rule: descriptions starting with these words are sorted as this, now and in later imports</span>
+      </label>
+      {ruling && (
+        <>
+          <TextField id="tx-rule-words" label="Descriptions starting" value={words} onChange={setWords} problem={tried ? ruleProblem : null} wide />
+          {!ruleProblem && (
+            <span className="sub">
+              {others === 0 ? 'It sorts this one.' : `It sorts this one and ${others} more not sorted yet.`} Rules are in Settings › Sorting rules.
+            </span>
+          )}
+        </>
+      )}
+    </div>
+  )
 
   return (
     <Dialog
@@ -125,8 +215,10 @@ export function TransactionDialog({ transaction: t, budget, account: startAccoun
           <p className="sub">
             Imported from the bank's export, so its date, description and amount stay as the bank has them. If an import went wrong, undo it on Tracking.
           </p>
-          <div className="form">
-            <WhatField value={what} onChange={setWhat} budget={budget} />
+          <div className="form" onKeyDown={enterSaves(save)}>
+            <WhatField value={what} onChange={setWhat} lines={budget.lines} />
+            {sortedNote}
+            {ruleOffer}
           </div>
         </>
       ) : (
@@ -168,7 +260,9 @@ export function TransactionDialog({ transaction: t, budget, account: startAccoun
               soft
             />
           </div>
-          <WhatField value={what} onChange={setWhat} budget={budget} />
+          <WhatField value={what} onChange={setWhat} lines={budget.lines} />
+          {sortedNote}
+          {ruleOffer}
         </div>
       )}
     </Dialog>
@@ -193,22 +287,51 @@ function AccountField({ accounts, value, onChange }: { accounts: Account[]; valu
   )
 }
 
-/** What it is: Not sorted, a budget line (by group), Pay, Irregular income, Not spending (design §4). */
-function WhatField({ value, onChange, budget }: { value: string; onChange: (v: string) => void; budget: BudgetFile }) {
+/**
+ * What it is: Not sorted, a budget line (by group), Pay, Irregular income, Not
+ * spending (design §4). For a rule (step 7) there's no Not sorted: until one
+ * is chosen, the value is "" and the box reads Choose….
+ */
+export function WhatField({
+  value,
+  onChange,
+  lines,
+  id = 'tx-what',
+  label = 'What it is',
+  forRule = false,
+  wide = true,
+}: {
+  value: string
+  onChange: (v: string) => void
+  lines: StoredLine[]
+  id?: string
+  label?: string
+  forRule?: boolean
+  /** Across the form (the dialogs), or beside the box before it (the "New rule?" card). */
+  wide?: boolean
+}) {
   return (
-    <div className="field wide">
-      <label className="label" htmlFor="tx-what">
-        What it is
+    <div className={`field${wide ? ' wide' : ''}`}>
+      <label className="label" htmlFor={id}>
+        {label}
       </label>
-      <select id="tx-what" className="input" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="unsorted">{KIND_NAMES.unsorted}</option>
-        {value.startsWith('line:') && !budget.lines.some((l) => `line:${l.id}` === value) && <option value={value}>A removed line: choose another</option>}
+      <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+        {forRule ? (
+          value === '' && (
+            <option value="" disabled>
+              Choose…
+            </option>
+          )
+        ) : (
+          <option value="unsorted">{KIND_NAMES.unsorted}</option>
+        )}
+        {value.startsWith('line:') && !lines.some((l) => `line:${l.id}` === value) && <option value={value}>A removed line: choose another</option>}
         {GROUPS.map((g) => {
-          const lines = budget.lines.filter((l) => l.group === g)
+          const inGroup = lines.filter((l) => l.group === g)
           return (
-            lines.length > 0 && (
+            inGroup.length > 0 && (
               <optgroup key={g} label={GROUP_NAMES[g]}>
-                {lines.map((l) => (
+                {inGroup.map((l) => (
                   <option key={l.id} value={`line:${l.id}`}>
                     {l.name}
                   </option>
@@ -223,7 +346,7 @@ function WhatField({ value, onChange, budget }: { value: string; onChange: (v: s
           <option value="not-spending">{KIND_NAMES['not-spending']}</option>
         </optgroup>
       </select>
-      <span className="sub">Not spending: transfers between your own accounts, and fees with their rebates. They're shown, but never counted as spending.</span>
+      {!forRule && <span className="sub">Not spending: transfers between your own accounts, and fees with their rebates. They're shown, but never counted as spending.</span>}
     </div>
   )
 }

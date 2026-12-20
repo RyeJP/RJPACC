@@ -215,13 +215,13 @@ describe('the year file', () => {
     expect(back.ok && serializeYear(back.file)).toBe(text)
   })
 
-  it('a file from before step 6 (no import times, no removed list) reads as typed in, nothing removed', () => {
+  it('a file from before step 6 (no import times, no removed list, nothing on what sorted it) reads as typed in, nothing removed, not sorted by a rule', () => {
     const old = {
       format: 1,
       year: 2027,
       transactions: [{ id: 't1', changed: T0, date: '2027-01-04', description: 'X', cents: -100, account: 'a', balanceCents: null, kind: 'unsorted', line: null }],
     }
-    expect(parseYear(JSON.stringify(old), 2027)).toEqual({ ok: true, file: { ...old, transactions: [{ ...old.transactions[0], imported: null }], removed: [] } })
+    expect(parseYear(JSON.stringify(old), 2027)).toEqual({ ok: true, file: { ...old, transactions: [{ ...old.transactions[0], imported: null, sortedBy: null }], removed: [] } })
   })
 
   it("refuses an import time that isn't a time, and a removed entry without its ID", () => {

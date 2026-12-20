@@ -6,18 +6,24 @@
 // The file is chosen with the window's own file chooser and read here, in the
 // screens, as the workbook is (D51): the Rust side never opens a path the
 // screens name.
+//
+// Since step 7 the preview says how many the sorting rules and the fee pairs
+// will sort (D62, D64), and shows the rows as they'll be sorted.
 import { useMemo, useRef, useState } from 'react'
 import { planImport, readIngExport, type IngRead } from '../data/ing-csv'
-import type { Account, Transaction } from '../data/types'
+import { sortNew } from '../data/rules'
+import { PAIR, type Account, type BudgetFile, type Transaction } from '../data/types'
 import { dayMonth, showDate } from './dates'
 import { Dialog } from './Dialog'
 import { centsText } from './money'
-import { KIND_NAMES } from './words'
+import { WhatChip } from './WhatChip'
 
 export interface ImportIngProps {
   accounts: Account[]
   /** Every transaction kept, shown or not: what's already imported is recognised against them. */
   existing: Transaction[]
+  /** The budget: its sorting rules sort the new rows, and the chips name its lines. */
+  budget: BudgetFile
   trackingStart: string
   /** Adds the first imported account, ING Orange Everyday (D12). */
   onAddAccount: () => void
@@ -30,7 +36,7 @@ export interface ImportIngProps {
 /** The file chosen, read; `n` counts the files chosen, so each gets a dialog of its own. */
 type Shown = { name: string; read: IngRead; n: number }
 
-export function ImportIng({ accounts, existing, trackingStart, onAddAccount, onImport, onDone }: ImportIngProps) {
+export function ImportIng({ accounts, existing, budget, trackingStart, onAddAccount, onImport, onDone }: ImportIngProps) {
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState<Shown | null>(null)
   const count = useRef(0)
@@ -73,6 +79,7 @@ export function ImportIng({ accounts, existing, trackingStart, onAddAccount, onI
           shown={shown}
           accounts={accounts.filter((a) => a.imported)}
           existing={existing}
+          budget={budget}
           trackingStart={trackingStart}
           onAddAccount={onAddAccount}
           onImport={onImport}
@@ -92,6 +99,7 @@ function ImportDialog({
   shown,
   accounts,
   existing,
+  budget,
   trackingStart,
   onAddAccount,
   onImport,
@@ -102,6 +110,7 @@ function ImportDialog({
   shown: Shown
   accounts: Account[]
   existing: Transaction[]
+  budget: BudgetFile
   trackingStart: string
   onAddAccount: () => void
   onImport: (added: Transaction[]) => Promise<boolean>
@@ -124,6 +133,11 @@ function ImportDialog({
     [read, account, kept, trackingStart, now],
   )
   const n = plan?.toAdd.length ?? 0
+  // The rows as they'll be sorted (App sorts them as it adds them, by the same rules and pairs).
+  const sorted = useMemo(() => (plan ? sortNew(kept, plan.toAdd, budget.rules) : []), [plan, kept, budget.rules])
+  const paired = sorted.filter((t) => t.sortedBy === PAIR).length
+  const byRules = sorted.filter((t) => t.sortedBy !== null && t.sortedBy !== PAIR).length
+  const unsorted = n - paired - byRules
 
   const add = async () => {
     if (!plan || !account || n === 0) return
@@ -212,7 +226,7 @@ function ImportDialog({
             <div className="tile main">
               <div className="tile-figure">{n}</div>
               <div className="tile-what">to add</div>
-              <div className="sub">{n === 0 ? 'Everything here is in already' : `${n === 1 ? 'It' : 'All'} will need sorting`}</div>
+              <div className="sub">{n === 0 ? 'Everything here is in already' : sortingWords(n, byRules, paired, unsorted)}</div>
             </div>
             <div className="tile">
               <div className="tile-figure">{plan.already}</div>
@@ -253,7 +267,7 @@ function ImportDialog({
                     </tr>
                   </thead>
                   <tbody>
-                    {[...plan.toAdd]
+                    {[...sorted]
                       .reverse()
                       .slice(0, 5)
                       .map((t) => (
@@ -261,7 +275,7 @@ function ImportDialog({
                           <td className="left muted">{dayMonth(t.date)}</td>
                           <td className="left description">{t.description}</td>
                           <td className="left">
-                            <span className="chip warn">{KIND_NAMES.unsorted}</span>
+                            <WhatChip t={t} budget={budget} />
                           </td>
                           <td className={`right${t.cents > 0 ? ' money-in' : ''}`}>{centsText(t.cents)}</td>
                         </tr>
@@ -280,6 +294,14 @@ function ImportDialog({
       )}
     </Dialog>
   )
+}
+
+/** What the new rows will be once added: "All will need sorting", or how many the rules and pairs sort. */
+function sortingWords(n: number, byRules: number, paired: number, unsorted: number): string {
+  if (unsorted === n) return `${n === 1 ? 'It' : 'All'} will need sorting`
+  const parts = [byRules > 0 && `${byRules} sorted by your rules`, paired > 0 && `${paired} ${paired === 1 ? 'is a fee or rebate' : 'are fees and rebates'} paired`].filter(Boolean)
+  const done = parts.join(', ')
+  return unsorted === 0 ? `${done[0].toUpperCase()}${done.slice(1)}: none left to sort` : `${done[0].toUpperCase()}${done.slice(1)}; ${unsorted} will need sorting`
 }
 
 /** "12", "12 and 40", "12, 40 and 41", or the first few and how many more. */

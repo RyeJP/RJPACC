@@ -26,12 +26,14 @@ export interface LineDialogProps {
   takenNames: string[]
   /** How many transactions are sorted to it: removing it puts them back to Not sorted. */
   sorted?: number
+  /** How many sorting rules sort to it: removing it deletes them (step 7, D65). */
+  rules?: number
   onSave: (fields: LineFields) => void
   onRemove: () => void
   onClose: () => void
 }
 
-export function LineDialog({ line, group, people, takenNames, sorted = 0, onSave, onRemove, onClose }: LineDialogProps) {
+export function LineDialog({ line, group, people, takenNames, sorted = 0, rules = 0, onSave, onRemove, onClose }: LineDialogProps) {
   const [name, setName] = useState(line?.name ?? '')
   const [owner, setOwner] = useState(line?.owner ?? SHARED)
   const [frequency, setFrequency] = useState<Frequency>(line?.frequency ?? 'monthly')
@@ -82,7 +84,8 @@ export function LineDialog({ line, group, people, takenNames, sorted = 0, onSave
           <div className="confirm" role="alert">
             <p>
               Remove <b>{line?.name}</b> from the budget? It goes from every plan.
-              {sorted > 0 && ` The ${sorted} ${sorted === 1 ? 'transaction' : 'transactions'} sorted to it go back to Not sorted.`}
+              {sorted > 0 && ` The ${sorted} ${sorted === 1 ? 'transaction' : 'transactions'} sorted to it go back to Not sorted, or to another sorting rule that matches.`}
+              {rules > 0 && ` The ${rules === 1 ? 'sorting rule' : `${rules} sorting rules`} for it ${rules === 1 ? 'is' : 'are'} deleted.`}
             </p>
             <div className="buttons">
               <button type="button" className="btn outline" autoFocus onClick={() => setConfirming(false)}>
