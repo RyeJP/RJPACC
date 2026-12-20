@@ -473,3 +473,34 @@ select.input { cursor: pointer; }
 .good-text, .bad-text { flex: 0 0 9.5em; text-align: right; font-weight: 600; }
 .good-text { color: var(--good); }
 .bad-text { color: var(--bad); }
+
+/* Bills (step 9), as the Bills board. A card heading in the small muted label style. */
+.card h2.label-head { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--muted); }
+.due-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.due-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.due-item:last-child { border-bottom: 0; }
+.due-name { font-weight: 600; }
+.due-figure { font-family: var(--title-font); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.unscheduled .headline { margin-top: 0; }
+.table tfoot td.bills-foot-note { font-weight: 400; }
+.table td.bills-names { white-space: normal; min-width: 200px; }
+
+/* Bills by month: a bar per month, from one baseline, square at it and rounded at the top
+   (4px); 24px at most, so the band's leftover is air. Each month is a button: the chosen one
+   takes the tint behind it. Grid lines and their figures are recessive, in --line and --muted. */
+.bills-chart { position: relative; padding: 24px 0 0 52px; }
+.bills-plot { position: absolute; top: 24px; left: 52px; right: 0; height: 200px; pointer-events: none; }
+.bills-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.bills-grid.base { border-top-color: var(--muted); }
+.bills-grid span { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bills-months { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.bills-month { font: inherit; color: inherit; border: 0; background: transparent; padding: 0 0 6px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.bills-month[aria-pressed='true'] { background: var(--tint); }
+.bills-column { height: 200px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.bills-value { font-size: 13px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; }
+.bills-bar { flex-shrink: 0; width: min(24px, 60%); border-radius: 4px 4px 0 0; background: var(--series); }
+.bills-month:hover .bills-bar, .bills-month[aria-pressed='true'] .bills-bar { background: var(--accent); }
+.bills-label { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.bills-label.now { color: var(--ink); font-weight: 700; }
+.bills-note { font-size: 12px; color: var(--muted); min-height: 18px; white-space: pre; }
+.bills-readout { margin: 0; font-size: 14px; overflow-wrap: anywhere; }

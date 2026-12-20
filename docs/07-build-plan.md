@@ -103,6 +103,7 @@ Per line and month against the tracking plan; months marked complete; year to da
 Quarterly and annual lines across the months, monthly totals, the unscheduled value, what's due soon.
 - **Tested:** against the made-up workbook's Bills sheet.
 - **Riley tries:** sets due months for the real bills.
+- **Built 2026-12-21** (log §20): `src\engine\bills.ts` and `src\ui\Bills.tsx`, with the due-month rule shared with step 8 (`dueInMonth`). No year arrows: the budget is one, not one per year (D70); due this month and next (D71); the tracking plan's amounts, paused bills kept as "paused", the view switch, each row opening its line, the chart's months as buttons with a table instead on request (D72); every Bills formula matching Excel to half a cent on both made-up workbooks.
 
 ## Step 10: Emergency reserve and money order screens (medium)
 

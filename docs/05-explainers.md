@@ -40,6 +40,7 @@ What's particular to this project, in plain words.
 - [Fees and their rebates](#fees-and-their-rebates)
 - [Budget vs actual, and planning a bill when it falls due](#budget-vs-actual-and-planning-a-bill-when-it-falls-due)
 - [Why a complete month keeps its plan](#why-a-complete-month-keeps-its-plan)
+- [The bills calendar, and how it reads the Bills sheet](#the-bills-calendar-and-how-it-reads-the-bills-sheet)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -330,3 +331,11 @@ In the spreadsheet a closed month is compared with the budget as it is *now*: ch
 Marking it **not complete** throws the kept plan away, and the month follows the budget as it is again, until you mark it complete once more. Like a removed line, that goes on the removed list, so a later phone copy knows (D52).
 
 One case to know: removing a budget line sends its transactions back to Not sorted in every month, complete ones included (D60). A complete month then still shows the line's kept plan, with nothing spent against it, and the spending under Not sorted: the month's total doesn't change.
+
+## The bills calendar, and how it reads the Bills sheet
+
+The workbook's Bills sheet lists every line, but only a quarterly or annual one gets an amount (column D: the tracking plan's amount, so the Frugal or Emergency override if there is one, else Normal). Column C is the first due month you pick. The twelve month columns then ask, for each month, "is this month a whole number of payment gaps after the first one?": `MOD(month − first due, 3)` for quarterly, `MOD(…, 12)` for annual, which is 0 only in the due months. MOD is the remainder after dividing, so for a quarterly bill first due in February (month 2), May is 5 − 2 = 3, remainder 0: due; June is 4, remainder 1: not due. Row 46 adds up each month, and D47 is the year's value of the bills with no month yet.
+
+RJPACC's Bills page does the same sums (`src\engine\bills.ts`), and a test compares every one of those cells with Excel's own answers in the made-up workbooks. The "is it due this month?" question is one function, `dueInMonth`, shared with budget vs actual (step 8), so the two pages can't disagree about when a bill falls.
+
+The chart's twelve months are ordinary buttons drawn with HTML, not a picture: you can click one, reach it with Tab, and a screen reader reads its name ("March (this month): 168.20, 1 bill"). The grid lines are at round steps of whole dollars (1, 2, 2.5 or 5 times 10, 100…), chosen so there are about three lines above the zero line.

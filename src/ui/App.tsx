@@ -59,6 +59,7 @@ import {
 import type { BudgetFile, TransactionsFile } from '../data/types'
 import { runBudget, type BudgetFigures } from '../engine'
 import { BackupBanner } from './BackupBanner'
+import { Bills } from './Bills'
 import { Budget, type BudgetEdits } from './Budget'
 import { PAGES, type PageId } from './pages'
 import { Settings } from './Settings'
@@ -553,7 +554,7 @@ export function App({
         )}
         <div className="page-head">
           <h1>{title}</h1>
-          {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
+          {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
         {(page.id === 'month' || page.id === 'budget') && figures?.ok === false ? (
           <div className="cards">
@@ -570,6 +571,8 @@ export function App({
           <Budget budget={budget} figures={figures.figures} view={view} edits={edits} />
         ) : page.id === 'tracking' && budget ? (
           <Tracking budget={budget} years={openYears} today={today} view={view} skipped={skipped} edits={trackingEdits} />
+        ) : page.id === 'bills' && budget ? (
+          <Bills budget={budget} view={view} today={today} edits={edits} onGoToBudget={() => setCurrent('budget')} />
         ) : page.id === 'settings' ? (
           <Settings
             theme={theme}

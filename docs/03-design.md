@@ -77,7 +77,14 @@ Built in step 6 (log §17; `src\data\ing-csv.ts`, `src\data\transactions.ts`, `s
 - **Actual:** spending by line from any account (refunds netted); pay, irregular income and Not sorted by the account's owner in a person's view; the card covers every account, whatever Tracking's account switch shows.
 - **Months marked complete** (D68) by hand count in the year to date, and keep the plan they were compared with in `budget.json`'s `months`; marking one not complete lets it go.
 
-**Bills calendar:** quarterly and annual lines spread across the months from their first due month; totals per month; the yearly value still unscheduled; what's due in the next few weeks.
+**Bills calendar:** quarterly and annual lines spread across the months from their first due month; totals per month; the yearly value still unscheduled; what's due this month and next. Built in step 9 (log §20, D70–D72; `src\engine\bills.ts`, `src\ui\Bills.tsx`), as the workbook's Bills sheet and the canvas's Bills board:
+
+- **The budget as it is now** (D70), spread across the year; no year arrows, since the budget is one, not one per year. In the household and per-person views (§2).
+- **Each bill** is a quarterly or annual line, at the tracking plan's amount (Bills D: the override, else Normal). Paused in that plan (an override of 0), it shows as "paused", keeps its months and adds 0 (D72). Its months follow budget vs actual's rule (`dueInMonth`, D67): quarterly every three months from its first due month, whichever month that is; annual in that month.
+- **Due this month and next** (D71), from today's month; December's next is January; a bill with nothing to pay isn't due.
+- **Not scheduled yet**: the bills with something to pay and no first due month, their year's value (Bills D47) and "Choose its month", which opens the first one's dialog.
+- **Bills by month**: a bar per month's total (Bills row 46). Each month is a button: clicked or focused, it lists its bills under the chart (this month's at first); pointed at, it lists them while the pointer is there. "Show as a table" swaps the chart for a table of the months, their bills and totals.
+- **When each bill falls**: each bill (by first due month, then name; those without one last) with how often, each time, its months and its year, and the scheduled total; a row opens its line's dialog (D53).
 
 ## 5. The money order, the what-ifs, net worth, ETFs (D7 parts 3–6)
 

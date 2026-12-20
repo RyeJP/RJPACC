@@ -29,8 +29,17 @@ import { SHARED, type BudgetInputs, type BudgetLine, type Group, type MonthPlan,
 export function lineInMonth(line: BudgetLine, plan: Plan, month: number, firstDue: number | null): number {
   const amount = planAmount(line, plan)
   if (firstDue === null || (line.frequency !== 'quarterly' && line.frequency !== 'annual')) return monthly(amount, line.frequency)
-  const due = line.frequency === 'annual' ? month === firstDue : (month - firstDue + 12) % 3 === 0
-  return due ? amount : 0
+  return dueInMonth(line.frequency, firstDue, month) ? amount : 0
+}
+
+/**
+ * Whether a quarterly or annual bill falls in a month (1 to 12), from its
+ * first due month: annual in that month; quarterly every three months from
+ * it, whichever month that is (Bills E5: MOD(month − first due, 3 or 12) = 0).
+ * Budget vs actual (D67) and the bills calendar (step 9) both use it.
+ */
+export function dueInMonth(frequency: 'quarterly' | 'annual', firstDue: number, month: number): boolean {
+  return frequency === 'annual' ? month === firstDue : (month - firstDue + 12) % 3 === 0
 }
 
 /** The tracking plan's figures for a month (1 to 12) of the budget as it is; `firstDue` by line ID. */

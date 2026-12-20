@@ -75,6 +75,9 @@
 | D67 | In budget vs actual, a quarterly or annual line with a first due month is planned in full in its due months… | [§19](02-discovery-log.md) |
 | D68 | A month is marked complete by hand ("Mark March complete"; any month from tracking start to this one, asking… | [§19](02-discovery-log.md) |
 | D69 | Step 8 goes as far as the Actuals sheet's Left before transfers (row 37) and the surplus vs plan per complete… | [§19](02-discovery-log.md) |
+| D70 | Bills shows the budget as it is now, spread across the year, with no year arrows: RJPACC keeps one budget,… | [§20](02-discovery-log.md) |
+| D71 | "Due this month and next" lists every bill due in today's month or the next (December's next is January), as… | [§20](02-discovery-log.md) |
+| D72 | Each bill is the tracking plan's amount, as Bills column D (the override if set, else Normal); a bill paused… | [§20](02-discovery-log.md) |
 
 ## Log sections
 
@@ -99,3 +102,4 @@
 | 17 | Step 6, transactions | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 18 | Step 7, sorting rules | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 19 | Step 8, budget vs actual | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
+| 20 | Step 9, the bills calendar | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
