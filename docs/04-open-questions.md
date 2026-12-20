@@ -115,15 +115,15 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: the warm "This replaces the budget RJPACC has now" box shows and the button says Import and replace; after pressing it, budget.before-import.json appears beside budget.json, and each line in budget.json keeps the same "id" as before.
 - [x] Build step 5: the budget screens (07-build-plan.md) · done 2026-12-20
     Built, tested, looked at in light and dark, reviewed (log §16, D52–D55).
-- [ ] Try This month by hand (log §16): run `npm run dev` (restart it if it was already running), open This month, and put the workbook's Summary sheet beside it · @waiting
+- [x] Try This month by hand (log §16): run `npm run dev` (restart it if it was already running), open This month, and put the workbook's Summary sheet beside it · done 2026-12-20
     Right looks like: for each plan, Take-home pay, Living costs, Mortgage and Home costs match the workbook's rows 5 to 8, and the big figure is Left before transfers (row 10) in whole dollars; Where the rest goes matches rows 11, 13, 15, 16 and 17; your tracking plan is outlined with the Tracking chip; the reserve card's investment check matches Summary B30.
-- [ ] Try editing a line by hand (log §16): in the dev copy, Budget, click a line, change Normal, blank out Frugal and put 0 in Emergency, then Save · @waiting
+- [x] Try editing a line by hand (log §16): in the dev copy, Budget, click a line, change Normal, blank out Frugal and put 0 in Emergency, then Save · done 2026-12-20
     Right looks like: the row shows the new Normal, "same" under Frugal and "paused" under Emergency; the Per month row and This month's figures change to match; Cancel or Escape on another line changes nothing. Put the line back as it was afterwards (or keep the change if you meant it).
-- [ ] Try adding and removing a line by hand (log §16): in the dev copy, Budget › Home costs › Add a line, then open it again and Remove line, Remove · @waiting
+- [x] Try adding and removing a line by hand (log §16): in the dev copy, Budget › Home costs › Add a line, then open it again and Remove line, Remove · done 2026-12-20
     Right looks like: the new line appears with its amounts and its totals added in; after removing (it asks once more first), it's gone and the totals are back; budget.json in Notepad lists its id under "removed".
-- [ ] Try the period switch and the Periods card by hand (log §16): in the dev copy, Budget, press Week, Fortnight, Month, Year, then scroll to Periods · @waiting
+- [x] Try the period switch and the Periods card by hand (log §16): in the dev copy, Budget, press Week, Fortnight, Month, Year, then scroll to Periods · done 2026-12-20
     Right looks like: each card's totals row changes its name ("Per week"…) and figure; the Periods card shows your tracking plan's figures as on the workbook's Periods sheet.
-- [ ] Try the tracking plan and the plan figures by hand (log §16): in the dev copy, Settings › Plans and money order, choose another plan, then change Cash buffer and press Tab · @waiting
+- [x] Try the tracking plan and the plan figures by hand (log §16): in the dev copy, Settings › Plans and money order, choose another plan, then change Cash buffer and press Tab · done 2026-12-20
     Right looks like: This month outlines the plan you chose; the cash buffer's change shows in Where the rest goes. Put both back as they were in the workbook afterwards.
-- [ ] Try adding a partner by hand (log §16): in the dev copy, Settings › People › Add a partner, any name; look at This month and Budget; then Remove them · @waiting
+- [x] Try adding a partner by hand (log §16): in the dev copy, Settings › People › Add a partner, any name; look at This month and Budget; then Remove them · done 2026-12-20
     Right looks like: a Household / Riley / partner switch appears beside the title on This month and Budget; Riley's view shows your lines (all Shared) and pay, with "pay less spending" and no money order; after Remove (it asks first), the switch goes.

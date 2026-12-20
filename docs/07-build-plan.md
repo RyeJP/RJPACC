@@ -14,7 +14,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 2 | Engine: budget, cash flow, money order; built 2026-12-20 (D40–D42) | 1, 3 |
 | 3 | Data files, saving, backup reminder; built 2026-12-20 (D43–D48) | n/a |
 | 4 | Importing the workbook; built 2026-12-20 (D49–D51), tried by Riley | 1 |
-| 5 | Budget screens; built 2026-12-20 (D52–D55) | 1 |
+| 5 | Budget screens; built 2026-12-20 (D52–D55), tried by Riley | 1 |
 | 6 | Transactions: typing in and ING import | 2 |
 | 7 | Sorting rules | 2 |
 | 8 | Budget vs actual | 2 |
