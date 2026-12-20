@@ -45,6 +45,9 @@
 | D37 | The made-up workbooks fill the tracking sheets with made-up entries (January to April closed, May entered but… | [§12](02-discovery-log.md) |
 | D38 | RJPACC reads `.xlsx` files with its own small reader (`src\workbook\xlsx.ts`, on the fflate unzip library),… | [§12](02-discovery-log.md) |
 | D39 | The made-up workbooks are made by a script from `scripts\made-up-workbook\inputs.json`, and pass a leak check… | [§12](02-discovery-log.md) |
+| D40 | A person's view gets income and spending totals per plan and group (their own lines plus Shared); the cash… | [§13](02-discovery-log.md) |
+| D41 | Step 2 does all of the Reserve sheet's maths (balance, target, remaining, months covered, months to target,… | [§13](02-discovery-log.md) |
+| D42 | The engine's figures are never rounded: they're worked out in the workbook's own order and the screens round… | [§13](02-discovery-log.md) |
 
 ## Log sections
 
@@ -62,3 +65,4 @@
 | 10 | B picked, and drawn out for every page | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 11 | Step 0b, the app skeleton | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 12 | Step 1, the made-up workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 13 | Step 2, the engine | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |

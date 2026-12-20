@@ -358,4 +358,30 @@ Left for later: Redraw's overrides (a later loan balance, a lender's minimum, a 
 
 Riley, having opened both made-up workbooks: "Checked both, nothing real in them, commit and push". Committed and pushed.
 
-**Status (2026-12-20):** Step 1 done (D36–D39): two made-up workbooks recalculated by Excel, checked by Riley and committed; the reader; the script with its leak check; the Schedule mapped. **Waiting on Riley:** still open from step 0b, try the dev copy by hand (`npm run dev`) and look over B's pages on the canvas. **Next:** step 2, the engine (`07-build-plan.md` § Step 2), planned in plan mode, effort high.
+**Superseded status (2026-12-20):** Step 1 done (D36–D39): two made-up workbooks recalculated by Excel, checked by Riley and committed; the reader; the script with its leak check; the Schedule mapped. **Waiting on Riley:** still open from step 0b, try the dev copy by hand (`npm run dev`) and look over B's pages on the canvas. **Next:** step 2, the engine (`07-build-plan.md` § Step 2), planned in plan mode, effort high.
+
+## §13: Step 2, the engine (2026-12-20)
+
+Riley: "Plan step 2: the engine". Claude read the formulas of the six sheets the step covers (Spending, Subscriptions, Summary, Purchase, Reserve, Periods) from the made-up workbook, and asked two things:
+
+- In a person's view (D30), what does the engine work out, given the money order is for the household's one loan and one reserve, and splitting Shared costs isn't decided? Riley: "Totals only (Recommended)".
+- The money order needs the reserve's balance, target and what's left to save: should step 2 do the rest of the Reserve sheet's maths too, and test it against Excel now? Riley: "All of Reserve now (Recommended)".
+
+**D40. A person's view gets income and spending totals per plan and group (their own lines plus Shared); the cash flow and money order are the household's only, until how Shared costs split is decided (D30).**
+
+**D41. Step 2 does all of the Reserve sheet's maths (balance, target, remaining, months covered, months to target, ETF after target, the ledger's running balance), tested against Excel; step 10 becomes the reserve and money order screens only.**
+
+Riley agreed the plan, and Claude built it:
+
+- **The engine** (`src\engine\`): plain functions, no screens, no files (design §1). Frequencies and periods; each line per plan (a blank override follows Normal, zero pauses); subscriptions added up yearly and ÷ 12, as the workbook does; totals per group, plan and owner; the purchase, its funding check (the maximum price a setting, D20) and Excel's `PMT`; the reserve; the cash flow and money order per plan with the investment check (the Emergency plan never invests); the Periods table for the tracking plan. One call, `runBudget`, gives every figure, and the household's and each person's totals (D40).
+- **Reading a workbook's inputs** (`src\workbook\budget-inputs.ts`): the blue cells into the engine's inputs. One person, Riley, whose net pay is the income; every line Shared; the maximum price read from the funding check's formula (D20).
+
+**D42. The engine's figures are never rounded: they're worked out in the workbook's own order and the screens round them for display. Reading a workbook's inputs (`budget-inputs.ts`) reads cells as the workbook's formulas see them (text where a figure belongs counts as blank, a formula typed into an input counts as its result, a line without a known frequency counts as 0, names matched in any case but untrimmed) and lists each such cell by name, never its contents; step 4's import builds on it and shows that list in its preview.**
+
+Checked: the type check; 85 tests (47 before). On both made-up workbooks, **every formula on the six sheets** is compared with the result Excel stored, 390 figures each plus the statuses and names, all within a millionth of a dollar (the plan asked for half a cent); a check fails if any formula there isn't compared, except the Periods "Unplanned costs" row (fixed at 0 in the template; the app has no such row) and four labels. Hand-worked made-up cases cover what the workbooks don't reach: every frequency, pay weekly and fortnightly, a partner's lines and income in the views, the funding check's Check inputs and Shortfall, the half-cent tolerance, Funding gap, a reserve top-up that's Paused, and the Emergency plan never investing. One test run failed in every file at once inside Vitest's own start-up ("reading 'config'") and passed unchanged straight after: a hiccup of the test runner, noted in case it comes back.
+
+The review (`/code-review`) found seven points, all fixed: a date typed into the reserve ledger would have come through as Excel's day number ("46388"), now shown as 2027-01-01; text in a figure's cell, a formula typed into an input, and a line with no frequency stopped the whole read, where the workbook carries on (now read as the workbook does, and listed, D42); frequency and plan names were trimmed, which Excel doesn't do; a frequency cell saying "constructor" slipped past the check; a person with the ID "household" or "shared" would have muddled the views (the household now has its own place, and "shared" is refused); and the decisions and explainers the code mentions (this section, and below).
+
+Nothing to see on screen yet: the screens come in step 5.
+
+**Status (2026-12-20):** Step 2 built (D40–D42): the engine matches Excel on every Spending, Subscriptions, Summary, Purchase, Reserve and Periods figure of both made-up workbooks; 85 tests. **Waiting on Riley:** read the test list in the report (nothing to try by hand); still open from step 0b, try the dev copy (`npm run dev`) and look over B's pages on the canvas. **Next:** step 3, data files, saving and the backup reminder (`07-build-plan.md` § Step 3), effort medium.

@@ -6,7 +6,7 @@ A budgeting and planning app for Riley's household, built from the homeowner bud
 
 ## Status
 
-Discovery complete and the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) agreed (2026-12-18). The look is B, Clear (D33). Step 0b built (2026-12-20): the app opens in that look with its nine pages, empty for now, and a light/dark switch. Step 1 built the same day: two made-up copies of the workbook, recalculated by Excel, that the maths will be tested against. Next, step 2, the engine. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
+Discovery complete and the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) agreed (2026-12-18). The look is B, Clear (D33). Step 0b built (2026-12-20): the app opens in that look with its nine pages, empty for now, and a light/dark switch. Step 1 built the same day: two made-up copies of the workbook, recalculated by Excel, that the maths is tested against. Step 2, the engine, too: the budget, cash flow, money order, purchase and reserve maths, matching Excel on every figure of those sheets. Next, step 3, the data files. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
 
 Run the dev copy with `npm run dev`; the commands are in [CLAUDE.md](CLAUDE.md).
 
@@ -30,7 +30,7 @@ None yet. It shares the FJA tools and way of working (decision D2).
 README.md, CLAUDE.md
 package.json              the JavaScript libraries and npm commands (npm test, npm run dev)
 .claude\fja-checks.json   checks the commit hook runs (type check, tests)
-src\                      the screens (React, TypeScript) in src\ui\, the .xlsx reader in src\workbook\; src\engine\ and src\data\ in later steps
+src\                      the screens (React, TypeScript) in src\ui\, the maths in src\engine\, the .xlsx reader in src\workbook\; src\data\ in a later step
 src-tauri\                the shell (Tauri, Rust): the window, its icons, later the data files
 scripts\                  helper scripts (icons.mjs; made-up-workbook\, which makes the test workbooks with Excel)
 docs\                     the project's memory (vision, discovery log, decisions index, design, questions, explainers, spreadsheet map, build plan)

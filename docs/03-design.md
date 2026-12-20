@@ -22,7 +22,7 @@ Keeping the maths out of the screens means a number can be wrong in only one pla
 
 - **People:** Riley, and optionally one more (the partner). The partner can be added at any time in Settings.
 - **Every income, budget line and account has an owner:** *Shared*, *Riley* or *the partner*.
-- **Views:** a switch at the top of the screens: *Household* (everything) or a person (that person's lines plus Shared). With only Riley, the switch is hidden and everything simply shows.
+- **Views:** a switch at the top of the screens: *Household* (everything) or a person (that person's lines plus Shared). With only Riley, the switch is hidden and everything simply shows. A person's view shows income and spending totals (their own plus Shared); the cash flow and money order are the household's only, until splitting Shared costs is decided (D40).
 - How Shared costs divide between two people is not in the first version (D30).
 
 ## 3. The budget (D7 part 1)
@@ -30,7 +30,7 @@ Keeping the maths out of the screens means a number can be wrong in only one pla
 As the workbook (`06-spreadsheet-map.md` §1), with these changes:
 
 - **Income per person** (D24): each person's regular net pay, with a frequency (weekly, fortnightly, monthly). Take-home pay in the cash flow is their sum. Irregular income is never budgeted (D26).
-- **Budget lines** replace the fixed rows: as many as needed, in three groups: *living*, *home* (excluding the loan) and *subscriptions*. Each has a name, owner, frequency (weekly, fortnightly, monthly, quarterly, annual; D21), a Normal amount, and Frugal and Emergency overrides (**blank uses Normal, zero pauses it**). Quarterly and annual lines also have a first due month (for the bills calendar).
+- **Budget lines** replace the fixed rows: as many as needed, in three groups: *living*, *home* (excluding the loan) and *subscriptions*. Each has a name, owner, frequency (weekly, fortnightly, monthly, quarterly, annual; D21), a Normal amount, and Frugal and Emergency overrides (**blank uses Normal, zero pauses it**). Quarterly and annual lines also have a first due month (for the bills calendar). In the cash flow, subscriptions count in living expenses, as the workbook's Subscriptions line does: their yearly totals added up, then ÷ 12.
 - **Settings:** cash buffer, ETF target, extra loan target, tracking plan, reserve months to cover, maximum purchase price (D20), tracking start date (1 January 2027, D28), backup reminder days (30, D25).
 - **The cash flow and money order per plan:** exactly the workbook's Summary steps, including the investment check and "the Emergency plan never invests or pays extra".
 - **Periods:** any figure as weekly, fortnightly, monthly or annual.

@@ -94,3 +94,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Check the made-up workbooks by hand (log §12): open C:\RJP_Development\DEV_RJPACC\RJPACC\tests\fixtures\made-up-budget.xlsx and made-up-budget-ready.xlsx in Excel, and skim scripts\made-up-workbook\inputs.json · done 2026-12-20
     Right looks like: no amount, line name or note in them is yours (Purchase's price, limit and maximum-price note, Spending and Subscriptions names, Summary's pay, the Guide notes); it reads as a believable budget; Summary's investment check says Build reserve in the first and Ready in the second. Close them without saving. Then tell Claude, who commits and pushes.
 - [x] Commit and push step 1 once Riley has checked the made-up workbooks · done 2026-12-20
+- [x] Build step 2: the engine (07-build-plan.md) · done 2026-12-20
+    Built, tested against Excel on both made-up workbooks, reviewed (log §13, D40–D42).
+- [ ] Read step 2's test list (log §13): the report's "Checked by Claude" list, or tests\README.md · @waiting
+    Right looks like: nothing to try by hand; the list covers the figures you rely on in the workbook. Anything you'd expect checked and isn't, tell Claude.

@@ -1,0 +1,178 @@
+// Reads the budget workbook's input cells (the blue ones) into the engine's
+// inputs (src/engine/types.ts). The engine tests run it on the made-up
+// workbooks; step 4's import builds on it for Riley's own (design §8, D42).
+// The rows are the template's: 06-spreadsheet-map.md.
+//
+// It reads cells as the workbook's formulas see them, so the engine gives the
+// workbook's own figures: text where a number belongs counts as blank, a
+// formula typed into an input cell counts as its result, and a cost line
+// without a known frequency counts as nothing. Each such cell is listed in
+// `problems` (by cell, never its contents) for step 4's preview to show.
+import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type Plan, type PurchaseInputs, type ReserveMovement } from '../engine/types'
+import { cellAt, isExcelError, type Workbook } from './xlsx'
+
+/** Spending's rows: living costs 5 to 26 (row 20 is the Subscriptions line, worked out from that sheet), home costs 27 to 33. */
+const SPENDING_ROWS: { group: Group; from: number; to: number; skip?: number }[] = [
+  { group: 'living', from: 5, to: 26, skip: 20 },
+  { group: 'home', from: 27, to: 33 },
+]
+/** Subscriptions' rows: one service each. */
+const SUBSCRIPTION_ROWS = { from: 5, to: 17 }
+/** The reserve ledger's rows. */
+const LEDGER_ROWS = { from: 21, to: 32 }
+
+/** The one person a workbook has: its net pay is Riley's (design §8). */
+export const RILEY = { id: 'riley', name: 'Riley' }
+
+export interface ReadBudget {
+  inputs: BudgetInputs
+  /** Cells read differently from how they look, each with what was done ("Purchase!B17: text, counted as blank"). */
+  problems: string[]
+}
+
+export function readBudget(wb: Workbook): ReadBudget {
+  const problems: string[] = []
+  const read = reader(wb, problems)
+  const lines: BudgetLine[] = []
+  for (const { group, from, to, skip } of SPENDING_ROWS) {
+    for (let row = from; row <= to; row++) {
+      if (row === skip) continue
+      const line = read.line('Spending', row, group)
+      if (line) lines.push(line)
+    }
+  }
+  for (let row = SUBSCRIPTION_ROWS.from; row <= SUBSCRIPTION_ROWS.to; row++) {
+    const line = read.line('Subscriptions', row, 'subscriptions')
+    if (line) lines.push(line)
+  }
+
+  const reserve: ReserveMovement[] = []
+  for (let row = LEDGER_ROWS.from; row <= LEDGER_ROWS.to; row++) {
+    const label = read.label(`Reserve!A${row}`)
+    const cashIn = read.number(`Reserve!B${row}`)
+    const cashOut = read.number(`Reserve!C${row}`)
+    if (label === '' && cashIn === null && cashOut === null) continue
+    reserve.push({ id: `Reserve!${row}`, label, cashIn: cashIn ?? 0, cashOut: cashOut ?? 0 })
+  }
+
+  const p = (address: string) => read.number(`Purchase!${address}`)
+  const purchase: PurchaseInputs = {
+    price: p('B5'),
+    rate: p('B7'),
+    termYears: p('B8'),
+    loanLimit: p('B9'),
+    costs: {
+      legal: p('B14'),
+      inspections: p('B15'),
+      moving: p('B16'),
+      transferDuty: p('B17'),
+      lenderCharges: p('B18'),
+      registration: p('B19'),
+      adjustments: p('B20'),
+    },
+    gift: p('B23'),
+    savings: p('B24'),
+    cashToKeep: p('B30'),
+  }
+
+  const inputs: BudgetInputs = {
+    people: [RILEY],
+    incomes: [{ id: 'Summary!B23', owner: RILEY.id, frequency: 'monthly', amount: read.number('Summary!B23') ?? 0 }],
+    lines,
+    settings: {
+      cashBuffer: read.number('Summary!B24') ?? 0,
+      etfTarget: read.number('Summary!B25') ?? 0,
+      extraLoanTarget: read.number('Summary!B26') ?? 0,
+      trackingPlan: planNamed(read.text('Summary!B27')),
+      reserveMonths: read.number('Reserve!B9') ?? 0,
+      maxPrice: maxPrice(wb),
+    },
+    purchase,
+    reserve,
+  }
+  return { inputs, problems }
+}
+
+/** The inputs alone, for when the problems don't matter (the tests on the made-up workbooks, which have none). */
+export function budgetInputs(wb: Workbook): BudgetInputs {
+  return readBudget(wb).inputs
+}
+
+/**
+ * The tracking plan by name, in any case; anything else is Normal, as the
+ * workbook's MATCH falls back to plan 1 (Summary B29). Like MATCH, no trimming.
+ */
+function planNamed(name: string): Plan {
+  const plan = name.toLowerCase()
+  return plan === 'frugal' || plan === 'emergency' ? plan : 'normal'
+}
+
+/** A frequency by name, in any case and untrimmed, as the workbook's VLOOKUP finds it; undefined if it's none of them. */
+function frequencyNamed(name: string): Frequency | undefined {
+  return FREQUENCIES.find((f) => f === name.toLowerCase())
+}
+
+/**
+ * The maximum purchase price: the template writes it into Purchase B29's
+ * funding check ("B5>600000"), where D20 makes it a setting.
+ */
+export function maxPrice(wb: Workbook): number {
+  const formula = cellAt(wb, 'Purchase!B29')?.formula ?? ''
+  const found = /\bB5>(\d+(?:\.\d+)?)/.exec(formula)
+  if (!found) throw new Error("Purchase!B29: can't find the maximum price in the funding check")
+  return Number(found[1])
+}
+
+/** An Excel date serial (days since 30 December 1899) as YYYY-MM-DD. */
+export function excelDate(serial: number): string {
+  return new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86_400_000).toISOString().slice(0, 10)
+}
+
+function reader(wb: Workbook, problems: string[]) {
+  /** What the workbook's formulas see in a cell: what's typed in, or a formula's last result. */
+  const value = (ref: string) => {
+    const cell = cellAt(wb, ref)
+    if (cell?.formula !== undefined) problems.push(`${ref}: a formula where a figure is typed in; its result is used`)
+    return cell?.value
+  }
+  /** A figure, or null if blank. Anything else counts as blank, as the workbook's SUM and COUNT see it. */
+  const number = (ref: string): number | null => {
+    const v = value(ref)
+    if (v === undefined) return null
+    if (typeof v === 'number') return v
+    problems.push(`${ref}: ${isExcelError(v) ? 'an error' : 'text'} where a figure belongs; counted as blank`)
+    return null
+  }
+  const text = (ref: string): string => {
+    const v = value(ref)
+    return v === undefined || isExcelError(v) ? '' : String(v)
+  }
+  /** The ledger's "Date or period": a date Excel recognised is stored as a number, shown here as YYYY-MM-DD. */
+  const label = (ref: string): string => {
+    const v = value(ref)
+    return typeof v === 'number' ? excelDate(v) : v === undefined || isExcelError(v) ? '' : String(v)
+  }
+  /** An override: anything but a figure follows Normal, as the workbook's ISNUMBER does. */
+  const override = (ref: string): number | null => {
+    const v = value(ref)
+    return typeof v === 'number' ? v : null
+  }
+  /** A cost row; null if it's an unused spare row (no name and no amounts). */
+  const line = (sheet: string, row: number, group: Group): BudgetLine | null => {
+    const name = text(`${sheet}!A${row}`)
+    const normal = number(`${sheet}!C${row}`)
+    const frugal = override(`${sheet}!D${row}`)
+    const emergency = override(`${sheet}!E${row}`)
+    if (name === '' && normal === null && frugal === null && emergency === null) return null
+    const id = `${sheet}!${row}`
+    const ref = `${sheet}!B${row}`
+    const frequency = frequencyNamed(text(ref))
+    if (!frequency) {
+      // The workbook's VLOOKUP fails and IFERROR makes the row 0 in every plan.
+      problems.push(`${ref}: no frequency (Weekly, Fortnightly, Monthly, Quarterly or Annual); the line counts as 0`)
+      return { id, name, group, owner: SHARED, frequency: 'monthly', normal: 0, frugal: null, emergency: null }
+    }
+    return { id, name, group, owner: SHARED, frequency, normal: normal ?? 0, frugal, emergency }
+  }
+  return { number, text, label, line }
+}

@@ -1,0 +1,117 @@
+// What the engine needs to know: the budget's inputs, as plain data.
+// The engine (src/engine/) is the app's maths and nothing else: no screens, no
+// files (design §1). Step 3's stored records carry these same fields, plus
+// each record's permanent ID and the time it last changed (D13).
+
+/** The three plans, in the workbook's column order (Summary B, C, D). */
+export const PLANS = ['normal', 'frugal', 'emergency'] as const
+export type Plan = (typeof PLANS)[number]
+
+/** A figure for each plan. */
+export type PerPlan<T = number> = Record<Plan, T>
+
+/** How often a budget line is paid (D21). */
+export const FREQUENCIES = ['weekly', 'fortnightly', 'monthly', 'quarterly', 'annual'] as const
+export type Frequency = (typeof FREQUENCIES)[number]
+
+/** How often pay arrives (design §3). */
+export type PayFrequency = 'weekly' | 'fortnightly' | 'monthly'
+
+/** Budget lines come in three groups (design §3). */
+export const GROUPS = ['living', 'home', 'subscriptions'] as const
+export type Group = (typeof GROUPS)[number]
+
+/** Who a line, income or account belongs to: Shared, or one person's ID (D30). */
+export const SHARED = 'shared'
+export type Owner = string
+
+/** Riley, and optionally one more (D16, D24). */
+export interface Person {
+  id: string
+  name: string
+}
+
+/** A person's regular net pay (D24). Irregular income is never budgeted (D26). */
+export interface Income {
+  id: string
+  owner: Owner
+  frequency: PayFrequency
+  /** Net pay each time it arrives. */
+  amount: number
+}
+
+/** One cost in the budget (design §3; the workbook's Spending and Subscriptions rows). */
+export interface BudgetLine {
+  id: string
+  name: string
+  group: Group
+  owner: Owner
+  frequency: Frequency
+  /** The Normal plan's amount per bill. */
+  normal: number
+  /** The Frugal plan's override: null follows Normal, 0 pauses the cost. */
+  frugal: number | null
+  /** The Emergency plan's override: null follows Normal, 0 pauses the cost. */
+  emergency: number | null
+}
+
+/** The budget's settings (workbook Summary B24 to B27 and Reserve B9; D20). */
+export interface Settings {
+  /** Cash left in the account each month. */
+  cashBuffer: number
+  /** The monthly ETF contribution aimed for once the reserve is full. */
+  etfTarget: number
+  /** The extra monthly loan repayment aimed for after ETFs. */
+  extraLoanTarget: number
+  /** The plan the trackers and projections use. */
+  trackingPlan: Plan
+  /** The emergency reserve's target, in months of Emergency-plan spending (D19). */
+  reserveMonths: number
+  /** The highest purchase price the funding check accepts (D20). */
+  maxPrice: number
+}
+
+/**
+ * The Purchase sheet's inputs. A blank is null: the funding check says "Check
+ * inputs" when any of price, rate, term, limit, gift, savings or cash to keep is
+ * blank, as the workbook does.
+ */
+export interface PurchaseInputs {
+  price: number | null
+  /** Annual interest rate as a fraction: 0.0589 is 5.89%. */
+  rate: number | null
+  termYears: number | null
+  loanLimit: number | null
+  costs: {
+    legal: number | null
+    inspections: number | null
+    moving: number | null
+    transferDuty: number | null
+    lenderCharges: number | null
+    registration: number | null
+    adjustments: number | null
+  }
+  gift: number | null
+  savings: number | null
+  cashToKeep: number | null
+}
+
+/** One entry in the emergency reserve's ledger (workbook Reserve rows 21 to 32). */
+export interface ReserveMovement {
+  id: string
+  /** When: a date or a period ("Jan 2027"). */
+  label: string
+  cashIn: number
+  /** A withdrawal, as a positive number. */
+  cashOut: number
+}
+
+/** Everything the engine works from. */
+export interface BudgetInputs {
+  people: Person[]
+  incomes: Income[]
+  lines: BudgetLine[]
+  settings: Settings
+  purchase: PurchaseInputs
+  reserve: ReserveMovement[]
+}

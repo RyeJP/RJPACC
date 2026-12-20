@@ -13,6 +13,9 @@ What's particular to this project, in plain words.
 - [The made-up workbook](#the-made-up-workbook)
 - [How a script drives Excel](#how-a-script-drives-excel)
 - [The money order in the spreadsheet](#the-money-order-in-the-spreadsheet)
+- [The engine](#the-engine)
+- [Why the engine doesn't round](#why-the-engine-doesnt-round)
+- [How a loan repayment is worked out](#how-a-loan-repayment-is-worked-out)
 - [Named colours (design tokens)](#named-colours-design-tokens)
 - [The app's two halves, in the files](#the-apps-two-halves-in-the-files)
 - [The dev copy](#the-dev-copy)
@@ -89,6 +92,30 @@ It runs in Windows PowerShell 5.1 started by Node, with the `PSModulePath` setti
 
 The heart of the workbook (Summary) is a fixed order for spare money each month. Pay minus costs is what's left. Then: keep the cash buffer; top up the emergency reserve until it covers N months of Emergency-plan spending; only then put money into ETFs; then extra loan repayments. It's a **waterfall**: each step only gets what the step before leaves over. The app will keep this order (D7 part 3); the details are in `06-spreadsheet-map.md` § 1.
 
+## The engine
+
+`src\engine\` is all of RJPACC's maths and nothing else (step 2, design §1). Each part is a **pure function**: given the same inputs it always gives the same answer, and it reads no files, shows nothing and changes nothing. `runBudget(inputs)` takes the budget (people, incomes, lines, settings, the purchase, the reserve ledger) and returns every figure the workbook's Spending, Subscriptions, Summary, Purchase, Reserve and Periods sheets would show.
+
+Why it's kept apart: a figure can only be wrong in one place, and that place can be tested on its own, quickly (the engine's tests run in a fraction of a second, with no window). The screens (step 5) only show what `runBudget` returns; they never add anything up themselves. When a figure looks wrong on screen, the test list says whether the maths has been proved against Excel, which narrows the search to the screen or the inputs.
+
+The engine matches the workbook's quirks on purpose (D10): an override that's blank follows Normal but a zero pauses the cost; subscriptions are added up as yearly totals and then divided by 12; the purchase is "Funded" if the gap is under half a cent. Where it differs from the workbook, the difference is a decision: a person's view has totals only (D40), and the Periods sheet's "Unplanned costs" row, always 0 in the template, isn't there.
+
+**Reading the workbook's inputs** (`src\workbook\budget-inputs.ts`) is the bridge from Excel to the engine: it reads the blue cells, as the workbook's own formulas would see them (D42). If a cell holds text where a figure belongs, Excel's sums treat it as blank, and so does the reader, but it also notes the cell's address so step 4's import preview can point at it.
+
+## Why the engine doesn't round
+
+A computer stores most decimal amounts approximately: 0.1 is really 0.1000000000000000055…, because it works in binary, where a tenth can't be written exactly (as a third can't in decimal: 0.333…). So a supermarket line of $140 a week is $606.666666666666… a month, and adding many such figures gives answers like 1882.7100000000003 rather than 1882.71.
+
+Excel works the same way. If the engine rounded each figure to cents as it went, its totals would drift from Excel's by a cent here and there, and the tests couldn't tell a real mistake from rounding. So the engine keeps every figure unrounded and works things out in the same order as the workbook's formulas (D42); its answers then match Excel's to within a millionth of a dollar (the tests' limit; in practice far closer). Only the screens round, when a figure is shown, as Excel's cell formatting does. Money that has actually moved (transactions, from step 6) is different: it's kept in whole cents, since a bank never deals in fractions of one.
+
+## How a loan repayment is worked out
+
+The repayment on Purchase is Excel's `PMT`: the fixed monthly payment that pays a loan off exactly by the end of its term, covering each month's interest and some of what's owed (principal and interest). With `P` the loan, `r` the monthly rate (the yearly rate ÷ 12) and `n` the number of months:
+
+  payment = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)
+
+Early on most of the payment is interest, since the debt is large; as the debt shrinks, more of the same payment goes to the principal. At 6% a year, a $300,000 loan over 30 years is $1,798.65 a month. If the rate is 0 there's no interest, and the payment is simply the loan ÷ the months. Excel writes `PMT` as a negative number (money going out), which is why the workbook's formula has a minus in front: `-PMT(B7/12, B8*12, B6)`. The engine's `pmt()` gives the positive payment, worked out in Excel's own form.
+
 ## Named colours (design tokens)
 
 A screen has hundreds of places that need a colour: text, backgrounds, lines, buttons, the three plans' colours. If each place wrote its own colour code (`#1f6b4f`), changing the look, or adding a dark theme, would mean finding and changing every one, and missing some.
@@ -105,7 +132,7 @@ That's what the mockup boards do: each board's Dark switch swaps one set of name
 
 Step 0b made the two parts described above ("An installed app built with web technology") real, and each has its own folder:
 
-- **`src/`, the screens** (TypeScript and React). `src/main.tsx` starts them; `src/ui/` holds the window's parts: `App.tsx` (the side menu and the page shown), `pages.ts` (the nine pages), `Settings.tsx`, `theme.ts`, and `styles.css` (the named colours and every style). Later, `src/engine/` (the maths) and `src/data/` (the files) join it, as design §1 lays out.
+- **`src/`, the screens** (TypeScript and React). `src/main.tsx` starts them; `src/ui/` holds the window's parts: `App.tsx` (the side menu and the page shown), `pages.ts` (the nine pages), `Settings.tsx`, `theme.ts`, and `styles.css` (the named colours and every style). `src/engine/` holds the maths (step 2, "The engine" above); `src/workbook/` reads `.xlsx` files; later `src/data/` (the files) joins them, as design §1 lays out.
 - **`src-tauri/`, the shell** (Rust). `src/main.rs` opens the window; `tauri.conf.json` says its size, title and icon and how to build the installer; `capabilities/default.json` lists what the screens may ask the shell to do (for now only: set the title bar light or dark). A screen can't do anything the list doesn't allow, which is Tauri's main safety rule.
 
 The tools that build them:

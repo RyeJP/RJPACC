@@ -11,7 +11,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 0a | The look: design directions (D32); B picked (D33) | n/a |
 | 0b | App skeleton; built 2026-12-20 (D34, D35) | n/a |
 | 1 | The made-up workbook; built 2026-12-20 (D36–D39), checked by Riley | 1 |
-| 2 | Engine: budget, cash flow, money order | 1, 3 |
+| 2 | Engine: budget, cash flow, money order; built 2026-12-20 (D40–D42) | 1, 3 |
 | 3 | Data files, saving, backup reminder | n/a |
 | 4 | Importing the workbook | 1 |
 | 5 | Budget screens | 1 |
@@ -54,6 +54,7 @@ The script that makes `tests\fixtures\made-up-budget.xlsx` (design §9): a copy 
 Frequencies and periods; plan overrides (blank = Normal, zero = paused); monthly totals per plan and group; the purchase's loan and repayment (`PMT`); the reserve target; Summary's cash flow and money order with the investment check. Income per person and owners from the start (D24, D30).
 - **Tested:** every Spending, Subscriptions, Periods, Summary and Purchase figure in the made-up workbook matches, to half a cent; the household and per-person totals add up.
 - **Riley tries:** nothing to see yet; reads the test list in the report.
+- **Built 2026-12-20** (log §13): `src\engine\` and `src\workbook\budget-inputs.ts`. Every formula on those five sheets and on Reserve (D41) matches Excel in both made-up workbooks, to a millionth of a dollar. A person's view is totals only; the money order is the household's (D40). Figures unrounded; the input reader reads cells as the formulas do and lists odd ones (D42).
 
 ## Step 3: Data files, saving, backup reminder (medium)
 
@@ -63,7 +64,7 @@ The data shapes (people, accounts, budget lines, settings…), each record with 
 
 ## Step 4: Importing the workbook (high)
 
-The one-off import (D10, design §8). It reads the workbook with RJPACC's own reader, `src\workbook\xlsx.ts`, built in step 1 (D38).
+The one-off import (D10, design §8). It reads the workbook with RJPACC's own reader, `src\workbook\xlsx.ts`, built in step 1 (D38), and builds on step 2's `src\workbook\budget-inputs.ts`, which already reads the budget's inputs and lists any odd cells for the preview (D42).
 - **Tested:** importing the made-up workbook, then running the engine, gives the made-up workbook's own figures.
 - **Riley tries:** imports the **real** workbook into the dev copy (on Riley's PC) and checks the totals against the spreadsheet.
 
@@ -99,8 +100,8 @@ Quarterly and annual lines across the months, monthly totals, the unscheduled va
 
 ## Step 10: Emergency reserve and money order screens (medium)
 
-The reserve ledger (cash in and out, running balance), target, months covered, months to target per plan (D19); the money order shown step by step for the tracking plan.
-- **Tested:** against the made-up workbook's Reserve sheet.
+The reserve ledger (cash in and out, running balance), target, months covered, months to target per plan (D19); the money order shown step by step for the tracking plan. The maths behind them is step 2's, already tested against the Reserve sheet (D41); this step is the screens, and entering ledger movements with dates.
+- **Tested:** the editing logic; `look.mjs` on each screen with test data.
 - **Riley tries:** enters a reserve movement; checks the investment check changes as expected.
 
 ## Step 11: Purchase and the settlement switch (medium)
