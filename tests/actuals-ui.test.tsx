@@ -124,8 +124,36 @@ describe('budget vs actual on Tracking', () => {
     expect(row('Mortgage')).toEqual(['Mortgage', '2,931.06', '2,930.00', '1.06 under'])
     // Not spending never counts; nothing was Not sorted in January.
     expect(row('Not sorted')).toBeUndefined()
-    expect(cardRows().at(-1)![0]).toBe('Left before transfers')
+    // Then the money order's rows (step 10): the reserve's top-up, Cash left after transfers last.
+    expect(cardRows().slice(-3).map((r) => r[0])).toEqual(['Left before transfers', 'Emergency reserve top-up', 'Cash left after transfers'])
     expect(card().textContent).toMatch(/\d+ lines with nothing planned or spent in January not shown/)
+  })
+
+  it("the money order's rows: the ledger's top-up, ETFs and extra repayments sorted as them, the cash left (D73, D74)", async () => {
+    const b = madeUp()
+    // The made-up ledger: January 1,180 in; March 920 in and 350 out. Frugal plans 754.90 a month for the reserve.
+    const year = {
+      ...emptyYear(2027),
+      transactions: [...transactions(b), tx('2027-01-25', -50000, 'etf'), tx('2027-01-26', -20000, 'extra-repayment'), tx('2027-03-02', -10000, 'etf')],
+    }
+    store = memoryStore({ 'budget.json': serialize(b), 'transactions-2027.json': serializeYear(year) })
+    const loaded = await loadBudget(store, '2027-03-20', T0)
+    localStorage.setItem(PRETEND_KEY, '2027-03-20')
+    await act(async () => root.render(<App start="tracking" store={store} loaded={loaded} saveDelay={0} />))
+    await settle()
+    await click(button('Previous month'))
+    await click(button('Previous month'))
+    expect(row('Emergency reserve top-up')).toEqual(['Emergency reserve top-up', '754.90', '1,180.00', '425.10 more'])
+    expect(row('ETF contribution')).toEqual(['ETF contribution', '0.00', '500.00', '500.00 more'])
+    expect(row('Extra repayment')).toEqual(['Extra repayment', '0.00', '200.00', '200.00 more'])
+    const left = Number(row('Left before transfers')![2]!.replace(/,/g, ''))
+    expect(row('Cash left after transfers')![2]).toBe((left - 1880).toLocaleString('en-AU', { minimumFractionDigits: 2 }))
+    // February: no ETF or extra repayment, so only the reserve's row; March's top-up is its cash in, not less the 350 out (D74).
+    await click(button('Next month'))
+    expect(row('ETF contribution')).toBeUndefined()
+    expect(row('Extra repayment')).toBeUndefined()
+    await click(button('Next month'))
+    expect(row('Emergency reserve top-up')![2]).toBe('920.00')
   })
 
   it('marks a month complete, keeping its plan; year to date counts it', async () => {
@@ -182,7 +210,9 @@ describe('budget vs actual on Tracking', () => {
     await click(button('Previous month'))
     expect(row('Mortgage')).toBeUndefined()
     expect(cardRows().at(-1)![0]).toBe('Income less spending')
-    expect(card().textContent).toContain("The mortgage is the household's")
+    expect(row('Emergency reserve top-up')).toBeUndefined()
+    expect(row('Cash left after transfers')).toBeUndefined()
+    expect(card().textContent).toContain("The mortgage and the money order's transfers are the household's")
   })
 
   it("a person's view counts only Not sorted in their own and Shared accounts; marking complete asks about every account's", async () => {
@@ -216,11 +246,11 @@ describe('budget vs actual on Tracking', () => {
     expect(span(['2027-01', '2027-03', '2027-04'])).toBe('January, March and April')
   })
 
-  it('offers Mortgage as what a transaction is (D66)', async () => {
+  it('offers Mortgage (D66), ETF contribution and Extra repayment (D73) as what a transaction is', async () => {
     await show()
     await click(button('Add a transaction'))
     const options = [...dialog()!.querySelectorAll('option')].map((o) => o.textContent)
-    expect(options).toContain('Mortgage')
+    expect(options).toEqual(expect.arrayContaining(['Mortgage', 'ETF contribution', 'Extra repayment']))
   })
 
   it('is hidden while searching', async () => {

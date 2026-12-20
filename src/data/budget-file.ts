@@ -1,11 +1,12 @@
 // budget.json: making a new one, reading one back (checked), turning it into
 // the engine's inputs, and changing records with their last-changed times kept
 // (design §6, D13).
-import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs } from '../engine/types'
-import { RILEY } from '../workbook/budget-inputs'
-import { bool, date, dateOrNull, each, entries, FileProblem, format, isMonth, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
+import { ledgerOrder } from '../engine/reserve'
+import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs, type ReserveMovement } from '../engine/types'
+import { ledgerDate, RILEY } from '../workbook/budget-inputs'
+import { bool, date, dateOrNull, each, entries, FileProblem, format, isDate, isMonth, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
 import { normalWords } from './rules'
-import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredSettings } from './types'
+import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredMovement, type StoredSettings } from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -69,18 +70,25 @@ export function emptyBudget(today: string, now: string): BudgetFile {
   }
 }
 
+/**
+ * A workbook's reserve entry the reader couldn't date (D75) comes in at
+ * tracking start's month; the others as they are.
+ */
+const dated = (r: ReserveMovement, trackingStart: string): ReserveMovement => (r.date === '' ? { ...r, date: trackingStart.slice(0, 7) } : r)
+
 /** A budget file holding the engine's inputs as they are (step 4's import builds on it). */
 export function fromInputs(inputs: BudgetInputs, today: string, now: string): BudgetFile {
   const stamp = <T extends { id: string }>({ id, ...rest }: T) => ({ id, changed: now, ...structuredClone(rest) })
+  const app = appSettings(today)
   return {
     format: FORMAT,
     people: inputs.people.map(stamp),
     incomes: inputs.incomes.map(stamp),
     lines: inputs.lines.map((l) => ({ ...stamp(l), firstDue: null })),
     accounts: [],
-    settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...appSettings(today) },
+    settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...app },
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase) },
-    reserve: inputs.reserve.map(stamp),
+    reserve: inputs.reserve.map((r) => stamp(dated(r, app.trackingStart))),
     rules: [],
     months: [],
     removed: [],
@@ -167,7 +175,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
     lines,
     settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
     purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase) },
-    reserve: imp.inputs.reserve.map((r) => stamped(r, newId())),
+    reserve: imp.inputs.reserve.map((r) => stamped(dated(r, b.settings.trackingStart), newId())),
     rules: b.rules.filter((r) => !goneRules.includes(r)),
     removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve), ...gone('rules', goneRules)],
   }
@@ -198,7 +206,8 @@ export function toInputs(b: BudgetFile): BudgetInputs {
     lines: b.lines.map(({ id, name, group, owner, frequency, normal, frugal, emergency }) => ({ id, name, group, owner, frequency, normal, frugal, emergency })),
     settings: { cashBuffer, etfTarget, extraLoanTarget, trackingPlan, reserveMonths, maxPrice },
     purchase: { price: b.purchase.price, rate: b.purchase.rate, termYears: b.purchase.termYears, loanLimit: b.purchase.loanLimit, costs: { ...b.purchase.costs }, gift: b.purchase.gift, savings: b.purchase.savings, cashToKeep: b.purchase.cashToKeep },
-    reserve: b.reserve.map(({ id, label, cashIn, cashOut }) => ({ id, label, cashIn, cashOut })),
+    // In date order (D75), as the ledger is shown: the running balance follows it.
+    reserve: ledgerOrder(b.reserve).map(({ id, date, what, cashIn, cashOut }) => ({ id, date, what, cashIn, cashOut })),
   }
 }
 
@@ -301,12 +310,19 @@ function readBudget(o: Obj): BudgetFile {
     cashToKeep: numOrNull(p, 'cashToKeep', pw),
   }
 
-  const reserve = each(o, 'reserve', w, (r, at) => ({
-    ...stamps(r, at),
-    label: str(r, 'label', at),
-    cashIn: num(r, 'cashIn', at),
-    cashOut: num(r, 'cashOut', at),
-  }))
+  // An entry has a date, a day or a month, and what it was (D75). A file from
+  // before step 10 has the workbook's label instead: read as the import reads
+  // it, a label that's neither kept as what it was, at tracking start's month.
+  const reserve = each(o, 'reserve', w, (r, at): StoredMovement => {
+    const stamp = stamps(r, at)
+    const money = { cashIn: num(r, 'cashIn', at), cashOut: num(r, 'cashOut', at) }
+    if (r.date === undefined && typeof r.label === 'string') {
+      const date = ledgerDate(r.label)
+      return { ...stamp, date: date ?? settings.trackingStart.slice(0, 7), what: date === null ? r.label.trim() : '', ...money }
+    }
+    if (!isLedgerDate(r.date)) throw new FileProblem(`${at} › date should be a date (YYYY-MM-DD) or a month (YYYY-MM)`)
+    return { ...stamp, date: r.date, what: str(r, 'what', at), ...money }
+  })
   uniqueIds(reserve, `${w} › reserve`)
 
   // A file from before step 7 has no rules: none made yet.
@@ -352,6 +368,8 @@ function readBudget(o: Obj): BudgetFile {
             pay: entries(r, 'pay', at, (p, pat) => ({ owner: str(p, 'owner', pat), amount: num(p, 'amount', pat) })),
             mortgage: num(r, 'mortgage', at),
             lines: entries(r, 'lines', at, (l, lat) => ({ name: str(l, 'name', lat), group: oneOf(l, 'group', lat, GROUPS), owner: str(l, 'owner', lat), amount: num(l, 'amount', lat) })),
+            // Kept since step 10 (D76); one marked before has none.
+            ...(r.transfers === undefined ? {} : { transfers: transfersOf(r, at) }),
           }
         })
   uniqueIds(months, `${w} › months`)
@@ -369,6 +387,18 @@ function readBudget(o: Obj): BudgetFile {
         })
 
   return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, rules, months, removed }
+}
+
+/** A complete month's planned transfers (D76). */
+function transfersOf(r: Obj, at: string) {
+  const t = obj(r.transfers, `${at} › transfers`)
+  const tw = `${at} › transfers`
+  return { reserveTopUp: num(t, 'reserveTopUp', tw), etf: num(t, 'etf', tw), extraRepayment: num(t, 'extraRepayment', tw) }
+}
+
+/** Whether text is a reserve entry's date: a day (YYYY-MM-DD) or a month (YYYY-MM) (D75). */
+export function isLedgerDate(v: unknown): v is string {
+  return isDate(v) || isMonth(v)
 }
 
 export type SettingsChange = Partial<Omit<StoredSettings, 'id' | 'changed'>>

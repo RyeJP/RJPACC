@@ -9,13 +9,13 @@
 // household's only.
 import type { BudgetFigures, View } from '../engine'
 import { PLANS, type Plan } from '../engine/types'
-import type { InvestmentCheck } from '../engine/cashflow'
 import { dollars, money } from './money'
+import { ReserveCard } from './ReserveCard'
 import { PLAN_NAMES } from './words'
 
 const PLAN_CLASS: Record<Plan, string> = { normal: 'n', frugal: 'f', emergency: 'e' }
 
-export function ThisMonth({ figures, tracking, view }: { figures: BudgetFigures; tracking: Plan; view: View }) {
+export function ThisMonth({ figures, tracking, months, view }: { figures: BudgetFigures; tracking: Plan; months: number; view: View }) {
   if (view !== 'household') return <PersonMonth figures={figures} tracking={tracking} person={view.person} />
   const flow = figures.cashFlow
   return (
@@ -39,7 +39,7 @@ export function ThisMonth({ figures, tracking, view }: { figures: BudgetFigures;
       </div>
       <div className="cards">
         <MoneyOrder figures={figures} />
-        <ReserveCard figures={figures} />
+        <ReserveCard figures={figures} months={months} />
       </div>
       <p className="sub">Dollars a month. Living costs include the subscriptions; the mortgage is the purchase's repayment.</p>
     </>
@@ -149,55 +149,6 @@ function MoneyOrder({ figures }: { figures: BudgetFigures }) {
           </tfoot>
         </table>
       </div>
-    </section>
-  )
-}
-
-const CHECK_CHIP: Record<InvestmentCheck, string> = { 'Funding gap': 'warn', 'Build reserve': 'warn', Ready: 'good' }
-
-function ReserveCard({ figures }: { figures: BudgetFigures }) {
-  const r = figures.reserve
-  const share = r.target > 0 ? Math.min(1, Math.max(0, r.balance / r.target)) : 0
-  const fullIn = (m: number | 'Paused') => (m === 'Paused' ? 'Paused' : m === 0 ? 'Full now' : `${m} ${m === 1 ? 'month' : 'months'}`)
-  return (
-    <section className="card narrow-card" aria-labelledby="reserve">
-      <div className="card-head">
-        <h2 id="reserve" className="small-head">
-          Emergency reserve
-        </h2>
-        <span className={`chip ${CHECK_CHIP[figures.investmentCheck]}`} title="Investment check">
-          {figures.investmentCheck}
-        </span>
-      </div>
-      <div>
-        <div className="headline">{dollars(r.balance)}</div>
-        {r.target > 0 ? (
-          <>
-            <div className="sub">
-              of {dollars(r.target)} · {r.monthsCovered.toFixed(1)} months of Emergency spending covered
-            </div>
-            <div className="bar" role="img" aria-label={`${Math.round(share * 100)}% of the target`}>
-              <div className="bar-fill" style={{ width: `${share * 100}%` }} />
-            </div>
-          </>
-        ) : (
-          <div className="sub">No target yet: set how many months it covers in Settings › Plans and money order.</div>
-        )}
-      </div>
-      {r.target > 0 && (
-        <dl className="breakdown">
-          <div>
-            <dt className="muted">Full in</dt>
-            <dd />
-          </div>
-          {PLANS.map((p) => (
-            <div key={p}>
-              <dt className={`plan-name plan-${PLAN_CLASS[p]}`}>{PLAN_NAMES[p]}</dt>
-              <dd>{fullIn(r.monthsToTarget[p])}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
     </section>
   )
 }

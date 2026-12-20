@@ -55,6 +55,19 @@ export function reservePosition(
   }
 }
 
+/**
+ * The ledger in date order (D75), as it's shown and counted: a whole month
+ * ("2027-03") before that month's days, entries on the same date in the order
+ * they were made. An undated one (a workbook entry not yet given its month)
+ * comes first. The running balance follows this order.
+ */
+export function ledgerOrder<T extends Pick<ReserveMovement, 'date'>>(movements: readonly T[]): T[] {
+  return movements
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => (a.m.date < b.m.date ? -1 : a.m.date > b.m.date ? 1 : a.i - b.i))
+    .map(({ m }) => m)
+}
+
 /** Months until the reserve reaches its target at a monthly top-up: 0 if it's there; "Paused" if nothing goes in (B16). */
 export function monthsToTarget(remaining: number, topUp: number): number | 'Paused' {
   if (remaining === 0) return 0

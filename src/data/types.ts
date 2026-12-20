@@ -68,8 +68,12 @@ export interface StoredSettings extends Settings, Stamped {
 
 export type StoredPurchase = PurchaseInputs & Stamped
 
-/** What a sorting rule can sort a transaction as: anything but Not sorted (design §4; Mortgage since step 8, D66). */
-export const RULE_KINDS = ['spending', 'income', 'irregular-income', 'mortgage', 'not-spending'] as const
+/**
+ * What a sorting rule can sort a transaction as: anything but Not sorted
+ * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
+ * since step 10, D73).
+ */
+export const RULE_KINDS = ['spending', 'income', 'irregular-income', 'mortgage', 'etf', 'extra-repayment', 'not-spending'] as const
 export type RuleKind = (typeof RULE_KINDS)[number]
 
 /**
@@ -129,8 +133,12 @@ export interface BudgetFile {
   removed: Removed[]
 }
 
-/** What a transaction is (design §4; Mortgage since step 8, D66). Until it's sorted, by hand or by a rule (step 7), it's unsorted. */
-export const TRANSACTION_KINDS = ['unsorted', 'spending', 'income', 'irregular-income', 'mortgage', 'not-spending'] as const
+/**
+ * What a transaction is (design §4; Mortgage since step 8, D66; ETF
+ * contribution and Extra repayment, the money order's transfers out, since
+ * step 10, D73). Until it's sorted, by hand or by a rule (step 7), it's unsorted.
+ */
+export const TRANSACTION_KINDS = ['unsorted', 'spending', 'income', 'irregular-income', 'mortgage', 'etf', 'extra-repayment', 'not-spending'] as const
 export type TransactionKind = (typeof TRANSACTION_KINDS)[number]
 
 /** One transaction (design §4). Step 6 types them in and imports them. */

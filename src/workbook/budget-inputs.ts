@@ -9,6 +9,7 @@
 // without a known frequency counts as nothing. Each such cell is listed in
 // `problems` (by cell, never its contents) for step 4's preview to show.
 import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type Plan, type PurchaseInputs, type ReserveMovement } from '../engine/types'
+import { isDate, isMonth } from '../data/check'
 import { cellAt, isExcelError, type Workbook } from './xlsx'
 
 /** Spending's rows: living costs 5 to 26 (row 20 is the Subscriptions line, worked out from that sheet), home costs 27 to 33. */
@@ -46,13 +47,20 @@ export function readBudget(wb: Workbook): ReadBudget {
     if (line) lines.push(line)
   }
 
+  // Each entry's "Date or period" is a day or a month (D75). One that's neither
+  // is listed and left undated: the import gives it tracking start's month, its
+  // words kept as what it was. A row with a date but no cash in or out (months
+  // written in ahead) isn't an entry: it adds nothing, and isn't brought in.
   const reserve: ReserveMovement[] = []
   for (let row = LEDGER_ROWS.from; row <= LEDGER_ROWS.to; row++) {
-    const label = read.label(`Reserve!A${row}`)
+    const ref = `Reserve!A${row}`
+    const label = read.label(ref)
     const cashIn = read.number(`Reserve!B${row}`)
     const cashOut = read.number(`Reserve!C${row}`)
-    if (label === '' && cashIn === null && cashOut === null) continue
-    reserve.push({ id: `Reserve!${row}`, label, cashIn: cashIn ?? 0, cashOut: cashOut ?? 0 })
+    if (!cashIn && !cashOut) continue
+    const date = ledgerDate(label)
+    if (date === null) problems.push(`${ref}: not a date or a month (like Jan 2027); the entry comes in at tracking start's month`)
+    reserve.push({ id: `Reserve!${row}`, date: date ?? '', what: date === null ? label.trim() : '', cashIn: cashIn ?? 0, cashOut: cashOut ?? 0 })
   }
 
   const p = (address: string) => read.number(`Purchase!${address}`)
@@ -122,6 +130,27 @@ export function maxPrice(wb: Workbook): number {
   if (!found) throw new Error("Purchase!B29: can't find the maximum price in the funding check")
   return Number(found[1])
 }
+
+/**
+ * A reserve entry's date from the workbook's "Date or period" (D75), as the
+ * reader gives it (an Excel date already YYYY-MM-DD): a day stays a day
+ * (2027-03-15); a month in words, short or long, with its year ("Jan 2027",
+ * "January 2027", "Sept 2027") or one written YYYY-MM, a month (2027-01).
+ * Null for anything else. Also reads the `label` a budget.json from before
+ * step 10 holds.
+ */
+export function ledgerDate(text: string): string | null {
+  const t = text.trim()
+  if (isDate(t) || isMonth(t)) return t
+  const words = /^([a-z]+)\.?[\s-]+(\d{4})$/i.exec(t)
+  if (!words) return null
+  // A month's name, or its first three letters or more ("Sept").
+  const name = words[1].toLowerCase()
+  const m = name.length < 3 ? -1 : MONTH_NAMES.findIndex((full) => full.startsWith(name))
+  return m === -1 ? null : `${words[2]}-${String(m + 1).padStart(2, '0')}`
+}
+
+const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
 /** An Excel date serial (days since 30 December 1899) as YYYY-MM-DD. */
 export function excelDate(serial: number): string {

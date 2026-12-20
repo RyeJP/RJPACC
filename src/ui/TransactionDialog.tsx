@@ -288,8 +288,9 @@ function AccountField({ accounts, value, onChange }: { accounts: Account[]; valu
 }
 
 /**
- * What it is: Not sorted, a budget line (by group), Pay, Irregular income, Not
- * spending (design §4). For a rule (step 7) there's no Not sorted: until one
+ * What it is: Not sorted, a budget line (by group), Pay, Irregular income,
+ * Mortgage (D66), ETF contribution and Extra repayment (D73), Not spending
+ * (design §4). For a rule (step 7) there's no Not sorted: until one
  * is chosen, the value is "" and the box reads Choose….
  */
 export function WhatField({
@@ -344,10 +345,17 @@ export function WhatField({
           <option value="income">{KIND_NAMES.income}</option>
           <option value="irregular-income">{KIND_NAMES['irregular-income']}</option>
           <option value="mortgage">{KIND_NAMES.mortgage}</option>
+          <option value="etf">{KIND_NAMES.etf}</option>
+          <option value="extra-repayment">{KIND_NAMES['extra-repayment']}</option>
           <option value="not-spending">{KIND_NAMES['not-spending']}</option>
         </optgroup>
       </select>
-      {!forRule && <span className="sub">Not spending: transfers between your own accounts, and fees with their rebates. They're shown, but never counted as spending.</span>}
+      {!forRule && (
+        <span className="sub">
+          Not spending: transfers between your own accounts (a top-up to the emergency reserve too: it goes in the reserve's ledger), and fees with their
+          rebates. ETF contribution and Extra repayment: the money order's transfers out. None of them count as spending.
+        </span>
+      )}
     </div>
   )
 }

@@ -10,15 +10,18 @@
 //   D26), the mortgage (the household's only, D40), each living line, the
 //   subscriptions together (row 22), each home line, Not sorted (as "Unplanned
 //   costs", row 36: plan 0, counted as spending), then Left before transfers
-//   (row 37). The money order's rows (38 to 43) come in step 10 (D69).
+//   (row 37). Then, the household's only (D40), the money order's rows (step
+//   10, D69): the reserve top-up, ETF contribution and extra repayment (rows 38
+//   to 40), and Cash left after transfers (row 41).
 // - Ahead, as Actuals D: positive is good on every row. Spending: plan less
-//   actual; money in and Left before transfers: actual less plan.
+//   actual; money in, Left before transfers, the transfers and the cash left:
+//   actual less plan ("positive means … larger transfers or more cash left").
 // - Year to date adds up the months marked complete (D68), each against the
 //   plan it was compared with: Actuals C and D, summed month by month.
 import { incomeMonthly, inView, planAmount, sum, type View } from './budget'
 import { monthly } from './frequency'
 import { purchase } from './purchase'
-import { SHARED, type BudgetInputs, type BudgetLine, type Group, type MonthPlan, type Plan, type PlannedLine } from './types'
+import { SHARED, type BudgetInputs, type BudgetLine, type Group, type MonthPlan, type Plan, type PlannedLine, type PlannedTransfers } from './types'
 
 /**
  * A line's plan in one month (1 to 12) of the plan given (D67). A quarterly
@@ -42,8 +45,12 @@ export function dueInMonth(frequency: 'quarterly' | 'annual', firstDue: number, 
   return frequency === 'annual' ? month === firstDue : (month - firstDue + 12) % 3 === 0
 }
 
-/** The tracking plan's figures for a month (1 to 12) of the budget as it is; `firstDue` by line ID. */
-export function monthPlan(inputs: BudgetInputs, firstDue: Readonly<Record<string, number | null>>, month: number): MonthPlan {
+/**
+ * The tracking plan's figures for a month (1 to 12) of the budget as it is;
+ * `firstDue` by line ID. `transfers` are the tracking plan's money order
+ * (runBudget's cashFlow: Summary rows 13 to 16, as Periods D38:D40 read them).
+ */
+export function monthPlan(inputs: BudgetInputs, firstDue: Readonly<Record<string, number | null>>, month: number, transfers: PlannedTransfers): MonthPlan {
   const plan = inputs.settings.trackingPlan
   return {
     plan,
@@ -52,6 +59,7 @@ export function monthPlan(inputs: BudgetInputs, firstDue: Readonly<Record<string
     lines: Object.fromEntries(
       inputs.lines.map((l) => [l.id, { name: l.name, group: l.group, owner: l.owner, amount: lineInMonth(l, plan, month, firstDue[l.id] ?? null) }]),
     ),
+    transfers: { ...transfers },
   }
 }
 
@@ -66,9 +74,19 @@ export interface MonthActual {
   unsorted: number
   /** Spent on each line, by its ID: money out less refunds. */
   lines: Record<string, number>
+  /** The reserve ledger's cash in dated in the month (D74): the household's. */
+  reserveTopUp: number
+  /** Transactions sorted as ETF contribution (D73), as money out: the household's. */
+  etf: number
+  /** Transactions sorted as Extra repayment (D73), as money out: the household's. */
+  extraRepayment: number
 }
 
-export type RowKind = 'pay' | 'irregular' | 'mortgage' | 'living' | 'subscriptions' | 'home' | 'unsorted' | 'total'
+export type RowKind = 'pay' | 'irregular' | 'mortgage' | 'living' | 'subscriptions' | 'home' | 'unsorted' | 'total' | TransferKind | 'cash-left'
+
+/** The money order's rows (Actuals 38 to 40), in order. */
+export const TRANSFER_KINDS = ['reserve', 'etf', 'extra'] as const
+export type TransferKind = (typeof TRANSFER_KINDS)[number]
 
 /** One row of budget vs actual. */
 export interface ActualRow {
@@ -77,7 +95,7 @@ export interface ActualRow {
   kind: RowKind
   /** A line's name; empty for the other rows (the screens name them). */
   name: string
-  /** Money in (pay, irregular income, the total), where more is good; otherwise money out. */
+  /** Where more is good (money in, the totals, the transfers and the cash left: ahead is actual less plan); otherwise money out. */
   moneyIn: boolean
   plan: number
   actual: number
@@ -90,14 +108,22 @@ export interface Comparison {
   rows: ActualRow[]
   /** Left before transfers (household), or income less spending (a person's view, without the mortgage). */
   total: ActualRow
+  /** The money order's transfers (Actuals rows 38 to 40), in TRANSFER_KINDS' order: the household's, so none in a person's view (D40). */
+  transfers: ActualRow[]
+  /** Cash left after transfers (row 41): Left before transfers less the transfers. The household's: null in a person's view. */
+  cashLeft: ActualRow | null
 }
 
 const ORDER: RowKind[] = ['pay', 'irregular', 'mortgage', 'living', 'subscriptions', 'home', 'unsorted']
 
+const MORE_IS_GOOD: ReadonlySet<RowKind> = new Set<RowKind>(['pay', 'irregular', 'total', ...TRANSFER_KINDS, 'cash-left'])
+
 function row(key: string, kind: RowKind, name: string, plan: number, actual: number): ActualRow {
-  const moneyIn = kind === 'pay' || kind === 'irregular' || kind === 'total'
+  const moneyIn = MORE_IS_GOOD.has(kind)
   return { key, kind, name, moneyIn, plan, actual, ahead: moneyIn ? actual - plan : plan - actual }
 }
+
+const NO_TRANSFERS: PlannedTransfers = { reserveTopUp: 0, etf: 0, extraRepayment: 0 }
 
 /** A line's name, group and owner, for a line spent on that a month's plan doesn't have (added since it was marked complete). */
 export type LineInfo = Omit<PlannedLine, 'amount'>
@@ -131,14 +157,27 @@ export function compareMonth(plan: MonthPlan, actual: MonthActual, view: View, c
   rows.push(row('subscriptions', 'subscriptions', '', sum(subs.map(planned)), sum(subs.map(spent))))
   rows.push(row('unsorted', 'unsorted', '', 0, actual.unsorted))
 
-  return finish(rows)
+  const { rows: ordered, total } = finish(rows)
+  if (view !== 'household') return { rows: ordered, total, transfers: [], cashLeft: null }
+  const moved = plan.transfers ?? NO_TRANSFERS
+  const transfers = [
+    row('reserve', 'reserve', '', moved.reserveTopUp, actual.reserveTopUp),
+    row('etf', 'etf', '', moved.etf, actual.etf),
+    row('extra', 'extra', '', moved.extraRepayment, actual.extraRepayment),
+  ]
+  return { rows: ordered, total, transfers, cashLeft: cashLeftRow(total, transfers) }
 }
 
 /** The rows in order, with the total: money in less money out, planned and actual. */
-function finish(rows: ActualRow[]): Comparison {
+function finish(rows: ActualRow[]): Pick<Comparison, 'rows' | 'total'> {
   const ordered = ORDER.flatMap((kind) => rows.filter((r) => r.kind === kind))
   const net = (pick: (r: ActualRow) => number) => sum(ordered.map((r) => (r.moneyIn ? pick(r) : -pick(r))))
   return { rows: ordered, total: row('total', 'total', '', net((r) => r.plan), net((r) => r.actual)) }
+}
+
+/** Cash left after transfers (Actuals row 41: E37 − SUM(E38:E40); its plan, Periods D41, the same from the plans). */
+function cashLeftRow(total: ActualRow, transfers: ActualRow[]): ActualRow {
+  return row('cash-left', 'cash-left', '', total.plan - sum(transfers.map((t) => t.plan)), total.actual - sum(transfers.map((t) => t.actual)))
 }
 
 /**
@@ -147,17 +186,19 @@ function finish(rows: ActualRow[]): Comparison {
  * with what it had.
  */
 export function yearToDate(months: readonly Comparison[]): Comparison {
-  const byKey = new Map<string, ActualRow>()
-  for (const m of months) {
-    for (const r of m.rows) {
+  const add = (rows: ActualRow[]): ActualRow[] => {
+    const byKey = new Map<string, ActualRow>()
+    for (const r of rows) {
       const had = byKey.get(r.key)
       byKey.set(r.key, had ? { ...had, plan: had.plan + r.plan, actual: had.actual + r.actual, ahead: had.ahead + r.ahead } : { ...r })
     }
+    return [...byKey.values()]
   }
-  const rows = [...byKey.values()]
-  const total = months.reduce(
-    (t, m) => ({ ...t, plan: t.plan + m.total.plan, actual: t.actual + m.total.actual, ahead: t.ahead + m.total.ahead }),
-    row('total', 'total', '', 0, 0),
-  )
-  return { rows: ORDER.flatMap((kind) => rows.filter((r) => r.kind === kind)), total }
+  const rows = add(months.flatMap((m) => m.rows))
+  const [total] = add([row('total', 'total', '', 0, 0), ...months.map((m) => m.total)])
+  // The transfers and the cash left are the household's: a person's view has none (and every month is the same view).
+  const household = months.length === 0 || months[0].cashLeft !== null
+  const transfers = household ? add([...TRANSFER_KINDS.map((k) => row(k, k, '', 0, 0)), ...months.flatMap((m) => m.transfers)]) : []
+  const [cashLeft] = household ? add([row('cash-left', 'cash-left', '', 0, 0), ...months.flatMap((m) => (m.cashLeft ? [m.cashLeft] : []))]) : [null]
+  return { rows: ORDER.flatMap((kind) => rows.filter((r) => r.kind === kind)), total, transfers, cashLeft }
 }

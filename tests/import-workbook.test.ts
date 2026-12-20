@@ -83,7 +83,7 @@ describe.each(['base', 'ready'] as const)('importing the made-up workbook (%s)',
     const { settings, purchase, reserve } = imp.inputs
     expect(toInputs(file).settings).toEqual(settings)
     expect(toInputs(file).purchase).toEqual(purchase)
-    expect(file.reserve.map(({ label, cashIn, cashOut }) => ({ label, cashIn, cashOut }))).toEqual(reserve.map(({ label, cashIn, cashOut }) => ({ label, cashIn, cashOut })))
+    expect(file.reserve.map(({ date, what, cashIn, cashOut }) => ({ date, what, cashIn, cashOut }))).toEqual(reserve.map(({ date, what, cashIn, cashOut }) => ({ date, what, cashIn, cashOut })))
     expect(file.reserve.length).toBeGreaterThan(0)
   })
 
@@ -132,7 +132,7 @@ describe.each(['base', 'ready'] as const)('importing the made-up workbook (%s)',
 describe('what counts as an empty budget (nothing an import would replace)', () => {
   const empty = emptyBudget(TODAY, T0)
   it.each<[string, (b: BudgetFile) => BudgetFile]>([
-    ['a reserve entry', (b) => ({ ...b, reserve: [{ id: 'r', changed: T0, label: 'Jan 2027', cashIn: 100, cashOut: 0 }] })],
+    ['a reserve entry', (b) => ({ ...b, reserve: [{ id: 'r', changed: T0, date: '2027-01', what: '', cashIn: 100, cashOut: 0 }] })],
     ['a plan setting', (b) => ({ ...b, settings: { ...b.settings, cashBuffer: 500 } })],
     ['another tracking plan', (b) => ({ ...b, settings: { ...b.settings, trackingPlan: 'frugal' } })],
     ['a purchase figure', (b) => ({ ...b, purchase: { ...b.purchase, price: 400000 } })],

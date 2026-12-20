@@ -13,6 +13,11 @@
 // there's some; a budget line with nothing planned and nothing spent is left
 // out, and counted in a note. The card covers every account in the view: a
 // budget line isn't an account's.
+//
+// In the household's view, the money order's rows follow Left before
+// transfers (step 10, D69): the reserve top-up (the ledger's cash in that
+// month, D74), the ETF contribution and extra repayment when there's some
+// (transactions sorted as them, D73), then Cash left after transfers.
 import { useState } from 'react'
 import { closedIn, closedMonth, comparison, monthOf, yearSoFar } from '../data/actuals'
 import type { BudgetFile, Transaction } from '../data/types'
@@ -65,6 +70,7 @@ export function BudgetVsActual({ budget, list, month, today, view, oneAccount = 
   const always = (r: ActualRow) => r.kind === 'pay' || r.kind === 'mortgage'
   const empty = (r: ActualRow) => nothing(r.plan) && nothing(r.actual)
   const rows = shown.rows.filter((r) => always(r) || !empty(r))
+  const transfers = shown.transfers.filter((r) => r.kind === 'reserve' || !empty(r))
   const hidden = shown.rows.filter((r) => (r.kind === 'living' || r.kind === 'home' || r.kind === 'subscriptions') && empty(r)).length
   const totalName = view === 'household' ? 'Left before transfers' : 'Income less spending'
 
@@ -144,30 +150,26 @@ export function BudgetVsActual({ budget, list, month, today, view, oneAccount = 
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.key}>
-                  <th scope="row" className="left">
-                    {rowName(r)}
-                  </th>
-                  <td className="right">{money(r.plan)}</td>
-                  <td className="right">{money(r.actual)}</td>
-                  <td className="left">
-                    <Difference r={r} />
-                  </td>
-                </tr>
+                <Row key={r.key} r={r} />
               ))}
             </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" className="left">
-                  {totalName}
-                </th>
-                <td className="right">{money(shown.total.plan)}</td>
-                <td className="right">{money(shown.total.actual)}</td>
-                <td className="left">
-                  <Difference r={shown.total} />
-                </td>
-              </tr>
-            </tfoot>
+            {shown.cashLeft ? (
+              <>
+                <tbody className="after-total">
+                  <Row r={shown.total} name={totalName} strong />
+                  {transfers.map((r) => (
+                    <Row key={r.key} r={r} />
+                  ))}
+                </tbody>
+                <tfoot>
+                  <Row r={shown.cashLeft} />
+                </tfoot>
+              </>
+            ) : (
+              <tfoot>
+                <Row r={shown.total} name={totalName} />
+              </tfoot>
+            )}
           </table>
         </div>
       )}
@@ -183,6 +185,17 @@ export function BudgetVsActual({ budget, list, month, today, view, oneAccount = 
           ))}
         </p>
       )}
+      {mode === 'year' && months.length > 0 && view === 'household' && (
+        <p className="sub">
+          Cash left after transfers, month by month against plan:{' '}
+          {months.map((m, i) => (
+            <span key={m.month}>
+              {i > 0 && ' · '}
+              {monthWord(m.month)} {m.comparison.cashLeft ? differenceWords(m.comparison.cashLeft) : ''}
+            </span>
+          ))}
+        </p>
+      )}
       {hidden > 0 && (
         <p className="sub">
           {hidden} {hidden === 1 ? 'line' : 'lines'} with nothing planned or spent {mode === 'month' ? `in ${name}` : 'so far'} not shown.
@@ -194,7 +207,7 @@ export function BudgetVsActual({ budget, list, month, today, view, oneAccount = 
         </p>
       )}
       {oneAccount && <p className="sub">Budget vs actual covers every account{view === 'household' ? '' : ' in this view'}, not only {oneAccount}: a budget line isn't one account's.</p>}
-      {view !== 'household' && <p className="sub">The mortgage is the household's, so it isn't in a person's figures.</p>}
+      {view !== 'household' && <p className="sub">The mortgage and the money order's transfers are the household's, so they aren't in a person's figures.</p>}
 
       {asking === 'close' && (
         <Dialog
@@ -275,9 +288,33 @@ export function span(months: string[]): string {
   return runOn ? `${names[0]} to ${names.at(-1)}` : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
+/** One row: its name, plan, actual, and the difference; `strong` for Left before transfers above the transfers. */
+function Row({ r, name, strong = false }: { r: ActualRow; name?: string; strong?: boolean }) {
+  return (
+    <tr className={strong ? 'strong' : undefined}>
+      <th scope="row" className="left">
+        {name ?? rowName(r)}
+      </th>
+      <td className="right">{money(r.plan)}</td>
+      <td className="right">{money(r.actual)}</td>
+      <td className="left">
+        <Difference r={r} />
+      </td>
+    </tr>
+  )
+}
+
 /** A row's name: the line's, or what the row is. */
 function rowName(r: ActualRow): string {
   switch (r.kind) {
+    case 'reserve':
+      return 'Emergency reserve top-up'
+    case 'etf':
+      return KIND_NAMES.etf
+    case 'extra':
+      return KIND_NAMES['extra-repayment']
+    case 'cash-left':
+      return 'Cash left after transfers'
     case 'pay':
       return KIND_NAMES.income
     case 'irregular':

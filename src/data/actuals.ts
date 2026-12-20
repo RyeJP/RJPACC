@@ -9,12 +9,20 @@
 //   irregular income and Not sorted count by the account's owner, as
 //   Tracking's switch shows them; Mortgage is the household's (D40). Not
 //   spending never counts (D29).
+// - The money order's transfers (step 10) are the household's: ETF
+//   contributions and extra repayments are the transactions sorted as them
+//   (D73); the reserve top-up is the ledger's cash in that month (D74).
 // - A month marked complete is compared with the plan it kept; any other
-//   month with the budget as it is now.
-import { compareMonth, inView, monthPlan, yearToDate, type Comparison, type LineInfo, type MonthActual, type View } from '../engine'
-import type { MonthPlan } from '../engine/types'
+//   month with the budget as it is now. The planned transfers are the money
+//   order as it stood when the month began: the reserve counted from the
+//   ledger's entries before it, so recording the month's own top-up doesn't
+//   move its plan (D76). A month marked before step 10 kept no transfers: it
+//   takes those.
+import { compareMonth, inView, monthPlan, runBudget, yearToDate, type Comparison, type LineInfo, type MonthActual, type View } from '../engine'
+import type { MonthPlan, PlannedTransfers } from '../engine/types'
 import { SHARED } from '../engine/types'
 import { addRecord, removeRecord, toInputs } from './budget-file'
+import { entryMonth, topUpIn } from './reserve'
 import type { BudgetFile, ClosedMonth, Transaction } from './types'
 
 /** YYYY-MM of a date. */
@@ -29,11 +37,15 @@ export function monthActual(list: readonly Transaction[], month: string, b: Budg
   let irregular = 0
   let mortgage = 0
   let unsorted = 0
+  let etf = 0
+  let extra = 0
   const lines: Record<string, number> = {}
   for (const t of list) {
     if (monthOf(t.date) !== month) continue
     if (t.kind === 'spending' && t.line !== null) lines[t.line] = (lines[t.line] ?? 0) - t.cents
     else if (t.kind === 'mortgage') mortgage -= t.cents
+    else if (t.kind === 'etf') etf -= t.cents
+    else if (t.kind === 'extra-repayment') extra -= t.cents
     else if (t.kind === 'income' && seen(t)) pay += t.cents
     else if (t.kind === 'irregular-income' && seen(t)) irregular += t.cents
     else if (t.kind === 'unsorted' && seen(t)) unsorted -= t.cents
@@ -45,6 +57,9 @@ export function monthActual(list: readonly Transaction[], month: string, b: Budg
     mortgage: dollars(mortgage),
     unsorted: dollars(unsorted),
     lines: Object.fromEntries(Object.entries(lines).map(([id, c]) => [id, dollars(c)])),
+    reserveTopUp: topUpIn(b, month),
+    etf: dollars(etf),
+    extraRepayment: dollars(extra),
   }
 }
 
@@ -53,17 +68,36 @@ export function closedMonth(b: BudgetFile, month: string): ClosedMonth | undefin
   return b.months.find((m) => m.month === month)
 }
 
-/** The tracking plan's figures for a month, from the budget as it is now. */
-function todaysPlan(b: BudgetFile, month: string): MonthPlan {
-  return monthPlan(toInputs(b), Object.fromEntries(b.lines.map((l) => [l.id, l.firstDue])), Number(month.slice(5, 7)))
+/**
+ * The tracking plan's money order for a month (YYYY-MM): Summary rows 13 to
+ * 16, as Periods D38:D40 read them, from the budget as it is now but the
+ * reserve as it stood when the month began (D76). The workbook reads the
+ * whole ledger, so its plan for a month drops once that month's top-up is
+ * typed in; counting only the entries before the month keeps a month that
+ * went to plan on plan. Every Excel comparison still matches (the made-up
+ * reserve is short of its target by more than a top-up throughout).
+ */
+export function transfersFor(b: BudgetFile, month: string): PlannedTransfers {
+  const before = { ...b, reserve: b.reserve.filter((e) => entryMonth(e) < month) }
+  const flow = runBudget(toInputs(before)).cashFlow[b.settings.trackingPlan]
+  return { reserveTopUp: flow.reserveTopUp, etf: flow.etf, extraRepayment: flow.extraRepayment }
 }
 
-/** What a month is compared with: the plan it kept when marked complete (D68), or the budget as it is now. */
+/** The tracking plan's figures for a month, from the budget as it is now. */
+function todaysPlan(b: BudgetFile, month: string): MonthPlan {
+  return monthPlan(toInputs(b), Object.fromEntries(b.lines.map((l) => [l.id, l.firstDue])), Number(month.slice(5, 7)), transfersFor(b, month))
+}
+
+/**
+ * What a month is compared with: the plan it kept when marked complete (D68),
+ * or the budget as it is now. A month marked before step 10 kept no transfers:
+ * it's compared with the budget's as they are now (D76).
+ */
 export function planFor(b: BudgetFile, month: string): MonthPlan {
   const closed = closedMonth(b, month)
   if (!closed) return todaysPlan(b, month)
-  const { plan, pay, mortgage, lines } = closed
-  return { plan, pay, mortgage, lines }
+  const { plan, pay, mortgage, lines, transfers } = closed
+  return { plan, pay, mortgage, lines, transfers: transfers ?? transfersFor(b, month) }
 }
 
 /** A month's plan against what happened, in a view. */

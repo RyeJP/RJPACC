@@ -231,7 +231,9 @@ describe("reading a workbook's inputs (budget-inputs.ts)", () => {
   it('reads the maximum price from the funding check (D20), and the ledger in order', () => {
     expect(inputs.settings.maxPrice).toBe(600000)
     expect(inputs.settings.trackingPlan).toBe('frugal')
-    expect(inputs.reserve.map((m) => m.label)).toEqual(['Jan 2027', 'Feb 2027', 'Mar 2027', 'Apr 2027'])
+    // "Jan 2027" and the rest come in as months (D75).
+    expect(inputs.reserve.map((m) => m.date)).toEqual(['2027-01', '2027-02', '2027-03', '2027-04'])
+    expect(inputs.reserve.every((m) => m.what === '')).toBe(true)
     expect(inputs.reserve[2]).toMatchObject({ cashIn: 920, cashOut: 350 })
   })
 
@@ -254,6 +256,9 @@ describe("reading a workbook's inputs (budget-inputs.ts)", () => {
         'Spending!C10': { value: 140, formula: '70*2', style: 0 }, // a formula typed into an input
         'Purchase!B17': { value: 'TBC', style: 0 },
         'Reserve!A21': { value: 46388, style: 0 }, // a date Excel recognised: 1 January 2027
+        'Reserve!A22': { value: 'Car rego', style: 0 }, // neither a date nor a month (D75)
+        'Reserve!A23': { value: 'September 2027', style: 0 },
+        'Reserve!A25': { value: 'May 2027', style: 0 }, // a month written in ahead, with no amounts: not an entry
       }),
     )
     const byId = (id: string) => changed.lines.find((l) => l.id === id)
@@ -262,9 +267,13 @@ describe("reading a workbook's inputs (budget-inputs.ts)", () => {
     expect(byId('Spending!7')).toMatchObject({ normal: 0 })
     expect(byId('Spending!10')).toMatchObject({ normal: 140 })
     expect(changed.purchase.costs.transferDuty).toBeNull()
-    expect(changed.reserve[0].label).toBe('2027-01-01')
-    expect(problems.map((p) => p.split(':')[0])).toEqual(['Spending!B5', 'Spending!B6', 'Spending!C7', 'Spending!C10', 'Purchase!B17'])
-    expect(problems.join(' ')).not.toMatch(/TBC|Weekly /)
+    expect(changed.reserve[0]).toMatchObject({ date: '2027-01-01', what: '' })
+    // Undated, its words kept as what it was; the import gives it tracking start's month.
+    expect(changed.reserve[1]).toMatchObject({ date: '', what: 'Car rego', cashIn: 1150 })
+    expect(changed.reserve[2]).toMatchObject({ date: '2027-09' })
+    expect(changed.reserve).toHaveLength(4)
+    expect(problems.map((p) => p.split(':')[0])).toEqual(['Spending!B5', 'Spending!B6', 'Spending!C7', 'Spending!C10', 'Reserve!A22', 'Purchase!B17'])
+    expect(problems.join(' ')).not.toMatch(/TBC|Weekly |Car rego/)
   })
 
   it('finds nothing odd in the made-up workbooks', () => {

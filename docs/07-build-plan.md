@@ -18,8 +18,8 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 6 | Transactions: typing in and ING import; built 2026-12-20 (D56–D60), tried by Riley | 2 |
 | 7 | Sorting rules; built 2026-12-21 (D61–D65) | 2 |
 | 8 | Budget vs actual; built 2026-12-21 (D66–D69) | 2 |
-| 9 | Bills calendar | 2 |
-| 10 | Emergency reserve and money order screens | 3 |
+| 9 | Bills calendar; built 2026-12-21 (D70–D72) | 2 |
+| 10 | Emergency reserve and money order screens; built 2026-12-21 (D73–D76) | 3 |
 | 11 | Purchase and the settlement switch | 4 |
 | 12 | Loan schedule and redraw | 4 |
 | 13 | Interest rates and strata levies | 4 |
@@ -110,6 +110,7 @@ Quarterly and annual lines across the months, monthly totals, the unscheduled va
 The reserve ledger (cash in and out, running balance), target, months covered, months to target per plan (D19); the money order shown step by step for the tracking plan. The maths behind them is step 2's, already tested against the Reserve sheet (D41); this step is the screens, and entering ledger movements with dates. Also budget vs actual's money-order rows (the Actuals sheet's rows 38 to 41 and 43: reserve top-up, ETF contribution, extra repayment, cash left after transfers, cash left vs plan), moved here from step 8 (D69), tested against the made-up workbook's Actuals sheet as step 8's rows are.
 - **Tested:** the editing logic; `look.mjs` on each screen with test data.
 - **Riley tries:** enters a reserve movement; checks the investment check changes as expected.
+- **Built 2026-12-21** (log §21): `src\ui\MoneyOrder.tsx`, `ReserveEntryDialog.tsx`, `ReserveCard.tsx`, `src\data\reserve.ts`, and changes to budget vs actual, the workbook reader and `budget.json`. ETF contribution and Extra repayment are choices for what a transaction is (D73); a month's top-up is the ledger's cash in (D74); an entry's date is a day or a whole month, the workbook's labels read as one (D75); the page as the board, for the tracking plan, and a month's planned transfers as the month began (D76). Every Actuals formula, rows 38 to 43 included, matches Excel to half a cent on the made-up workbook.
 
 ## Step 11: Purchase and the settlement switch (medium)
 

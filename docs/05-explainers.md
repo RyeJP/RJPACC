@@ -41,6 +41,7 @@ What's particular to this project, in plain words.
 - [Budget vs actual, and planning a bill when it falls due](#budget-vs-actual-and-planning-a-bill-when-it-falls-due)
 - [Why a complete month keeps its plan](#why-a-complete-month-keeps-its-plan)
 - [The bills calendar, and how it reads the Bills sheet](#the-bills-calendar-and-how-it-reads-the-bills-sheet)
+- [The reserve's ledger, and a month's planned transfers](#the-reserves-ledger-and-a-months-planned-transfers)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -339,3 +340,13 @@ The workbook's Bills sheet lists every line, but only a quarterly or annual one 
 RJPACC's Bills page does the same sums (`src\engine\bills.ts`), and a test compares every one of those cells with Excel's own answers in the made-up workbooks. The "is it due this month?" question is one function, `dueInMonth`, shared with budget vs actual (step 8), so the two pages can't disagree about when a bill falls.
 
 The chart's twelve months are ordinary buttons drawn with HTML, not a picture: you can click one, reach it with Tab, and a screen reader reads its name ("March (this month): 168.20, 1 bill"). The grid lines are at round steps of whole dollars (1, 2, 2.5 or 5 times 10, 100…), chosen so there are about three lines above the zero line.
+
+## The reserve's ledger, and a month's planned transfers
+
+The emergency reserve is money kept in a separate account. RJPACC can't see that account (only ING's everyday export comes in), so, as in the workbook's Reserve sheet, you write each movement in its **ledger** yourself: a top-up once the transfer has gone through, a withdrawal when some is used. The balance is the cash kept at settlement plus every top-up less every withdrawal, and each row shows the balance after it (the **running balance**: running because it carries on down the list). In Tracking, the transfer from Everyday into the reserve stays **Not spending**: it isn't spending, and the ledger is where it counts, so it isn't counted twice.
+
+An entry's date can be a **day** (15 Mar 2027) or a **whole month** (Mar 2027), because the workbook's column is "Date or period" and you may have written months there. Either way it falls in a month, which is what budget vs actual needs: a month's top-up is the ledger's **cash in** that month (D74). A withdrawal isn't taken off it, since what the money paid for (a car repair) already counts in its own budget line.
+
+**ETF contributions and extra repayments** have no ledger in RJPACC yet, but they leave the everyday account as transfers, so they're two more choices for what a transaction is (D73), beside Mortgage. Budget vs actual adds up what's sorted there, and Cash left after transfers is Left before transfers less the three transfers: what stayed in Everyday.
+
+**A month's planned transfers.** The money order works from how far the reserve is from its target: the top-up is the smaller of what's left above the buffer and what the reserve still needs. The workbook works that out once, from the whole ledger, and every month's plan reads it. So the moment you type in March's top-up, March's plan shrinks by it, and a month that went exactly to plan shows as over. RJPACC instead plans each month from the reserve **as it stood when the month began**: it counts only the entries dated before the month (D76). Typing in March's top-up then leaves March's plan as it was, and it's April's plan that knows the reserve has grown. When a top-up fills the reserve, that month still planned a top-up; the next month plans ETFs and extra repayments instead, as the investment check has turned Ready. The Money order page itself shows the money order from the reserve as it is now, as the workbook's Summary does, with a line saying what's already gone in this month.

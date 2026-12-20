@@ -117,8 +117,8 @@ describe('the side menu', () => {
   })
 
   it('an empty page says which step fills it', async () => {
-    await show({ start: 'money-order' })
-    expect(host.querySelector('main')?.textContent).toContain('Nothing here yet: built in step 10.')
+    await show({ start: 'net-worth' })
+    expect(host.querySelector('main')?.textContent).toContain('Nothing here yet: built in step 14.')
   })
 })
 

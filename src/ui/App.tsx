@@ -13,7 +13,8 @@
 // when it changes, and shows Tracking. Since step 7 every change to them ends
 // with the sorting rules and fee pairs worked out again (rules.ts, sortAll), and
 // it makes, changes and deletes the rules (Tracking's card, Settings). Since
-// step 8 it marks months complete for budget vs actual (D68).
+// step 8 it marks months complete for budget vs actual (D68). Since step 10 it
+// shows Money order, and adds, changes and removes the reserve ledger's entries.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -38,6 +39,7 @@ import {
 } from '../data/budget-file'
 import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleDraft } from '../data/rules'
 import { loadYears, type Loaded, type YearState } from '../data/load'
+import { addEntry, changeEntry, removeEntry } from '../data/reserve'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
 import type { Store } from '../data/store'
 import { localDate, pretendDate, setPretendDate } from '../data/today'
@@ -61,6 +63,7 @@ import { runBudget, type BudgetFigures } from '../engine'
 import { BackupBanner } from './BackupBanner'
 import { Bills } from './Bills'
 import { Budget, type BudgetEdits } from './Budget'
+import { MoneyOrder, type MoneyOrderEdits } from './MoneyOrder'
 import { PAGES, type PageId } from './pages'
 import { Settings } from './Settings'
 import { ING_ORANGE } from './SettingsAccounts'
@@ -439,6 +442,11 @@ export function App({
     onCloseMonth: (month) => void update((b, now) => closeMonth(b, month, now)),
     onReopenMonth: (month) => void update((b, now) => reopenMonth(b, month, now)),
   }
+  // Money order (step 10): the reserve ledger's entries, in budget.json (D75).
+  const moneyOrderEdits: MoneyOrderEdits = {
+    onSaveEntry: (id, fields) => update((b, now) => (id ? changeEntry(b, id, fields, today, now) : addEntry(b, fields, today, now))),
+    onRemoveEntry: (id) => void update((b, now) => removeEntry(b, id, now)),
+  }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -556,7 +564,7 @@ export function App({
           <h1>{title}</h1>
           {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
-        {(page.id === 'month' || page.id === 'budget') && figures?.ok === false ? (
+        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order') && figures?.ok === false ? (
           <div className="cards">
             <section className="card">
               <p className="sub">
@@ -566,7 +574,9 @@ export function App({
             </section>
           </div>
         ) : shows('month') && figures?.ok ? (
-          <ThisMonth figures={figures.figures} tracking={budget!.settings.trackingPlan} view={view} />
+          <ThisMonth figures={figures.figures} tracking={budget!.settings.trackingPlan} months={budget!.settings.reserveMonths} view={view} />
+        ) : shows('money-order') && figures?.ok ? (
+          <MoneyOrder budget={budget!} figures={figures.figures} today={today} edits={moneyOrderEdits} />
         ) : page.id === 'budget' && budget && figures?.ok ? (
           <Budget budget={budget} figures={figures.figures} view={view} edits={edits} />
         ) : page.id === 'tracking' && budget ? (
@@ -589,7 +599,7 @@ export function App({
             }}
             dev={store.dev ? { pretend, onPretend: choosePretend } : null}
           />
-        ) : page.id === 'month' && budget && isEmpty(budget) ? (
+        ) : (page.id === 'month' || page.id === 'money-order') && budget && isEmpty(budget) ? (
           <div className="cards">
             <section className="card" aria-labelledby="start">
               <h2 id="start">Start by importing your workbook</h2>

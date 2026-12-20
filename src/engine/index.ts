@@ -15,7 +15,24 @@ export { periods, type Periods } from './frequency'
 export { planAmount, inView, type View, type ViewTotals } from './budget'
 export { pmt } from './purchase'
 export { billsCalendar, dueSoon, type Bill, type BillFrequency, type BillsCalendar, type DatedLine } from './bills'
-export { compareMonth, dueInMonth, GONE_LINE, lineInMonth, monthPlan, yearToDate, type ActualRow, type Comparison, type LineInfo, type MonthActual, type RowKind } from './actuals'
+export {
+  compareMonth,
+  dueInMonth,
+  GONE_LINE,
+  lineInMonth,
+  monthPlan,
+  TRANSFER_KINDS,
+  yearToDate,
+  type ActualRow,
+  type Comparison,
+  type LineInfo,
+  type MonthActual,
+  type RowKind,
+  type TransferKind,
+} from './actuals'
+export { ledgerOrder, monthsToTarget } from './reserve'
+export type { InvestmentCheck } from './cashflow'
+export type { FundingStatus } from './purchase'
 
 export interface LineFigures {
   line: BudgetLine

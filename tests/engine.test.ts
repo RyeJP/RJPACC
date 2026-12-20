@@ -236,8 +236,8 @@ describe('the money order', () => {
     const budget = household()
     budget.settings.reserveMonths = 6
     budget.reserve = [
-      { id: 'a', label: 'Jan', cashIn: 500, cashOut: 0 },
-      { id: 'b', label: 'Feb', cashIn: 0, cashOut: 200 },
+      { id: 'a', date: '2027-01', what: '', cashIn: 500, cashOut: 0 },
+      { id: 'b', date: '2027-02-14', what: 'Car repair', cashIn: 0, cashOut: 200 },
     ]
     const f = runBudget(budget)
     expect(f.reserve.runningBalance).toEqual([10500, 10300])

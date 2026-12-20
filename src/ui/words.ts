@@ -32,6 +32,8 @@ export const KIND_NAMES: Record<Exclude<TransactionKind, 'spending'>, string> = 
   income: 'Pay',
   'irregular-income': 'Irregular income',
   mortgage: 'Mortgage',
+  etf: 'ETF contribution',
+  'extra-repayment': 'Extra repayment',
   'not-spending': 'Not spending',
 }
 

@@ -2,7 +2,8 @@
 // "B · Clear" boards), and the build step that fills each one
 // (docs/07-build-plan.md). Settings has its Look card from step 0b; This
 // month and Budget are built (step 5), Tracking: its transactions (step 6),
-// sorting rules (step 7) and budget vs actual (step 8), and Bills (step 9).
+// sorting rules (step 7) and budget vs actual (step 8), Bills (step 9), and
+// Money order (step 10).
 
 export type PageId =
   | 'month'

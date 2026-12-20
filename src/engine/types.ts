@@ -96,14 +96,30 @@ export interface PurchaseInputs {
   cashToKeep: number | null
 }
 
-/** One entry in the emergency reserve's ledger (workbook Reserve rows 21 to 32). */
+/**
+ * One entry in the emergency reserve's ledger (workbook Reserve rows 21 to 32;
+ * step 10, D75). Usually only one of cash in and cash out is set.
+ */
 export interface ReserveMovement {
   id: string
-  /** When: a date or a period ("Jan 2027"). */
-  label: string
+  /**
+   * When: a day (YYYY-MM-DD) or a whole month (YYYY-MM), as the workbook's
+   * "Date or period" column holds either. Empty only for a workbook entry the
+   * reader couldn't date; the import gives it tracking start's month.
+   */
+  date: string
+  /** What it was ("Top-up", "Car repair"); may be empty. */
+  what: string
   cashIn: number
   /** A withdrawal, as a positive number. */
   cashOut: number
+}
+
+/** The money order's planned transfers for a month (Actuals B38 to B40, from Periods): the tracking plan's. */
+export interface PlannedTransfers {
+  reserveTopUp: number
+  etf: number
+  extraRepayment: number
 }
 
 /** A budget line's plan in one month (budget vs actual, step 8): its name, group and owner kept with it. */
@@ -134,6 +150,12 @@ export interface MonthPlan {
   mortgage: number
   /** Each budget line's plan, by its ID, in the budget's order. */
   lines: Record<string, PlannedLine>
+  /**
+   * The money order's planned transfers (step 10, D76). A month marked
+   * complete before step 10 kept none: it's compared with the budget's
+   * transfers as they are now (src/data/actuals.ts, planFor).
+   */
+  transfers?: PlannedTransfers
 }
 
 /** Everything the engine works from. */

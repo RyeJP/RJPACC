@@ -78,6 +78,10 @@
 | D70 | Bills shows the budget as it is now, spread across the year, with no year arrows: RJPACC keeps one budget,… | [§20](02-discovery-log.md) |
 | D71 | "Due this month and next" lists every bill due in today's month or the next (December's next is January), as… | [§20](02-discovery-log.md) |
 | D72 | Each bill is the tracking plan's amount, as Bills column D (the override if set, else Normal); a bill paused… | [§20](02-discovery-log.md) |
+| D73 | ETF contribution and Extra repayment join what a transaction is (and what a rule sorts as), beside Mortgage… | [§21](02-discovery-log.md) |
+| D74 | A month's actual reserve top-up is the ledger's cash in dated in that month (Actuals row 38); a withdrawal… | [§21](02-discovery-log.md) |
+| D75 | A reserve entry has a date, either a day (2027-03-15) or a whole month (2027-03), what it was (optional, up… | [§21](02-discovery-log.md) |
+| D76 | The Money order page is the canvas's board, for the tracking plan only, and the household's (no view switch):… | [§21](02-discovery-log.md) |
 
 ## Log sections
 
@@ -103,3 +107,4 @@
 | 18 | Step 7, sorting rules | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 19 | Step 8, budget vs actual | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 20 | Step 9, the bills calendar | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
+| 21 | Step 10, the emergency reserve and money order screens | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |

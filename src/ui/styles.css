@@ -504,3 +504,25 @@ select.input { cursor: pointer; }
 .bills-label.now { color: var(--ink); font-weight: 700; }
 .bills-note { font-size: 12px; color: var(--muted); min-height: 18px; white-space: pre; }
 .bills-readout { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+
+/* Money order (step 10), as the Money order board. The investment check's three steps: the
+   one it's at outlined in the accent on the tint; a step done shows a tick. */
+.check-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.check-step { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: 1px solid var(--line); }
+.check-step.current { border: 2px solid var(--accent); background: var(--tint); padding: 13px; }
+.step-num { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; background: var(--chip); color: var(--muted); }
+.step-num.done { color: var(--ink); }
+.step-num.now { background: var(--accent); color: var(--on-accent); }
+.step-num.soft { background: var(--tint); color: var(--accent-ink); }
+.step-num.blank { background: transparent; }
+.step-title { font-weight: 600; }
+/* This month, step by step: a row per step, its amount at the end. */
+.order-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+.order-step { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.order-step:last-child { border-bottom: 0; }
+.order-step.total .step-title, .step-amount { font-weight: 600; }
+.order-step .grow { flex: 1 1 auto; min-width: 0; }
+.table td.strong-figure { font-weight: 600; }
+.table.ledger td:nth-child(2) { white-space: normal; min-width: 200px; overflow-wrap: anywhere; font-variant-numeric: normal; }
+/* Budget vs actual: Left before transfers, then the money order's rows under a line. */
+.table tbody.after-total tr:first-child th, .table tbody.after-total tr:first-child td { border-top: 1px solid var(--line); }
