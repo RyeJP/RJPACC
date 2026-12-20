@@ -2,7 +2,8 @@
 // month, Add a transaction and Import ING CSV, then the month's transactions
 // with a search that looks through every month (D59). Since step 7, the
 // board's "New rule?" card (NewRule.tsx) above them, offering a rule from the
-// newest Not sorted one shown (D61). Budget vs actual comes in step 8.
+// newest Not sorted one shown (D61). Since step 8, the board's "Budget vs
+// actual" card under them (BudgetVsActual.tsx), for the month on screen.
 //
 // Transactions before tracking starts are kept but not shown (D56). A person's
 // view (D30) shows their own accounts and the Shared ones.
@@ -14,6 +15,7 @@ import { PAIR, type BudgetFile, type Transaction } from '../data/types'
 import type { View } from '../engine'
 import { SHARED } from '../engine/types'
 import { RowButton } from './Budget'
+import { BudgetVsActual } from './BudgetVsActual'
 import { addMonths, dayMonth, monthName, showDate } from './dates'
 import { Dialog } from './Dialog'
 import { ImportIng } from './ImportIng'
@@ -39,6 +41,9 @@ export interface TrackingEdits {
   onMakeRule: (draft: Omit<RuleDraft, 'id'>) => boolean
   /** Passes over the "New rule?" card's words until RJPACC closes. */
   onSkip: (words: string) => void
+  /** Marks a month (YYYY-MM) complete, or not complete (step 8, D68). */
+  onCloseMonth: (month: string) => void
+  onReopenMonth: (month: string) => void
 }
 
 const ALL = 'all'
@@ -256,6 +261,19 @@ export function Tracking({
         )}
         <p className="sub">Transfers, fees and rebates are shown but never counted as spending.</p>
       </section>
+
+      {!searching && budget.accounts.length > 0 && (
+        <BudgetVsActual
+          budget={budget}
+          list={shown}
+          month={month}
+          today={today}
+          view={view}
+          oneAccount={account === ALL ? null : accountName}
+          onClose={edits.onCloseMonth}
+          onReopen={edits.onReopenMonth}
+        />
+      )}
 
       {editing && (
         <TransactionDialog

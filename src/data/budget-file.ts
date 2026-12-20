@@ -3,9 +3,9 @@
 // (design §6, D13).
 import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs } from '../engine/types'
 import { RILEY } from '../workbook/budget-inputs'
-import { bool, date, dateOrNull, each, FileProblem, format, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
+import { bool, date, dateOrNull, each, entries, FileProblem, format, isMonth, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
 import { normalWords } from './rules'
-import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ListKey, type Removed, type Rule, type StoredLine, type StoredSettings } from './types'
+import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredSettings } from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -64,6 +64,7 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE) },
     reserve: [],
     rules: [],
+    months: [],
     removed: [],
   }
 }
@@ -81,6 +82,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase) },
     reserve: inputs.reserve.map(stamp),
     rules: [],
+    months: [],
     removed: [],
   }
 }
@@ -333,6 +335,30 @@ function readBudget(o: Obj): BudgetFile {
     if (r.line !== null && !lineIds.has(r.line)) throw new FileProblem(`${w} › rules[${i}] › line isn't one of the budget's lines`)
   })
 
+  // A file from before step 8 has no months marked complete (D68). A closed month keeps
+  // its lines' and incomes' owners as they were: a person since removed may own some,
+  // so they're read as text, not checked against the people.
+  const months =
+    o.months === undefined
+      ? []
+      : each(o, 'months', w, (r, at): ClosedMonth => {
+          const { id, changed } = stamps(r, at)
+          if (!isMonth(r.month)) throw new FileProblem(`${at} › month should be a month (YYYY-MM)`)
+          return {
+            id,
+            changed,
+            month: r.month,
+            plan: oneOf(r, 'plan', at, PLANS),
+            pay: entries(r, 'pay', at, (p, pat) => ({ owner: str(p, 'owner', pat), amount: num(p, 'amount', pat) })),
+            mortgage: num(r, 'mortgage', at),
+            lines: entries(r, 'lines', at, (l, lat) => ({ name: str(l, 'name', lat), group: oneOf(l, 'group', lat, GROUPS), owner: str(l, 'owner', lat), amount: num(l, 'amount', lat) })),
+          }
+        })
+  uniqueIds(months, `${w} › months`)
+  months.forEach((m, i) => {
+    if (months.findIndex((x) => x.month === m.month) < i) throw new FileProblem(`${w} › months[${i}] is a month already marked complete`)
+  })
+
   // A file from before step 5 has no removed list: nothing removed yet (D52).
   const removed =
     o.removed === undefined
@@ -342,7 +368,7 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, rules, removed }
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, rules, months, removed }
 }
 
 export type SettingsChange = Partial<Omit<StoredSettings, 'id' | 'changed'>>

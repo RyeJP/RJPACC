@@ -86,6 +86,7 @@ export function LineDialog({ line, group, people, takenNames, sorted = 0, rules 
               Remove <b>{line?.name}</b> from the budget? It goes from every plan.
               {sorted > 0 && ` The ${sorted} ${sorted === 1 ? 'transaction' : 'transactions'} sorted to it go back to Not sorted, or to another sorting rule that matches.`}
               {rules > 0 && ` The ${rules === 1 ? 'sorting rule' : `${rules} sorting rules`} for it ${rules === 1 ? 'is' : 'are'} deleted.`}
+              {sorted > 0 && " That's in every month: one marked complete keeps the line's plan, and its spending shows there as Not sorted."}
             </p>
             <div className="buttons">
               <button type="button" className="btn outline" autoFocus onClick={() => setConfirming(false)}>

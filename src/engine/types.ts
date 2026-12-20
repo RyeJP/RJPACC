@@ -106,6 +106,36 @@ export interface ReserveMovement {
   cashOut: number
 }
 
+/** A budget line's plan in one month (budget vs actual, step 8): its name, group and owner kept with it. */
+export interface PlannedLine {
+  name: string
+  group: Group
+  owner: Owner
+  /** What's planned this month (D67: a quarterly or annual bill in full in its due months). */
+  amount: number
+}
+
+/** An income's plan in one month: its monthly average. */
+export interface PlannedPay {
+  owner: Owner
+  amount: number
+}
+
+/**
+ * What a month is compared with in budget vs actual (step 8): the tracking
+ * plan's figures for that month. A month marked complete keeps these as they
+ * were (D68), so a later change to the budget doesn't rewrite it.
+ */
+export interface MonthPlan {
+  plan: Plan
+  /** Each income's plan, by its ID. */
+  pay: Record<string, PlannedPay>
+  /** The planned loan repayment (Purchase B11): the household's (D40). */
+  mortgage: number
+  /** Each budget line's plan, by its ID, in the budget's order. */
+  lines: Record<string, PlannedLine>
+}
+
 /** Everything the engine works from. */
 export interface BudgetInputs {
   people: Person[]

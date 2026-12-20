@@ -103,6 +103,22 @@ export function each<T>(o: Obj, key: string, where: string, read: (item: Obj, at
   return out
 }
 
+/** Each field of a group of fields keyed by ID (a closed month's lines, by line ID), read by `read`. */
+export function entries<T>(o: Obj, key: string, where: string, read: (item: Obj, at: string) => T): Record<string, T> {
+  const group = obj(o[key], `${where} › ${key}`)
+  return Object.fromEntries(
+    Object.entries(group).map(([id, item]) => {
+      const at = `${where} › ${key} › ${id}`
+      return [id, read(obj(item, at), at)]
+    }),
+  )
+}
+
+/** Whether text is a month written YYYY-MM. */
+export function isMonth(v: unknown): v is string {
+  return typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
+}
+
 /** The file's format number: refuses one from a newer RJPACC (or an unknown one). */
 export function format(o: Obj, where: string, known: number): number {
   const v = o.format

@@ -69,7 +69,13 @@ Built in step 6 (log §17; `src\data\ing-csv.ts`, `src\data\transactions.ts`, `s
 - **Fees and rebates** (D64): an international transaction fee and a rebate of the same amount in the same account, the rebate within 7 days, are paired as Not spending without a rule ("Fee, rebated", "Rebate"); a fee without a rebate is left for a rule or by hand. Pairs come before rules.
 - RJPACC works the sorting out again after every change to the transactions, and once on opening. Settings › Sorting rules lists the rules with how many each sorts; the import preview says how many the rules and pairs will sort.
 
-**Budget vs actual:** per budget line and month against the tracking plan, as the workbook's Actuals sheet: a month counts in the year-to-date figures once it's marked complete; "ahead" is positive when spending is under plan (or pay over plan). In the household and per-person views (§2). Any past year can be chosen (D15).
+**Budget vs actual:** per budget line and month against the tracking plan, as the workbook's Actuals sheet: a month counts in the year-to-date figures once it's marked complete; "ahead" is positive when spending is under plan (or pay over plan). In the household and per-person views (§2). Any past year can be chosen (D15). Built in step 8 (log §19, D66–D69; `src\engine\actuals.ts`, `src\data\actuals.ts`, `src\ui\BudgetVsActual.tsx`):
+
+- **Where:** a card under Tracking's transactions, as the board draws it, for the month on screen (so any past month or year, D15), with a switch to the year to date. Each row: plan, actual, a bar and the difference in words ("under", "over"; "more", "less" for money in).
+- **Rows** (Actuals rows 5 to 37): Pay; Irregular income (never planned, D26); **Mortgage**, a choice for what a transaction is (D66), the household's only; each living line; the subscriptions together; each home line; Not sorted (plan 0, counted as spending, as "Unplanned costs"); then Left before transfers, or Income less spending in a person's view. Not spending never counts (D29). The money order's rows come in step 10 (D69).
+- **The plan for a month** is the tracking plan's: a quarterly or annual bill with a first due month in full in its due months, any other line its monthly average (D67); pay its monthly average; the mortgage Purchase's repayment.
+- **Actual:** spending by line from any account (refunds netted); pay, irregular income and Not sorted by the account's owner in a person's view; the card covers every account, whatever Tracking's account switch shows.
+- **Months marked complete** (D68) by hand count in the year to date, and keep the plan they were compared with in `budget.json`'s `months`; marking one not complete lets it go.
 
 **Bills calendar:** quarterly and annual lines spread across the months from their first due month; totals per month; the yearly value still unscheduled; what's due in the next few weeks.
 

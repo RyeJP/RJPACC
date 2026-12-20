@@ -12,10 +12,12 @@
 // open years of transactions (transactions-2027.json…), each saved by itself
 // when it changes, and shows Tracking. Since step 7 every change to them ends
 // with the sorting rules and fee pairs worked out again (rules.ts, sortAll), and
-// it makes, changes and deletes the rules (Tracking's card, Settings).
+// it makes, changes and deletes the rules (Tracking's card, Settings). Since
+// step 8 it marks months complete for budget vs actual (D68).
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { closeMonth, reopenMonth } from '../data/actuals'
 import { backupDue, daysSinceBackup } from '../data/backup'
 import {
   addPartner,
@@ -432,6 +434,9 @@ export function App({
     // Sorting rules (step 7): Tracking's "New rule?" card and the transaction's dialog.
     onMakeRule: (draft) => saveRule({ ...draft, id: null }),
     onSkip: (words) => setSkipped((s) => [...s, normalWords(words)]),
+    // Budget vs actual (step 8): a month marked complete keeps its plan in budget.json (D68).
+    onCloseMonth: (month) => void update((b, now) => closeMonth(b, month, now)),
+    onReopenMonth: (month) => void update((b, now) => reopenMonth(b, month, now)),
   }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')

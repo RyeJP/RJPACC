@@ -8,7 +8,7 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, Owner, Person, PurchaseInputs, ReserveMovement, Settings } from '../engine/types'
+import type { BudgetLine, Income, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings } from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -68,8 +68,8 @@ export interface StoredSettings extends Settings, Stamped {
 
 export type StoredPurchase = PurchaseInputs & Stamped
 
-/** What a sorting rule can sort a transaction as: anything but Not sorted (design §4). */
-export const RULE_KINDS = ['spending', 'income', 'irregular-income', 'not-spending'] as const
+/** What a sorting rule can sort a transaction as: anything but Not sorted (design §4; Mortgage since step 8, D66). */
+export const RULE_KINDS = ['spending', 'income', 'irregular-income', 'mortgage', 'not-spending'] as const
 export type RuleKind = (typeof RULE_KINDS)[number]
 
 /**
@@ -84,8 +84,19 @@ export interface Rule extends Stamped {
   line: string | null
 }
 
+/**
+ * A month marked complete (step 8, D68): it counts in budget vs actual's year
+ * to date, against the plan it keeps here, as it was when it was marked, so a
+ * later change to the budget doesn't rewrite it. Marking it not complete
+ * removes the record (onto the removed list, D52).
+ */
+export interface ClosedMonth extends Stamped, MonthPlan {
+  /** YYYY-MM. */
+  month: string
+}
+
 /** The lists of records in budget.json. */
-export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules'] as const
+export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months'] as const
 export type ListKey = (typeof LISTS)[number]
 
 /**
@@ -112,12 +123,14 @@ export interface BudgetFile {
   reserve: StoredMovement[]
   /** The sorting rules (step 7), in the order they were made. A file from before step 7 has none: read as empty. */
   rules: Rule[]
+  /** The months marked complete (step 8, D68), in the order they were marked. A file from before step 8 has none: read as empty. */
+  months: ClosedMonth[]
   /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
   removed: Removed[]
 }
 
-/** What a transaction is (design §4). Until it's sorted, by hand or by a rule (step 7), it's unsorted. */
-export const TRANSACTION_KINDS = ['unsorted', 'spending', 'income', 'irregular-income', 'not-spending'] as const
+/** What a transaction is (design §4; Mortgage since step 8, D66). Until it's sorted, by hand or by a rule (step 7), it's unsorted. */
+export const TRANSACTION_KINDS = ['unsorted', 'spending', 'income', 'irregular-income', 'mortgage', 'not-spending'] as const
 export type TransactionKind = (typeof TRANSACTION_KINDS)[number]
 
 /** One transaction (design §4). Step 6 types them in and imports them. */

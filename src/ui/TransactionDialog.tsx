@@ -343,6 +343,7 @@ export function WhatField({
         <optgroup label="Not a budget line">
           <option value="income">{KIND_NAMES.income}</option>
           <option value="irregular-income">{KIND_NAMES['irregular-income']}</option>
+          <option value="mortgage">{KIND_NAMES.mortgage}</option>
           <option value="not-spending">{KIND_NAMES['not-spending']}</option>
         </optgroup>
       </select>

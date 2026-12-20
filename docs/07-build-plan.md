@@ -17,7 +17,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 5 | Budget screens; built 2026-12-20 (D52–D55), tried by Riley | 1 |
 | 6 | Transactions: typing in and ING import; built 2026-12-20 (D56–D60), tried by Riley | 2 |
 | 7 | Sorting rules; built 2026-12-21 (D61–D65) | 2 |
-| 8 | Budget vs actual | 2 |
+| 8 | Budget vs actual; built 2026-12-21 (D66–D69) | 2 |
 | 9 | Bills calendar | 2 |
 | 10 | Emergency reserve and money order screens | 3 |
 | 11 | Purchase and the settlement switch | 4 |
@@ -96,6 +96,7 @@ Rules offered from the merchant part of a description, confirmed by Riley, appli
 Per line and month against the tracking plan; months marked complete; year to date and "ahead", as the workbook's Actuals; household and per-person views; any year (D15).
 - **Tested:** against the made-up workbook's Actuals figures, with made-up transactions that add up to its monthly entries.
 - **Riley tries:** a sorted month of real data, compared with what the spreadsheet would say.
+- **Built 2026-12-21** (log §19): `src\engine\actuals.ts`, `src\data\actuals.ts`, `src\ui\BudgetVsActual.tsx`, and changes to Tracking, the transaction's dialog and `budget.json`. Mortgage is a choice for what a transaction is (D66); quarterly and annual bills planned in their due months (D67); months marked complete by hand, keeping their plan (D68); the Actuals sheet up to Left before transfers and the surplus vs plan, matching Excel to half a cent; the money order's rows move to step 10 (D69).
 
 ## Step 9: Bills calendar (medium)
 
@@ -105,7 +106,7 @@ Quarterly and annual lines across the months, monthly totals, the unscheduled va
 
 ## Step 10: Emergency reserve and money order screens (medium)
 
-The reserve ledger (cash in and out, running balance), target, months covered, months to target per plan (D19); the money order shown step by step for the tracking plan. The maths behind them is step 2's, already tested against the Reserve sheet (D41); this step is the screens, and entering ledger movements with dates.
+The reserve ledger (cash in and out, running balance), target, months covered, months to target per plan (D19); the money order shown step by step for the tracking plan. The maths behind them is step 2's, already tested against the Reserve sheet (D41); this step is the screens, and entering ledger movements with dates. Also budget vs actual's money-order rows (the Actuals sheet's rows 38 to 41 and 43: reserve top-up, ETF contribution, extra repayment, cash left after transfers, cash left vs plan), moved here from step 8 (D69), tested against the made-up workbook's Actuals sheet as step 8's rows are.
 - **Tested:** the editing logic; `look.mjs` on each screen with test data.
 - **Riley tries:** enters a reserve movement; checks the investment check changes as expected.
 

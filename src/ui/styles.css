@@ -462,3 +462,14 @@ select.input { cursor: pointer; }
 .rule-card .input { background: var(--panel); }
 /* The transaction dialog's offer of a rule. */
 .rule-offer { display: flex; flex-direction: column; gap: 8px; }
+
+/* Budget vs actual (step 8), as the Tracking board: actual against plan as a bar, full once over it,
+   and the difference in words beside it, in the under or over colour. */
+.difference { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+.difference .bar { flex: 1 1 120px; margin-top: 0; }
+.bar-fill.good { background: var(--good); }
+.bar-fill.bad { background: var(--bad); }
+/* The words take the same width on every row, so the bars line up. */
+.good-text, .bad-text { flex: 0 0 9.5em; text-align: right; font-weight: 600; }
+.good-text { color: var(--good); }
+.bad-text { color: var(--bad); }

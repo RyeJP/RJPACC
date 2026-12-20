@@ -38,6 +38,8 @@ What's particular to this project, in plain words.
 - [How a sorting rule matches](#how-a-sorting-rule-matches)
 - [Hand beats rule, and sorting from scratch](#hand-beats-rule-and-sorting-from-scratch)
 - [Fees and their rebates](#fees-and-their-rebates)
+- [Budget vs actual, and planning a bill when it falls due](#budget-vs-actual-and-planning-a-bill-when-it-falls-due)
+- [Why a complete month keeps its plan](#why-a-complete-month-keeps-its-plan)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -310,3 +312,21 @@ One thing follows from it: choosing **Not sorted** by hand for a transaction a r
 When you pay in another currency, ING charges an International Transaction Fee, and in a month its conditions are met it gives the fee back as an International Transaction Fee Rebate, as a separate row. Both are money moving but not spending (D29), so RJPACC pairs them without a rule: a fee and a rebate of the **same amount** in the **same account**, the rebate on the fee's day or up to **7 days** later (D64). On your export every rebate came the same day as its fee; 11 fees in six years had none.
 
 They're paired one to one, oldest fee first, and pairs already made keep their partner, so an older fee of the same amount brought in later doesn't take a rebate from its fee. A fee with no rebate is real spending, so it's left Not sorted, for a rule (`International Transaction Fee` → a bank fees line) or for you. Pairing comes before rules, so such a rule only ever gets the fees that weren't rebated.
+
+## Budget vs actual, and planning a bill when it falls due
+
+Budget vs actual (step 8) is the spreadsheet's Actuals sheet, filled from your transactions instead of typed-in monthly totals. For each line, the **plan** is what the tracking plan sets aside that month, and the **actual** is what's sorted to the line that month: money out, less any refund sorted to it. "Ahead" is worked out so that positive is always good: for spending, plan less actual (under plan); for pay and the total, actual less plan (more came in, or more was left).
+
+The spreadsheet plans every line as a **monthly average**: a $1,200 annual insurance bill is $100 every month. That suited it, because it expected you to type in $100 "set aside" each month. Real transactions don't work like that: the bill arrives as one $1,200 payment in March, so March would show $1,100 over and every other month $100 under, and the year to date would only even out in December.
+
+So RJPACC plans a quarterly or annual bill **when it falls due** (D67), using the first due month you gave the line in Budget (the same one the Bills page uses): the annual bill is $1,200 in March and $0 in the other months; a quarterly one from February is planned in full in February, May, August and November. A line with no first due month, and every weekly, fortnightly or monthly line, is still its monthly average. Over a whole year the plan adds up to the same either way; only the months it falls in change.
+
+The total row, **Left before transfers**, is money in (pay and irregular income) less money out (the mortgage, every line, and anything Not sorted), planned and actual, as the sheet's row 37. Not sorted counts as spending until it's sorted, because the money did leave; that's why marking a month complete asks first if some of it isn't sorted yet.
+
+## Why a complete month keeps its plan
+
+In the spreadsheet a closed month is compared with the budget as it is *now*: change a line in July and January's plan and year to date change too, which is why its guide says to save a separate copy each year. RJPACC carries on from year to year instead (D15), so when you mark a month complete it writes down the plan it was compared with, line by line, in `budget.json` (the `months` list, D68). Changing a line, switching the tracking plan, or next year's budget then can't rewrite a month you've closed; its actual figures still follow its transactions, so sorting one later still shows.
+
+Marking it **not complete** throws the kept plan away, and the month follows the budget as it is again, until you mark it complete once more. Like a removed line, that goes on the removed list, so a later phone copy knows (D52).
+
+One case to know: removing a budget line sends its transactions back to Not sorted in every month, complete ones included (D60). A complete month then still shows the line's kept plan, with nothing spent against it, and the spending under Not sorted: the month's total doesn't change.

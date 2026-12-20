@@ -71,6 +71,10 @@
 | D63 | Changing a rule re-sorts what it sorted; deleting one sends what it sorted back to Not sorted (or to another… | [§18](02-discovery-log.md) |
 | D64 | An international transaction fee and a rebate of the same amount in the same account, the rebate on the fee's… | [§18](02-discovery-log.md) |
 | D65 | A rule's words match the start of a description as whole words, in any case (COLES doesn't catch COLESWORTH);… | [§18](02-discovery-log.md) |
+| D66 | Mortgage is a choice for what a transaction is, beside Pay, Irregular income and Not spending, in its dialog… | [§19](02-discovery-log.md) |
+| D67 | In budget vs actual, a quarterly or annual line with a first due month is planned in full in its due months… | [§19](02-discovery-log.md) |
+| D68 | A month is marked complete by hand ("Mark March complete"; any month from tracking start to this one, asking… | [§19](02-discovery-log.md) |
+| D69 | Step 8 goes as far as the Actuals sheet's Left before transfers (row 37) and the surplus vs plan per complete… | [§19](02-discovery-log.md) |
 
 ## Log sections
 
@@ -94,3 +98,4 @@
 | 16 | Step 5, the budget screens | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 17 | Step 6, transactions | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 18 | Step 7, sorting rules | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
+| 19 | Step 8, budget vs actual | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
