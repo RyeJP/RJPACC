@@ -89,13 +89,20 @@ function type(input: HTMLInputElement, value: string) {
   })
 }
 
+/** Today's month as This month's title: "December 2026". */
+function monthTitle(): string {
+  const [y, m] = localDate().split('-').map(Number)
+  return `${new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-AU', { month: 'long', timeZone: 'UTC' })} ${y}`
+}
+
 describe('the side menu', () => {
   it('lists the nine pages in order, This month first', async () => {
     await show()
     expect(menu().map((b) => b.textContent)).toEqual([
       'This month', 'Budget', 'Tracking', 'Bills', 'Money order', 'Loan and what-ifs', 'Net worth', 'Investing', 'Settings',
     ])
-    expect(title()).toBe('This month')
+    // This month's title is the month itself (the canvas's board: "March 2027").
+    expect(title()).toBe(monthTitle())
     expect(current()).toBe('This month')
   })
 
@@ -103,7 +110,7 @@ describe('the side menu', () => {
     await show()
     for (const page of PAGES) {
       click(menu().find((b) => b.textContent === page.name)!)
-      expect(title()).toBe(page.name)
+      expect(title()).toBe(page.id === 'month' ? monthTitle() : page.name)
       expect(current()).toBe(page.name)
       expect(host.querySelectorAll('nav [aria-current]')).toHaveLength(1)
     }

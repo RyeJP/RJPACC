@@ -28,6 +28,9 @@ What's particular to this project, in plain words.
 - [Choosing a file without giving RJPACC the folder](#choosing-a-file-without-giving-rjpacc-the-folder)
 - [How the import checks itself against the workbook](#how-the-import-checks-itself-against-the-workbook)
 - [Importing again, and keeping the links](#importing-again-and-keeping-the-links)
+- [Blank and zero in the plans](#blank-and-zero-in-the-plans)
+- [How a removal is remembered](#how-a-removal-is-remembered)
+- [Periods: a week, a fortnight, a month, a year](#periods-a-week-a-fortnight-a-month-a-year)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -223,4 +226,30 @@ Every record in `budget.json` has a permanent ID (see "A file that isn't right")
 
 So a line brought in by an import **keeps the ID of the line it replaces with the same group and name** (D50): Groceries stays Groceries, with the same ID, whatever its amounts now are. A line renamed in the workbook since comes in as a new line, with a new ID. Riley's income keeps its ID the same way. The reserve ledger's entries have nothing pointing at them, so they're simply replaced.
 
+Lines and income that an import replaces without keeping their ID, and the old reserve entries, go on the removed list (see "How a removal is remembered").
+
 Before replacing a budget that holds anything, the import saves it as `budget.before-import.json` in the data folder; if that save fails, nothing is imported. Renaming that file to `budget.json` (with RJPACC closed) puts the old budget back. Each import that replaces a budget writes that file again, so it holds the budget from just before the latest import (and, like every RJPACC file, keeps the one before beside it as `budget.before-import.previous.json`).
+
+## Blank and zero in the plans
+
+Each budget line has one amount for the Normal plan, and for Frugal and Emergency either nothing or an amount of their own, as the workbook's Spending sheet does (design §3):
+
+- **Blank** means "the same as Normal". The Budget page shows it as *same*. Change the Normal amount and the plan follows.
+- **0** means the cost stops in that plan: *paused*. A streaming service you'd cancel in an emergency is Normal 25, Emergency 0.
+- **Any other amount** is that plan's own, whatever Normal is.
+
+In the line's dialog that's simply what you leave in each box: blank, 0, or an amount. Amounts are "as paid": a weekly line's amount is what's paid each week, and RJPACC works out the monthly figure (× 52 ÷ 12). Typing `$1,200.50`, `1200.5` or `1,200.50` all mean the same.
+
+## How a removal is remembered
+
+Removing a line, an income or the partner takes it out of `budget.json`, and adds a short entry to the file's `removed` list: the record's ID, which list it was in, and when (D52).
+
+Nothing needs that list today. It's for the phone version (D13): when two copies of the budget are brought together, a line missing from one copy could mean "removed here" or "added on the other copy since". Without a note, the sync can't tell, and a removed line would come back. With it, the sync sees "removed on 12 March" and keeps it removed. (This kind of note is often called a *tombstone*.) It costs a few dozen bytes a removal.
+
+Riley can't be removed, and the partner only once nothing is theirs (no lines, income or accounts): otherwise those would point at someone who isn't there. Make them Shared or Riley's first, or remove them.
+
+## Periods: a week, a fortnight, a month, a year
+
+The engine works in months (the workbook's Summary does). For other periods it converts as the workbook's Periods sheet does: a **year** is a month × 12; a **week** is a year ÷ 52, and a **fortnight** a year ÷ 26. So a week isn't a month ÷ 4 (that would be 48 weeks a year): $1,300 a month is $300 a week, not $325.
+
+On the Budget page the switch beside the note (Week, Fortnight, Month, Year) changes every card's totals row; the lines themselves always show their amounts as paid. The Periods card at the bottom shows the tracking plan's figures all four ways at once.

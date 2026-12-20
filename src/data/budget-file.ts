@@ -4,7 +4,7 @@
 import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs } from '../engine/types'
 import { RILEY } from '../workbook/budget-inputs'
 import { bool, date, dateOrNull, each, FileProblem, format, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
-import { ACCOUNT_KINDS, FORMAT, THEMES, type Account, type BudgetFile, type StoredLine, type StoredSettings } from './types'
+import { ACCOUNT_KINDS, FORMAT, LISTS, THEMES, type Account, type BudgetFile, type ListKey, type Removed, type StoredLine, type StoredSettings } from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -62,6 +62,7 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     },
     purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE) },
     reserve: [],
+    removed: [],
   }
 }
 
@@ -77,6 +78,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...appSettings(today) },
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase) },
     reserve: inputs.reserve.map(stamp),
+    removed: [],
   }
 }
 
@@ -124,6 +126,9 @@ export interface Imported {
  * (sorted transactions and rules, from step 6) stays linked. Anything else
  * gets a new permanent ID. The workbook's lines come first, in its order;
  * a partner's own follow.
+ *
+ * The lines, income and reserve entries it replaces without keeping their ID
+ * go on the removed list (D52), as removing them by hand would.
  */
 export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
@@ -138,20 +143,25 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
   // ID and time first, as a file read back has them, so a save after the next opening doesn't reorder it.
   const stamped = <T extends { id: string }>({ id: _, ...rest }: T, id: string) => ({ id, changed: now, ...structuredClone(rest) })
   const people = b.people.some((p) => p.id === RILEY.id) ? b.people : [riley(now), ...b.people]
+  // Worked out before the removed list: reuse() takes each kept record out of oldIncomes and oldLines.
+  const incomes = [
+    ...imp.inputs.incomes.map((i) => stamped(i, reuse(oldIncomes, (o) => o.owner === i.owner))),
+    ...b.incomes.filter((i) => !replaced(i.owner)),
+  ]
+  const lines = [
+    ...imp.inputs.lines.map((l) => ({ ...stamped(l, reuse(oldLines, (o) => o.group === l.group && o.name === l.name)), firstDue: imp.firstDue[l.id] ?? null })),
+    ...b.lines.filter((l) => !replaced(l.owner)),
+  ]
+  const gone = (list: ListKey, records: { id: string }[]): Removed[] => records.map(({ id }) => ({ id, list, changed: now }))
   return {
     ...b,
     people,
-    incomes: [
-      ...imp.inputs.incomes.map((i) => stamped(i, reuse(oldIncomes, (o) => o.owner === i.owner))),
-      ...b.incomes.filter((i) => !replaced(i.owner)),
-    ],
-    lines: [
-      ...imp.inputs.lines.map((l) => ({ ...stamped(l, reuse(oldLines, (o) => o.group === l.group && o.name === l.name)), firstDue: imp.firstDue[l.id] ?? null })),
-      ...b.lines.filter((l) => !replaced(l.owner)),
-    ],
+    incomes,
+    lines,
     settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
     purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase) },
     reserve: imp.inputs.reserve.map((r) => stamped(r, newId())),
+    removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve)],
   }
 }
 
@@ -275,7 +285,16 @@ function readBudget(o: Obj): BudgetFile {
   }))
   uniqueIds(reserve, `${w} › reserve`)
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve }
+  // A file from before step 5 has no removed list: nothing removed yet (D52).
+  const removed =
+    o.removed === undefined
+      ? []
+      : each(o, 'removed', w, (r, at): Removed => {
+          const { id, changed } = stamps(r, at)
+          return { id, list: oneOf(r, 'list', at, LISTS), changed }
+        })
+
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, removed }
 }
 
 type SettingsChange = Partial<Omit<StoredSettings, 'id' | 'changed'>>
@@ -285,8 +304,7 @@ export function changeSettings(b: BudgetFile, change: SettingsChange, now: strin
   return { ...b, settings: { ...b.settings, ...change, changed: now } }
 }
 
-/** The lists of records in budget.json. */
-export type ListKey = 'people' | 'incomes' | 'lines' | 'accounts' | 'reserve'
+export type { ListKey }
 type RecordOf<K extends ListKey> = BudgetFile[K][number]
 type RecordChange<K extends ListKey> = Partial<Omit<RecordOf<K>, 'id' | 'changed'>>
 
@@ -297,11 +315,47 @@ export function changeRecord<K extends ListKey>(b: BudgetFile, key: K, id: strin
   return { ...b, [key]: records.map((r) => (r.id === id ? { ...r, ...change, changed: now } : r)) }
 }
 
-/**
- * Adds a record to a list with a new ID. (Removing records waits for step 5,
- * which settles with the sync question (D13) how a removal is remembered.)
- */
+/** Adds a record to a list with a new ID. */
 export function addRecord<K extends ListKey>(b: BudgetFile, key: K, record: Omit<RecordOf<K>, 'id' | 'changed'>, now: string): BudgetFile {
-  const added = { ...record, id: newId(), changed: now } as RecordOf<K>
+  // ID and time first, as a file read back has them, so the next save doesn't reorder it. A record
+  // copied from another carries that one's ID and time: always replaced by new ones.
+  const { id: _, changed: __, ...fields } = record as Omit<RecordOf<K>, 'id' | 'changed'> & { id?: string; changed?: string }
+  const added = { id: newId(), changed: now, ...fields } as RecordOf<K>
   return { ...b, [key]: [...(b[key] as RecordOf<K>[]), added] }
+}
+
+/** Why a record can't be removed, in words for the screen; null if it can. */
+export function cantRemove(b: BudgetFile, key: ListKey, id: string): string | null {
+  if (key !== 'people') return null
+  if (id === RILEY.id) return "Riley can't be removed: the budget is always Riley's"
+  const owns = [
+    ...b.lines.filter((l) => l.owner === id).map(() => 'line'),
+    ...b.incomes.filter((i) => i.owner === id).map(() => 'income'),
+    ...b.accounts.filter((a) => a.owner === id).map(() => 'account'),
+  ]
+  if (owns.length === 0) return null
+  const name = b.people.find((p) => p.id === id)?.name ?? 'This person'
+  return `${name} still owns ${owns.length} ${owns.length === 1 ? 'thing' : 'things'} (budget lines, income or accounts): remove them, or make them Shared or Riley's, first`
+}
+
+/**
+ * Removes a record from its list and puts it on the removed list, so a later
+ * sync knows it went (D52). Fails on an unknown ID, or when cantRemove says no.
+ * (From step 6, a line with transactions sorted against it will ask first: the
+ * transactions are in their own files.)
+ */
+export function removeRecord(b: BudgetFile, key: ListKey, id: string, now: string): BudgetFile {
+  const records = b[key] as { id: string }[]
+  if (!records.some((r) => r.id === id)) throw new Error(`No ${key} record has the id ${id}`)
+  const why = cantRemove(b, key, id)
+  if (why) throw new Error(why)
+  return { ...b, [key]: records.filter((r) => r.id !== id), removed: [...b.removed, { id, list: key, changed: now }] }
+}
+
+/** The second person (D16, D24): there's Riley and at most one more. */
+export function addPartner(b: BudgetFile, name: string, now: string): BudgetFile {
+  if (b.people.length >= 2) throw new Error('There can be two people at most: Riley and one more')
+  const trimmed = name.trim()
+  if (trimmed === '') throw new Error('A name is needed')
+  return addRecord(b, 'people', { name: trimmed }, now)
 }

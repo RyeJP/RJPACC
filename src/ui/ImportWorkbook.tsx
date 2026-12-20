@@ -11,8 +11,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Imported } from '../data/budget-file'
 import { PLANS, type Plan } from '../engine/types'
 import { importWorkbook, type ImportRead, type WorkbookImport } from '../workbook/import'
-
-const PLAN_NAMES: Record<Plan, string> = { normal: 'Normal', frugal: 'Frugal', emergency: 'Emergency' }
+import { money } from './money'
+import { PLAN_NAMES } from './words'
 
 export interface ImportProps {
   /** The budget has no lines or income yet, so nothing is replaced. */
@@ -330,10 +330,4 @@ function Section({ title, children }: { title: ReactNode; children: ReactNode })
       {children}
     </div>
   )
-}
-
-/** A figure to the cent, with a real minus sign, as the canvas's boards show them. */
-export function money(n: number): string {
-  const text = Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  return n < -0.004 ? `−${text}` : text
 }

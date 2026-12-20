@@ -24,6 +24,7 @@ Keeping the maths out of the screens means a number can be wrong in only one pla
 - **Every income, budget line and account has an owner:** *Shared*, *Riley* or *the partner*.
 - **Views:** a switch at the top of the screens: *Household* (everything) or a person (that person's lines plus Shared). With only Riley, the switch is hidden and everything simply shows. A person's view shows income and spending totals (their own plus Shared); the cash flow and money order are the household's only, until splitting Shared costs is decided (D40).
 - How Shared costs divide between two people is not in the first version (D30).
+- Built in step 5 (log §16): Settings › People adds, renames and removes the partner; the partner can be removed only once nothing is theirs. Lines and income are edited in a dialog (D53); This month and Budget have the switch.
 
 ## 3. The budget (D7 part 1)
 
@@ -77,7 +78,7 @@ Built in step 3 (log §14).
 - **Saved safely**, as FJAMNG does, and more: write a new copy and wait until it's on the disk, keep the file as it was as `budget.previous.json`, then swap the new one in, so a crash never leaves half a file (D46).
 - **Saved by itself**, half a second after the last change; no Save button (D46). Closing saves anything waiting; if that fails, the window stays open once to say so.
 - **A file that isn't right is refused**, saying where, and never saved over; each file carries a format number, so a file from a newer RJPACC is refused rather than misread (D47).
-- **Ready for syncing later** (D13): every record has a permanent ID and the time it was last changed, which is what a later phone–PC sync needs to merge changes. The theme and backup dates are this PC's; they sit in `budget.json`'s settings until a sync needs them apart (D47).
+- **Ready for syncing later** (D13): every record has a permanent ID and the time it was last changed, which is what a later phone–PC sync needs to merge changes; a removed record is noted on `budget.json`'s `removed` list (D52). The theme and backup dates are this PC's; they sit in `budget.json`'s settings until a sync needs them apart (D47).
 - **The dev copy** uses `Documents\RJPACC (dev copy)`, never the real folder (D43); Claude's checks use a test folder in its scratchpad (`RJPACC_DATA_DIR`, debug builds only).
 - **The window's content security policy**: the installed app runs only its own scripts, styles and fonts (D48).
 

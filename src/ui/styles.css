@@ -336,3 +336,87 @@ h1 {
 .dialog-section-title .chip { margin-left: 0; }
 .table .chip { font-size: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Step 5: This month, Budget, People and Plans (the canvas's boards). */
+
+/* The page's title with the Household / person switch beside it. */
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.page-head .switch { background: var(--panel); box-shadow: var(--shadow); }
+.page-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.switch.soft .seg[aria-pressed='true'] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+
+/* Each plan's own colour (design §11). */
+.plan-n { color: var(--n); }
+.plan-f { color: var(--f); }
+.plan-e { color: var(--e); }
+.plan-name { font-weight: 600; }
+.table thead th.plan-n { color: var(--n); font-weight: 600; }
+.table thead th.plan-f { color: var(--f); font-weight: 600; }
+.table thead th.plan-e { color: var(--e); font-weight: 600; }
+/* Labels hold no figures, and Inter's tabular setting widens hyphens ("Take-home"). */
+.table th[scope='row'], .breakdown dt { font-variant-numeric: normal; }
+.muted { color: var(--muted); }
+
+/* The three plans side by side; the tracking plan outlined in its colour. */
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.plan-card { background: var(--panel); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); border: 2px solid transparent; }
+.plan-card.tracking.n { border-color: var(--n); }
+.plan-card.tracking.f { border-color: var(--f); }
+.plan-card.tracking.e { border-color: var(--e); }
+.plan-card-head, .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.headline { font-family: var(--title-font); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-top: 8px; }
+.plan-card .headline { font-size: 40px; }
+.breakdown { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.breakdown > div { display: flex; justify-content: space-between; gap: 12px; }
+.breakdown dt, .breakdown dd { margin: 0; }
+.chip.good { margin-left: 0; }
+.chip.warn { margin-left: 0; }
+.card-head .chip { font-size: 13px; }
+.card.wide { flex: 3 1 460px; }
+/* Budget's Income and Subscriptions: side by side when both tables fit, one above the other when not. */
+.card.income-card { flex: 1 1 480px; }
+.card.subs-card { flex: 1 1 660px; }
+.card.narrow-card { flex: 1 1 260px; }
+.small-head { font-size: 16px; }
+
+/* The reserve's bar: how much of the target is there. */
+.bar { height: 10px; border-radius: 5px; background: var(--line); margin-top: 10px; overflow: hidden; }
+.bar-fill { height: 10px; border-radius: 5px; background: var(--accent); }
+
+/* Tables inside a card, without the box (the boards' tables). */
+.table-scroll { overflow-x: auto; }
+.table.plain th, .table.plain td { padding: 12px 14px; }
+.table tfoot th, .table tfoot td { border-bottom: 0; font-weight: 600; }
+.table tr.strong th, .table tr.strong td { font-weight: 600; }
+.table tr.clickable { cursor: pointer; }
+.table tr.clickable:hover th, .table tr.clickable:hover td { background: var(--tint); }
+.row-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  min-height: 24px;
+}
+.row-link:hover { text-decoration: underline; }
+
+/* Forms in a dialog: two columns that fold to one when narrow. */
+.dialog.narrow { max-width: 560px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 16px; }
+.form .wide { grid-column: 1 / -1; }
+.form .input, .figure-grid .input { align-self: stretch; width: 100%; }
+.input.amount { text-align: right; font-variant-numeric: tabular-nums; }
+.input::placeholder { color: var(--muted); }
+select.input { cursor: pointer; }
+.confirm { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+.btn.danger { background: var(--bad); color: var(--on-accent); }
+.figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 16px; }
+
+/* The plan-being-tracked switch: each plan in its colour; the chosen one outlined. */
+.switch.plans .plan-seg { font-weight: 600; }
+.switch.plans .plan-seg[aria-pressed='true'] { background: var(--panel); box-shadow: var(--shadow); font-weight: 700; border: 2px solid currentColor; }
+.switch.plans .plan-n[aria-pressed='true'] { color: var(--n); }
+.switch.plans .plan-f[aria-pressed='true'] { color: var(--f); }
+.switch.plans .plan-e[aria-pressed='true'] { color: var(--e); }

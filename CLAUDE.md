@@ -6,7 +6,7 @@ The workspace rules (`C:\RJP_Development\CLAUDE.md`) and Riley's user-level rule
 
 ```
 npm run typecheck        types (a few seconds)
-npm test                 tests, vitest (about 3 s; 220 on 2026-12-20)
+npm test                 tests, vitest (about 5 s; 276 on 2026-12-20)
 npm run made-up-workbook -- "<real workbook>"    remake tests\fixtures\made-up-budget*.xlsx with Excel (about 30 s; add --list to see what's replaced)
 npm run dev              the dev copy in its window ("RJPACC (dev copy)", orange icon), Vite on port 5180
 npm run dev:web          the screens in a browser at http://localhost:5180, no Tauri
@@ -21,7 +21,7 @@ The commit hook runs the type check and the tests (`.claude\fja-checks.json`).
 
 ## Looking at it
 
-`npx vite --port 5199 --strictPort`, then `C:\FJA_Development\FJA_DOCS\tools\look.mjs` with a steps file in the scratchpad; both themes when the look changes (switch with Settings › Look, or `page.emulateMedia({ colorScheme })` for Match Windows), compared with the canvas's "B · Clear" boards (design §11). Stop the server by PID afterwards. Port 5180 is the dev copy's (Riley's): never use it for checks.
+`npx vite --port 5199 --strictPort` (add `--bypass-lock` when Riley's dev copy is running: Vite otherwise refuses a second server for the folder, naming port 5180; the lock only stops the second server, so bypassing it leaves Riley's untouched), then `C:\FJA_Development\FJA_DOCS\tools\look.mjs` with a steps file in the scratchpad; both themes when the look changes (switch with Settings › Look, or `page.emulateMedia({ colorScheme })` for Match Windows), compared with the canvas's "B · Clear" boards (design §11). Stop the server by PID afterwards. Port 5180 is the dev copy's (Riley's): never use it for checks.
 
 ## Release
 

@@ -57,6 +57,10 @@
 | D49 | The workbook import brings in the budget now: lines with their overrides, the net pay, the six plan settings,… | [§15](02-discovery-log.md) |
 | D50 | Importing over a budget that already holds anything (lines, income, reserve entries, plan settings or… | [§15](02-discovery-log.md) |
 | D51 | The workbook is chosen with the window's own file chooser and read in the screens, so the Rust side still… | [§15](02-discovery-log.md) |
+| D52 | Removing a line, an income or a person takes it out of `budget.json` and adds it to a `removed` list there… | [§16](02-discovery-log.md) |
+| D53 | A budget line or an income is edited in a dialog: click its row, or Tab to its name and press Enter; Add a… | [§16](02-discovery-log.md) |
+| D54 | Periods: the Budget page's totals rows are shown a week, fortnight, month or year (a switch beside the page's… | [§16](02-discovery-log.md) |
+| D55 | Figures on screen: tables and the plan cards' breakdown to the cent; This month's big headline figures in… | [§16](02-discovery-log.md) |
 
 ## Log sections
 
@@ -77,3 +81,4 @@
 | 13 | Step 2, the engine | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 14 | Step 3, data files, saving and the backup reminder | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 15 | Step 4, importing the workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 16 | Step 5, the budget screens | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |

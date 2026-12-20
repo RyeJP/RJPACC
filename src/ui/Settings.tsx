@@ -1,13 +1,15 @@
 // Settings: the Look card (the theme), and since step 3 Data and backups (the
 // folder, the last backup, the reminder's days; since step 4 importing the
 // budget workbook, ImportWorkbook.tsx) and, in the dev copy only,
-// the Dev copy card. People, plan settings, accounts and rules join it in
-// later steps.
+// the Dev copy card. Since step 5, People and Plans and money order
+// (SettingsBudget.tsx). Accounts and rules join it in steps 6 and 7.
 import { useEffect, useState } from 'react'
 import { backupDue, daysSinceBackup } from '../data/backup'
 import type { StoredSettings } from '../data/types'
+import type { Settings as PlanSettings } from '../engine/types'
 import { daysAgo, showDate } from './dates'
 import { ImportRow, type ImportProps } from './ImportWorkbook'
+import { PeopleCard, PlansCard, type PeopleProps } from './SettingsBudget'
 import { systemIsDark, type Theme } from './theme'
 
 const CHOICES: { theme: Theme; label: string }[] = [
@@ -33,7 +35,26 @@ export interface DevProps {
   onPretend: (date: string | null) => void
 }
 
-export function Settings({ theme, onTheme, data, dev }: { theme: Theme; onTheme: (t: Theme) => void; data: DataProps; dev: DevProps | null }) {
+/** People and the plans' settings; null when budget.json couldn't be read. */
+export interface BudgetSettingsProps {
+  people: PeopleProps
+  settings: StoredSettings
+  onPlans: (change: Partial<PlanSettings>) => void
+}
+
+export function Settings({
+  theme,
+  onTheme,
+  data,
+  budget = null,
+  dev,
+}: {
+  theme: Theme
+  onTheme: (t: Theme) => void
+  data: DataProps
+  budget?: BudgetSettingsProps | null
+  dev: DevProps | null
+}) {
   const windowsDark = useSystemDark()
   const shown = theme === 'system' ? (windowsDark ? 'dark' : 'light') : theme
   const note =
@@ -54,6 +75,8 @@ export function Settings({ theme, onTheme, data, dev }: { theme: Theme; onTheme:
         </div>
         <p className="sub">{note}</p>
       </section>
+      {budget && <PeopleCard {...budget.people} />}
+      {budget && <PlansCard settings={budget.settings} onChange={budget.onPlans} />}
       <DataCard {...data} />
       {dev && <DevCard {...dev} today={data.today} />}
     </div>

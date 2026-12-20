@@ -14,7 +14,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 2 | Engine: budget, cash flow, money order; built 2026-12-20 (D40–D42) | 1, 3 |
 | 3 | Data files, saving, backup reminder; built 2026-12-20 (D43–D48) | n/a |
 | 4 | Importing the workbook; built 2026-12-20 (D49–D51), tried by Riley | 1 |
-| 5 | Budget screens | 1 |
+| 5 | Budget screens; built 2026-12-20 (D52–D55) | 1 |
 | 6 | Transactions: typing in and ING import | 2 |
 | 7 | Sorting rules | 2 |
 | 8 | Budget vs actual | 2 |
@@ -75,6 +75,7 @@ The one-off import (D10, design §8). It reads the workbook with RJPACC's own re
 *This month* (the three plans side by side, the tracking plan chosen); *Budget* (income per person; lines by group, editable: name, owner, frequency, amounts, overrides, first due month; add and remove lines); *Periods*; the household and per-person switch (hidden until a partner is added); adding the partner in Settings.
 - **Tested:** the editing logic; `look.mjs` on each page with test data.
 - **Riley tries:** edits lines and plans, and compares the cash flow with the spreadsheet.
+- **Built 2026-12-20** (log §16): `src\ui\ThisMonth.tsx`, `Budget.tsx`, `LineDialog.tsx`, `IncomeDialog.tsx`, `Switch.tsx`, `SettingsBudget.tsx`. Removals are kept on a `removed` list for the later sync (D52); lines and income are edited in a dialog (D53); totals by week, fortnight, month or year, with a Periods card (D54); tables to the cent, headline figures in whole dollars (D55). Settings has People and Plans and money order; tracking start waits for step 6.
 
 ## Step 6: Transactions: typing in and ING import (high)
 

@@ -14,7 +14,7 @@ import { memoryStore, type MemoryStore } from '../src/data/store'
 import { localDate } from '../src/data/today'
 import type { BudgetFile } from '../src/data/types'
 import { App } from '../src/ui/App'
-import { money } from '../src/ui/ImportWorkbook'
+import { money } from '../src/ui/money'
 import type { PageId } from '../src/ui/pages'
 import { fromWorkbook } from '../src/workbook/import'
 import { readWorkbook } from '../src/workbook/xlsx'
@@ -92,7 +92,8 @@ describe('This month, while the budget is empty', () => {
   it("doesn't once there's a budget", async () => {
     await show('month', importInto(emptyBudget('2027-01-01', T0), madeUpImport(), T0))
     expect(host.textContent).not.toContain('Start by importing')
-    expect(host.textContent).toContain('Nothing here yet')
+    // Step 5: the three plans instead.
+    expect(host.textContent).toContain('left before transfers')
   })
 })
 

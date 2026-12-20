@@ -68,6 +68,21 @@ export interface StoredSettings extends Settings, Stamped {
 
 export type StoredPurchase = PurchaseInputs & Stamped
 
+/** The lists of records in budget.json. */
+export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve'] as const
+export type ListKey = (typeof LISTS)[number]
+
+/**
+ * A record that was removed: its ID, which list it was in, and when (D52). A
+ * later phone–PC sync (D13) reads this, so a removal on one copy isn't undone
+ * by the other copy still holding the record.
+ */
+export interface Removed {
+  id: string
+  list: ListKey
+  changed: string
+}
+
 /** budget.json. */
 export interface BudgetFile {
   format: typeof FORMAT
@@ -79,6 +94,8 @@ export interface BudgetFile {
   purchase: StoredPurchase
   /** The emergency reserve's ledger, in order. */
   reserve: StoredMovement[]
+  /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
+  removed: Removed[]
 }
 
 /** What a transaction is (design §4). Until it's sorted (step 7), it's unsorted. */

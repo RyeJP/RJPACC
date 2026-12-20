@@ -1,6 +1,7 @@
 // The nine pages in the side menu, in order (design §11, the canvas's
 // "B · Clear" boards), and the build step that fills each one
-// (docs/07-build-plan.md). Settings has its Look card from step 0b.
+// (docs/07-build-plan.md). Settings has its Look card from step 0b; This
+// month and Budget are built (step 5).
 
 export type PageId =
   | 'month'
