@@ -420,3 +420,36 @@ select.input { cursor: pointer; }
 .switch.plans .plan-n[aria-pressed='true'] { color: var(--n); }
 .switch.plans .plan-f[aria-pressed='true'] { color: var(--f); }
 .switch.plans .plan-e[aria-pressed='true'] { color: var(--e); }
+
+/* Step 6: Tracking, the ING import and Accounts (the canvas's boards). */
+
+/* A row of the page that takes the whole width (Tracking's tools and card). */
+.wide-row { flex: 1 1 100%; }
+.month-nav { display: flex; align-items: center; gap: 10px; }
+.month-name { font-weight: 600; min-width: 9em; text-align: center; }
+.search { display: flex; gap: 8px; align-items: center; }
+.search .input { width: 240px; max-width: 100%; }
+/* Descriptions wrap rather than push the amounts off the side; they're words, so
+   without the figures' tabular setting, which widens their hyphens. */
+.table td.description { white-space: normal; min-width: 220px; overflow-wrap: anywhere; }
+.table td.description, .file-name, .facts dd { font-variant-numeric: normal; }
+/* The search has its own Clear button (44 px, as every button), so not the box's small cross too. */
+.search .input::-webkit-search-cancel-button { display: none; }
+.row-link.plain { color: var(--ink); font-weight: 400; }
+/* Money in, as the board shows pay: the under-plan colour and bold; "+" says it in words. */
+.money-in { color: var(--good); font-weight: 600; }
+.chip.quiet { color: var(--muted); }
+.chip { white-space: nowrap; }
+.last-import { border-bottom: 0; border-top: 1px solid var(--line); }
+/* A note that isn't a problem: the warm ground, as the banner's. */
+.note { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; }
+
+/* The import dialog's file and account side by side; a transaction's facts. */
+.dialog-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.grow { flex: 1 1 240px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 16px; margin: 0; }
+.facts .wide { grid-column: 1 / -1; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }

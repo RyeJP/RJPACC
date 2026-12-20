@@ -144,6 +144,37 @@ pub fn write_file(app: tauri::AppHandle, name: String, text: String) -> Result<(
     write_safely(&file(&app, &name)?, &text)
 }
 
+/// The years with a transactions file in `dir`, oldest first (step 6). The
+/// screens open every one, not only the years tracking covers now, so a
+/// transaction kept before tracking starts is never missed (removing the line
+/// or account it belongs to has to know about it). No folder yet: none.
+pub fn transaction_years_in(dir: &Path) -> Result<Vec<u16>, String> {
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(e) => return Err(format!("{}: {e}", dir.display())),
+    };
+    let mut years = vec![];
+    for entry in entries {
+        let name = entry.map_err(|e| format!("{}: {e}", dir.display()))?.file_name();
+        let name = name.to_string_lossy();
+        if !allowed(&name) {
+            continue;
+        }
+        if let Some(year) = name.strip_prefix("transactions-").and_then(|n| n.strip_suffix(".json")) {
+            years.push(year.parse().map_err(|_| format!("{name}: not a year"))?);
+        }
+    }
+    years.sort();
+    Ok(years)
+}
+
+/// The years with a transactions file in the data folder (transaction_years_in).
+#[tauri::command]
+pub fn transaction_years(app: tauri::AppHandle) -> Result<Vec<u16>, String> {
+    transaction_years_in(&folder(&app)?)
+}
+
 /// Opens the data folder in Explorer, for copying it to the USB drive.
 #[tauri::command]
 pub fn open_folder(app: tauri::AppHandle) -> Result<(), String> {
@@ -173,6 +204,25 @@ mod tests {
         let mut out: Vec<String> = fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
         out.sort();
         out
+    }
+
+    #[test]
+    fn the_years_with_transactions_are_listed_oldest_first() {
+        let dir = scratch("years");
+        for name in [
+            "budget.json",
+            "transactions-2028.json",
+            "transactions-2026.json",
+            "transactions-2026.previous.json",
+            "transactions-2027.json.rjpacc-tmp",
+            "transactions-27.json",
+            "notes.txt",
+        ] {
+            fs::write(dir.join(name), "x").unwrap();
+        }
+        assert_eq!(transaction_years_in(&dir).unwrap(), [2026, 2028]);
+        assert_eq!(transaction_years_in(&dir.join("not-there")).unwrap(), Vec::<u16>::new());
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

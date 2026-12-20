@@ -1,4 +1,5 @@
 // The words the screens use for the budget's choices, in one place.
+import type { AccountKind, TransactionKind } from '../data/types'
 import { SHARED, type Frequency, type Group, type Owner, type PayFrequency, type Person, type Plan } from '../engine/types'
 
 export const PLAN_NAMES: Record<Plan, string> = { normal: 'Normal', frugal: 'Frugal', emergency: 'Emergency' }
@@ -14,6 +15,24 @@ export const FREQUENCY_NAMES: Record<Frequency | PayFrequency, string> = {
 export const GROUP_NAMES: Record<Group, string> = { living: 'Living costs', home: 'Home costs', subscriptions: 'Subscriptions' }
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const
+
+/** The kinds of account (design §4), as the Settings board names them. */
+export const ACCOUNT_KIND_NAMES: Record<AccountKind, string> = {
+  everyday: 'Everyday',
+  savings: 'Savings',
+  'credit-card': 'Credit card',
+  loan: 'Loan',
+  etfs: 'ETFs',
+  super: 'Super',
+}
+
+/** What a transaction is, besides spending against a line (which shows the line's name). */
+export const KIND_NAMES: Record<Exclude<TransactionKind, 'spending'>, string> = {
+  unsorted: 'Not sorted',
+  income: 'Pay',
+  'irregular-income': 'Irregular income',
+  'not-spending': 'Not spending',
+}
 
 /** "Jan"…"Dec" from a month 1 to 12. */
 export const shortMonth = (m: number): string => MONTHS[m - 1].slice(0, 3)

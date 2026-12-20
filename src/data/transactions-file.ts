@@ -1,15 +1,17 @@
 // transactions-YYYY.json: one year's transactions (design §6). About 2,000 a
 // year is about half a megabyte, so a file per year keeps each save small.
-// Step 6 types transactions in and imports them; step 3 gives the file.
+// Step 3 gave the file; step 6 types transactions in and imports them, and
+// adds each one's import time and the file's removed list (D58), both read as
+// "none" from an older file, so the format number stays 1.
 import { date, each, FileProblem, format, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
-import { FORMAT, TRANSACTION_KINDS, type Transaction, type TransactionsFile } from './types'
+import { FORMAT, TRANSACTION_KINDS, type RemovedTransaction, type Transaction, type TransactionsFile } from './types'
 
 export function transactionsFile(year: number): string {
   return `transactions-${year}.json`
 }
 
 export function emptyYear(year: number): TransactionsFile {
-  return { format: FORMAT, year, transactions: [] }
+  return { format: FORMAT, year, transactions: [], removed: [] }
 }
 
 export function serializeYear(f: TransactionsFile): string {
@@ -28,6 +30,7 @@ export function parseYear(text: string, year: number): Parsed<TransactionsFile> 
     format(o, name, FORMAT)
     if (o.year !== year) throw new FileProblem(`${name} › year should be ${year}`)
     const transactions = each(o, 'transactions', name, (r, at): Transaction => {
+      // The fields in the order a new transaction has them, so a file read back and saved keeps its text.
       const t: Transaction = {
         ...stamps(r, at),
         date: date(r, 'date', at),
@@ -35,6 +38,7 @@ export function parseYear(text: string, year: number): Parsed<TransactionsFile> 
         cents: cents(r, 'cents', at),
         account: str(r, 'account', at),
         balanceCents: r.balanceCents === null ? null : cents(r, 'balanceCents', at),
+        imported: r.imported === undefined || r.imported === null ? null : time(r, 'imported', at),
         kind: oneOf(r, 'kind', at, TRANSACTION_KINDS),
         line: r.line === null ? null : str(r, 'line', at),
       }
@@ -43,6 +47,19 @@ export function parseYear(text: string, year: number): Parsed<TransactionsFile> 
       return t
     })
     uniqueIds(transactions, `${name} › transactions`)
-    return { format: FORMAT, year, transactions }
+    const removed =
+      o.removed === undefined ? [] : each(o, 'removed', name, (r, at): RemovedTransaction => stamps(r, at))
+    return { format: FORMAT, year, transactions, removed }
   })
+}
+
+/**
+ * An import's time, exactly as RJPACC writes it (2027-01-05T09:30:00.000Z):
+ * the latest import is found by comparing these as text, so a time written
+ * any other way would sort wrongly.
+ */
+function time(o: Obj, key: string, at: string): string {
+  const v = str(o, key, at)
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v) || Number.isNaN(Date.parse(v))) throw new FileProblem(`${at} › ${key} should be a time`)
+  return v
 }

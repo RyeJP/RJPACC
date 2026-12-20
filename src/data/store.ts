@@ -16,6 +16,8 @@ export interface Store {
   read(name: string): Promise<string | null>
   /** Saves a file (safely, in the app: design §6). */
   write(name: string, text: string): Promise<void>
+  /** The years with a transactions file, oldest first (step 6). */
+  years(): Promise<number[]>
   /** Opens the folder in Explorer. */
   openFolder(): Promise<void>
 }
@@ -28,6 +30,7 @@ export async function appStore(): Promise<Store> {
     dev,
     read: (name) => invoke<string | null>('read_file', { name }),
     write: (name, text) => invoke<void>('write_file', { name, text }),
+    years: () => invoke<number[]>('transaction_years'),
     openFolder: () => invoke<void>('open_folder'),
   }
 }
@@ -68,6 +71,13 @@ export function memoryStore(files: Record<string, string> = {}, folder = '(brows
     },
     async openFolder() {
       store.opened++
+    },
+    async years() {
+      return [...store.files.keys()]
+        .map((name) => /^transactions-(\d{4})\.json$/.exec(name))
+        .filter((m) => m !== null)
+        .map((m) => Number(m[1]))
+        .sort((a, b) => a - b)
     },
   }
   return store

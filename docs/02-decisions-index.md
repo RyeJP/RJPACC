@@ -61,6 +61,11 @@
 | D53 | A budget line or an income is edited in a dialog: click its row, or Tab to its name and press Enter; Add a… | [§16](02-discovery-log.md) |
 | D54 | Periods: the Budget page's totals rows are shown a week, fortnight, month or year (a switch beside the page's… | [§16](02-discovery-log.md) |
 | D55 | Figures on screen: tables and the plan cards' breakdown to the cent; This month's big headline figures in… | [§16](02-discovery-log.md) |
+| D56 | Tracking starts is a setting (Settings › Plans and money order, as the board draws it). Transactions before… | [§17](02-discovery-log.md) |
+| D57 | Typing a transaction in chooses what it is in the same dialog: Not sorted, a budget line, Pay, Irregular… | [§17](02-discovery-log.md) |
+| D58 | An imported row is the bank's: its date, description, amount and account can't be edited, and it can't be… | [§17](02-discovery-log.md) |
+| D59 | Tracking's search looks through every month's descriptions, any case, newest first with the year shown;… | [§17](02-discovery-log.md) |
+| D60 | An ING export is brought in whole or not at all: a row that isn't right refuses the file, naming its line and… | [§17](02-discovery-log.md) |
 
 ## Log sections
 
@@ -82,3 +87,4 @@
 | 14 | Step 3, data files, saving and the backup reminder | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 15 | Step 4, importing the workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 16 | Step 5, the budget screens | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 17 | Step 6, transactions | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |

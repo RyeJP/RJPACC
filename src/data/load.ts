@@ -10,7 +10,8 @@
 import { BUDGET_FILE, changeSettings, emptyBudget, parseBudget, serialize } from './budget-file'
 import type { SaveState } from './saver'
 import type { Store } from './store'
-import type { BudgetFile, Theme } from './types'
+import { emptyYear, parseYear, transactionsFile } from './transactions-file'
+import type { BudgetFile, Theme, TransactionsFile } from './types'
 
 export type Loaded =
   | { budget: BudgetFile; save: SaveState }
@@ -51,4 +52,36 @@ export async function loadBudget(store: Store, today: string, now: string, legac
   } catch (e) {
     return { budget, save: { state: 'failed', problem: String(e instanceof Error ? e.message : e) } }
   }
+}
+
+/** A year of transactions as opened: its file, or what's wrong with it. */
+export type YearState = { ok: true; file: TransactionsFile } | { ok: false; problem: string }
+
+/**
+ * Opens the years' transaction files (step 6). A year with no file yet is an
+ * empty year, written only once something is added to it. A file that can't
+ * be read, or isn't right, is said and never saved over (D47); the other
+ * years still work.
+ */
+export async function loadYears(store: Store, years: number[]): Promise<Record<number, YearState>> {
+  const out: Record<number, YearState> = {}
+  await Promise.all(
+    years.map(async (y) => {
+      const name = transactionsFile(y)
+      let text: string | null
+      try {
+        text = await store.read(name)
+      } catch (e) {
+        out[y] = { ok: false, problem: `RJPACC couldn't open ${name}: ${String(e instanceof Error ? e.message : e)}` }
+        return
+      }
+      if (text === null) {
+        out[y] = { ok: true, file: emptyYear(y) }
+        return
+      }
+      const parsed = parseYear(text, y)
+      out[y] = parsed.ok ? { ok: true, file: parsed.file } : { ok: false, problem: parsed.problem }
+    }),
+  )
+  return out
 }

@@ -31,6 +31,10 @@ What's particular to this project, in plain words.
 - [Blank and zero in the plans](#blank-and-zero-in-the-plans)
 - [How a removal is remembered](#how-a-removal-is-remembered)
 - [Periods: a week, a fortnight, a month, a year](#periods-a-week-a-fortnight-a-month-a-year)
+- [Reading a CSV file](#reading-a-csv-file)
+- [Money in whole cents](#money-in-whole-cents)
+- [Recognising a row already imported](#recognising-a-row-already-imported)
+- [Undoing an import](#undoing-an-import)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -253,3 +257,31 @@ Riley can't be removed, and the partner only once nothing is theirs (no lines, i
 The engine works in months (the workbook's Summary does). For other periods it converts as the workbook's Periods sheet does: a **year** is a month × 12; a **week** is a year ÷ 52, and a **fortnight** a year ÷ 26. So a week isn't a month ÷ 4 (that would be 48 weeks a year): $1,300 a month is $300 a week, not $325.
 
 On the Budget page the switch beside the note (Week, Fortnight, Month, Year) changes every card's totals row; the lines themselves always show their amounts as paid. The Periods card at the bottom shows the tracking plan's figures all four ways at once.
+
+## Reading a CSV file
+
+A CSV ("comma-separated values") file is a table as plain text: one row a line, the fields split by commas. ING's export starts `Date,Description,Credit,Debit,Balance`.
+
+The catch is a description with a comma in it, such as `FAKE STREAMING, INC - Visa Purchase`. Splitting the line at every comma would cut it in two and shift every field after it. So the format puts such a field in double quotes (`"FAKE STREAMING, INC - Visa Purchase"`), and a double quote inside one is written twice (`"THE ""QUOTED"" SHOP"`). A quoted field can even hold a line break. RJPACC's reader (`src\data\ing-csv.ts`, `readCsv`) walks the text a character at a time, knowing whether it's inside quotes, which is what the standard (RFC 4180) describes.
+
+Then it checks ING's own layout: the headings exactly, five fields a row, a real day written DD/MM/YYYY, exactly one of Credit (positive) or Debit (negative), two decimals. A row that isn't right refuses the whole file, saying which line (D60): half an export brought in would be harder to notice than none.
+
+## Money in whole cents
+
+A computer keeps a number like 0.29 as a binary fraction, the way 1/3 can only be written 0.333… in decimals. So 0.29 is held as a hair off 0.29, and 0.29 × 100 comes out as 28.999999999999996, not 29. Added up over thousands of transactions, those hairs could leave a total a cent out.
+
+So a transaction keeps its amount in **whole cents** (`-4520` for −$45.20), which a computer holds exactly. The ING reader works the cents out from the digits themselves (45 × 100 + 20), never by multiplying. An amount you type is read as dollars and checked against itself written to two decimals, so 12.345 is refused rather than rounded. Budget lines aren't in cents: they're the workbook's own figures, which can have more decimals (a yearly figure ÷ 52), and the engine never rounds (D42).
+
+## Recognising a row already imported
+
+ING's exports overlap: one taken on 20 January and one on 5 February both hold 13 to 20 January. Importing both must not count those days twice (D31).
+
+There's no ID in ING's file to go by, so RJPACC treats a row as already imported when the account already holds one with the same **date, description, amount and balance**. The balance (the account's balance just after the row) is what makes this safe: two real coffees of $4.50 on the same day leave different balances, so they're two rows, not one seen twice.
+
+Almost always. A coffee, its refund and a second coffee on one day leave the same balance after each coffee. So the rows are matched **one for one**: if the file holds a row twice and RJPACC once, one more is added. Typed-in transactions have no balance, so an import never mistakes one of them for a bank row.
+
+The preview also checks that each row's balance follows on from the row before it in time (the earlier balance plus this row's amount). Where it doesn't, it says so, without refusing: a row may be missing from the export, or the bank listed a day's rows in another order.
+
+## Undoing an import
+
+Every row an import adds carries the import's time (`"imported"` in `transactions-2027.json`). That's what **Undo this import** goes by: it takes out every row with the latest import's time, and puts their IDs on the year file's `removed` list (as a removed budget line is, D52). Importing the same file again then finds them missing and brings them back as new, unsorted rows. Imported rows can't be removed one at a time (D58): they're the bank's record, and a gap in the middle of it would go unnoticed.

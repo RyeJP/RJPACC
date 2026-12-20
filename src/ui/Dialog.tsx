@@ -5,7 +5,8 @@
 // opens and gives it back to whatever had it when it closes.
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
-export function Dialog({ title, onClose, children, foot }: { title: string; onClose: () => void; children: ReactNode; foot: ReactNode }) {
+/** `wide` for a preview with a table (the import boards' width); otherwise a form's narrower width. */
+export function Dialog({ title, onClose, children, foot, wide = false }: { title: string; onClose: () => void; children: ReactNode; foot: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLElement>(null)
   const titleId = useId()
   const close = useRef(onClose)
@@ -32,7 +33,7 @@ export function Dialog({ title, onClose, children, foot }: { title: string; onCl
     <div className="scrim">
       <section
         ref={box}
-        className="dialog narrow"
+        className={`dialog${wide ? '' : ' narrow'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

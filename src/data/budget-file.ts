@@ -297,7 +297,7 @@ function readBudget(o: Obj): BudgetFile {
   return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, removed }
 }
 
-type SettingsChange = Partial<Omit<StoredSettings, 'id' | 'changed'>>
+export type SettingsChange = Partial<Omit<StoredSettings, 'id' | 'changed'>>
 
 /** Changes settings; only the settings record's time moves. */
 export function changeSettings(b: BudgetFile, change: SettingsChange, now: string): BudgetFile {
@@ -341,8 +341,9 @@ export function cantRemove(b: BudgetFile, key: ListKey, id: string): string | nu
 /**
  * Removes a record from its list and puts it on the removed list, so a later
  * sync knows it went (D52). Fails on an unknown ID, or when cantRemove says no.
- * (From step 6, a line with transactions sorted against it will ask first: the
- * transactions are in their own files.)
+ * The transactions are in their own files, so App does their part (step 6): a
+ * removed line's transactions go back to Not sorted (unsortLine, after the
+ * line's dialog says how many), and an account with any is refused (inAccount).
  */
 export function removeRecord(b: BudgetFile, key: ListKey, id: string, now: string): BudgetFile {
   const records = b[key] as { id: string }[]

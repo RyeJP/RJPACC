@@ -15,7 +15,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 3 | Data files, saving, backup reminder; built 2026-12-20 (D43–D48) | n/a |
 | 4 | Importing the workbook; built 2026-12-20 (D49–D51), tried by Riley | 1 |
 | 5 | Budget screens; built 2026-12-20 (D52–D55), tried by Riley | 1 |
-| 6 | Transactions: typing in and ING import | 2 |
+| 6 | Transactions: typing in and ING import; built 2026-12-20 (D56–D60) | 2 |
 | 7 | Sorting rules | 2 |
 | 8 | Budget vs actual | 2 |
 | 9 | Bills calendar | 2 |
@@ -82,6 +82,7 @@ The one-off import (D10, design §8). It reads the workbook with RJPACC's own re
 Accounts (D12); typing a transaction in; the ING CSV importer (design §4): the real format, skipping before 1 January 2027 (D28), recognising rows already imported, a preview before adding. Transactions listed by month, with a search.
 - **Tested:** a made-up CSV in ING's format: quoted descriptions, dates, signs, the start date, duplicates across overlapping files.
 - **Riley tries:** imports a real ING export into the dev copy; re-imports it and sees nothing doubled.
+- **Built 2026-12-20** (log §17): `src\data\ing-csv.ts`, `src\data\transactions.ts`, `src\ui\Tracking.tsx`, `TransactionDialog.tsx`, `ImportIng.tsx`, `SettingsAccounts.tsx`, and the Rust side's list of year files. Tracking starts is a setting, with what's before it kept but hidden (D56); typing in chooses what it is (D57); imported rows are the bank's, and the latest import can be undone (D58); search looks through every month (D59); an export comes in whole or not at all, rows already imported matched one for one, accounts in Settings (D60).
 
 ## Step 7: Sorting rules (high)
 

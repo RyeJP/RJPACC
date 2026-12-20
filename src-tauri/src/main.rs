@@ -2,8 +2,8 @@
 //
 // The Rust side does what the screens can't do themselves (design §1): the
 // window, and since step 3 the data files in Documents\RJPACC (files.rs; the
-// dev copy's in Documents\RJPACC (dev copy)). Step 6 adds the file picker for
-// ING exports.
+// dev copy's in Documents\RJPACC (dev copy)); since step 6, which years have
+// a transactions file. The window's own file chooser picks the ING exports.
 //
 // `npm run dev` runs the dev copy: its own identifier and title
 // (tauri.dev.conf.json), so it keeps its own window storage and runs beside
@@ -22,6 +22,7 @@ fn main() {
             files::read_file,
             files::write_file,
             files::open_folder,
+            files::transaction_years,
         ])
         .run(tauri::generate_context!())
         .expect("RJPACC couldn't start");

@@ -8,7 +8,9 @@
 // (Settings › Data and backups), and This month says to while the budget is
 // empty. Since step 5 it works out the budget's figures (the engine,
 // runBudget) after each change, shows This month and Budget, and keeps the
-// Household / person view the two pages share.
+// Household / person view the two pages share. Since step 6 it also holds the
+// open years of transactions (transactions-2027.json…), each saved by itself
+// when it changes, and shows Tracking.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -28,24 +30,57 @@ import {
   toInputs,
   type Imported,
 } from '../data/budget-file'
-import type { Loaded } from '../data/load'
-import { createSaver, type SaveState } from '../data/saver'
+import { loadYears, type Loaded, type YearState } from '../data/load'
+import { createSaver, type Saver, type SaveState } from '../data/saver'
 import type { Store } from '../data/store'
 import { localDate, pretendDate, setPretendDate } from '../data/today'
-import type { BudgetFile } from '../data/types'
+import { serializeYear, transactionsFile } from '../data/transactions-file'
+import {
+  addImported,
+  addTransaction,
+  changeTransaction,
+  changeWhat,
+  hiddenBefore,
+  inAccount,
+  removeTransaction,
+  sortedTo,
+  undoImport,
+  unsortLine,
+  yearsToLoad,
+  type Years,
+} from '../data/transactions'
+import type { BudgetFile, TransactionsFile } from '../data/types'
 import { runBudget, type BudgetFigures } from '../engine'
 import { BackupBanner } from './BackupBanner'
 import { Budget, type BudgetEdits } from './Budget'
 import { PAGES, type PageId } from './pages'
 import { Settings } from './Settings'
+import { ING_ORANGE } from './SettingsAccounts'
 import { HOUSEHOLD, viewOf, ViewSwitch, type ViewId } from './Switch'
 import { applyTheme, type Theme } from './theme'
 import { ThisMonth } from './ThisMonth'
+import { Tracking, type TrackingEdits } from './Tracking'
 import { MONTHS } from './words'
 
 type Figures = { ok: true; figures: BudgetFigures } | { ok: false; problem: string }
 
-export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start?: PageId; store: Store; loaded: Loaded; saveDelay?: number }) {
+export function App({
+  start = 'month',
+  store,
+  loaded,
+  years: loadedYears = {},
+  onDisk: listedYears,
+  saveDelay = 500,
+}: {
+  start?: PageId
+  store: Store
+  loaded: Loaded
+  /** The years of transactions opened at start (main.tsx); any not given are opened here. */
+  years?: Record<number, YearState>
+  /** The years with a transactions file, as main.tsx found them; listed here if not given. */
+  onDisk?: number[]
+  saveDelay?: number
+}) {
   const [current, setCurrent] = useState<PageId>(start)
   const [budget, setBudget] = useState<BudgetFile | null>(loaded.budget)
   const [save, setSave] = useState<SaveState>(loaded.budget ? loaded.save : { state: 'saved' })
@@ -61,6 +96,12 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
   const latest = useRef(budget)
   const saver = useMemo(() => createSaver(store, BUDGET_FILE, setSave, saveDelay), [store, saveDelay])
   const [viewId, setViewId] = useState<ViewId>(HOUSEHOLD)
+  // The open years of transactions, and each one's saving (step 6).
+  const [years, setYears] = useState(loadedYears)
+  const yearsRef = useRef(years)
+  const [yearSaves, setYearSaves] = useState<Record<number, SaveState>>({})
+  const savers = useRef(new Map<number, Saver>())
+  const [onDisk, setOnDisk] = useState<number[] | null>(listedYears ?? null)
   useToday()
 
   const today = pretend ?? localDate()
@@ -81,6 +122,40 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
 
   useEffect(() => applyTheme(theme), [theme])
 
+  // The years with a transactions file, if main.tsx didn't say.
+  useEffect(() => {
+    if (onDisk !== null) return
+    let gone = false
+    store
+      .years()
+      .then((ys) => !gone && setOnDisk(ys))
+      .catch((e) => !gone && setNotice(`RJPACC couldn't list the transaction files: ${String(e instanceof Error ? e.message : e)}`))
+    return () => {
+      gone = true
+    }
+  }, [store, onDisk])
+
+  // Every year with a file, and the years tracking covers (D56), opened as tracking start moves back or a new year comes.
+  const trackingStart = budget?.settings.trackingStart ?? null
+  useEffect(() => {
+    if (!trackingStart) return
+    const missing = yearsToLoad(trackingStart, today, onDisk ?? []).filter((y) => !(y in yearsRef.current))
+    if (missing.length === 0) return
+    let gone = false
+    void loadYears(store, missing).then((got) => {
+      if (gone) return
+      // Any opened meanwhile stay as they are (they may have changed since).
+      yearsRef.current = { ...got, ...yearsRef.current }
+      setYears(yearsRef.current)
+    })
+    return () => {
+      gone = true
+    }
+  }, [store, trackingStart, today, onDisk])
+
+  // The years that read back right: the ones that can be shown and changed.
+  const openYears = useMemo(() => okYears(years), [years])
+
   // A first save that failed on opening is tried again (saving needs a change to save).
   useEffect(() => {
     if (loaded.budget && loaded.save.state === 'failed') saver.change(serialize(loaded.budget))
@@ -89,14 +164,14 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
   // Anything still waiting is saved when the window closes. If that save
   // fails, the window stays open once to say so; closing again closes it.
   useEffect(() => {
-    const hide = () => void saver.flush()
+    const hide = () => void flushAll()
     window.addEventListener('pagehide', hide)
     let gone = false
     let unlisten: (() => void) | undefined
     if (isTauri()) {
       getCurrentWindow()
         .onCloseRequested(async (event) => {
-          const saved = await saver.flush()
+          const saved = await flushAll()
           if (!saved && !closeWarnedRef.current) {
             event.preventDefault()
             closeWarnedRef.current = true
@@ -112,6 +187,48 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
       unlisten?.()
     }
   }, [saver])
+
+  /** Saves everything waiting now: the budget and every year. Resolves to whether all of it is saved. */
+  function flushAll(): Promise<boolean> {
+    return Promise.all([saver.flush(), ...[...savers.current.values()].map((s) => s.flush())]).then((all) => all.every(Boolean))
+  }
+
+  /** A year's saver, made the first time it's needed: one per file, as the budget's (D46). */
+  const yearSaver = (y: number): Saver => {
+    let s = savers.current.get(y)
+    if (!s) {
+      s = createSaver(store, transactionsFile(y), (state) => setYearSaves((all) => ({ ...all, [y]: state })), saveDelay)
+      savers.current.set(y, s)
+    }
+    return s
+  }
+
+  /**
+   * Changes the transactions (step 6): `change` gets the open years and gives
+   * back new ones; each year file it changed is saved. A change it refuses
+   * (an imported row's bank fields, a year that can't be read) changes
+   * nothing, and says why at the top. Returns whether it was made.
+   */
+  const updateYears = (change: (ys: Years, now: string) => Years): boolean => {
+    const before = okYears(yearsRef.current)
+    let next: Years
+    try {
+      next = change(before, new Date().toISOString())
+    } catch (e) {
+      setNotice(`That change wasn't made: ${String(e instanceof Error ? e.message : e)}.`)
+      return false
+    }
+    const changed = Object.keys(next)
+      .map(Number)
+      .filter((y) => next[y] !== before[y])
+    if (changed.length === 0) return true
+    const all = { ...yearsRef.current }
+    for (const y of changed) all[y] = { ok: true, file: next[y] }
+    yearsRef.current = all
+    setYears(all)
+    for (const y of changed) yearSaver(y).change(serializeYear(next[y]))
+    return true
+  }
 
   const update = (change: (b: BudgetFile, now: string) => BudgetFile) => {
     if (!latest.current) return
@@ -140,9 +257,17 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
   // replaced and saved straight away rather than after the usual pause.
   // Resolves to whether that save worked (if not, the banner above says so,
   // and the save is tried again with the next change or on closing).
+  //
+  // A line the import replaces (one renamed in the workbook) is removed (D50):
+  // its transactions go back to Not sorted, as when a line is removed by hand.
   const importBudget = async (imp: Imported): Promise<boolean> => {
     const current = latest.current
     if (!current) throw new Error("budget.json can't be read")
+    const now = new Date().toISOString()
+    const next = importInto(current, imp, now)
+    const gone = current.lines.filter((l) => !next.lines.some((n) => n.id === l.id)).map((l) => l.id)
+    const why = gone.length > 0 ? transactionsProblem() : null
+    if (why) throw new Error(`it replaces lines, and ${why}`)
     if (!isEmpty(current)) {
       try {
         await store.write(BEFORE_IMPORT_FILE, serialize(current))
@@ -150,8 +275,25 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
         throw new Error(`RJPACC couldn't keep the budget as it is now in ${BEFORE_IMPORT_FILE}: ${String(e instanceof Error ? e.message : e)}`)
       }
     }
-    update((b, now) => importInto(b, imp, now))
-    return saver.flush()
+    if (gone.length > 0 && !updateYears((ys, t) => gone.reduce((y, id) => unsortLine(y, id, t), ys))) throw new Error('see the message at the top')
+    update(() => next)
+    return flushAll()
+  }
+
+  /**
+   * Why RJPACC can't yet tell which transactions belong to a line or an account
+   * (to remove it safely): a year that can't be read, or years still opening.
+   * Null once every year with a file is open.
+   */
+  const transactionsProblem = (): string | null => {
+    const refused = Object.keys(yearsRef.current)
+      .map(Number)
+      .filter((y) => !yearsRef.current[y].ok)
+    if (refused.length > 0) return `${transactionsFile(refused[0])} can't be read (see the message at the top), so RJPACC can't tell what belongs to it`
+    if (onDisk === null) return 'RJPACC is still finding the transaction files; try again in a moment'
+    const start = latest.current?.settings.trackingStart
+    if (start && yearsToLoad(start, today, onDisk).some((y) => !(y in yearsRef.current))) return 'RJPACC is still opening the transactions; try again in a moment'
+    return null
   }
   const choosePretend = (date: string | null) => {
     setPretendDate(date)
@@ -161,7 +303,14 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
   // Editing the budget (step 5): each change is one record's, with its time (D13).
   const edits: BudgetEdits = {
     onSaveLine: (id, fields) => update((b, now) => (id ? changeRecord(b, 'lines', id, fields, now) : addRecord(b, 'lines', fields, now))),
-    onRemoveLine: (id) => update((b, now) => removeRecord(b, 'lines', id, now)),
+    // Its transactions go back to Not sorted first, so only once every year is open and readable; otherwise the line stays.
+    onRemoveLine: (id) => {
+      if (!latest.current?.lines.some((l) => l.id === id)) return
+      const why = transactionsProblem()
+      if (why) return setNotice(`That line wasn't removed: ${why}.`)
+      if (updateYears((ys, now) => unsortLine(ys, id, now))) update((b, now) => removeRecord(b, 'lines', id, now))
+    },
+    sortedTo: (id) => sortedTo(openYears, id),
     onSaveIncome: (id, fields) => update((b, now) => (id ? changeRecord(b, 'incomes', id, fields, now) : addRecord(b, 'incomes', fields, now))),
     onRemoveIncome: (id) => update((b, now) => removeRecord(b, 'incomes', id, now)),
   }
@@ -175,9 +324,49 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
           onRemove: (id: string) => update((b, now) => removeRecord(b, 'people', id, now)),
         },
         settings: budget.settings,
+        hidden: hiddenBefore(openYears, budget.settings.trackingStart),
         onPlans: (change: Parameters<typeof changeSettings>[1]) => update((b, now) => changeSettings(b, change, now)),
+        accounts: {
+          accounts: budget.accounts,
+          people: budget.people,
+          transactions: (id: string) => inAccount(openYears, id),
+          onSave: (id: string | null, fields: Omit<BudgetFile['accounts'][number], 'id' | 'changed'>) =>
+            update((b, now) => (id ? changeRecord(b, 'accounts', id, fields, now) : addRecord(b, 'accounts', fields, now))),
+          onRemove: (id: string) => {
+            // The dialog says so first; this is the safeguard, and it needs every year open and readable.
+            const why = transactionsProblem()
+            if (why) return setNotice(`That account wasn't removed: ${why}.`)
+            if (inAccount(okYears(yearsRef.current), id) > 0) return setNotice("That account wasn't removed: it has transactions.")
+            update((b, now) => removeRecord(b, 'accounts', id, now))
+          },
+        },
       }
     : null
+
+  // Tracking (step 6): each change is to the year files, except adding the first account.
+  const trackingEdits: TrackingEdits = {
+    onAdd: (fields) => void updateYears((ys, now) => addTransaction(ys, fields, now)),
+    onChange: (id, fields) => void updateYears((ys, now) => changeTransaction(ys, id, fields, now)),
+    onWhat: (id, what) => void updateYears((ys, now) => changeWhat(ys, id, what, now)),
+    onRemove: (id) => void updateYears((ys, now) => removeTransaction(ys, id, now)),
+    // An account already called that (typed in) becomes the imported one, rather than a second of the same name.
+    onAddAccount: () =>
+      update((b, now) => {
+        const same = b.accounts.find((a) => a.name.trim().toLowerCase() === ING_ORANGE.name.toLowerCase())
+        return same ? changeRecord(b, 'accounts', same.id, { imported: true }, now) : addRecord(b, 'accounts', ING_ORANGE, now)
+      }),
+    // Saved straight away rather than after the usual pause, as the workbook import is.
+    onImport: async (added) => {
+      if (!updateYears((ys) => addImported(ys, added))) throw new Error('see the message at the top')
+      const years = [...new Set(added.map((t) => Number(t.date.slice(0, 4))))]
+      const saved = await Promise.all(years.map((y) => yearSaver(y).flush()))
+      return saved.every(Boolean)
+    },
+    onUndoImport: (at) => void updateYears((ys, now) => undoImport(ys, at, now)),
+    onGoToSettings: () => setCurrent('settings'),
+  }
+  const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
+  const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
   const showReminder = budget !== null && !notNow && backupDue(budget.settings, today)
   const [year, month] = today.split('-').map(Number)
@@ -235,6 +424,36 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
             </div>
           </section>
         )}
+        {refusedYears.map(([y, state]) => (
+          <section key={`refused-${y}`} className="banner" role="alert">
+            <div className="banner-text">
+              <h2>RJPACC can't read {transactionsFile(Number(y))}</h2>
+              <p>{state.problem}.</p>
+              <p>
+                That year's transactions aren't shown, and nothing is saved to the file, so it stays as it is. Close RJPACC, then fix the file or put back the save
+                before it ({transactionsFile(Number(y)).replace('.json', '.previous.json')}, renamed), and open RJPACC again.
+              </p>
+            </div>
+            <div className="banner-buttons">
+              <button type="button" className="btn outline" onClick={openFolder}>
+                Open folder
+              </button>
+            </div>
+          </section>
+        ))}
+        {failedYears.map(([y, state]) => (
+          <section key={`unsaved-${y}`} className="banner" role="alert">
+            <div className="banner-text">
+              <h2>Your last change to {transactionsFile(Number(y))} isn't saved</h2>
+              <p>
+                {state.problem}.{' '}
+                {closeWarned
+                  ? "It still couldn't be saved on closing. Close RJPACC again to close without it."
+                  : 'RJPACC will try again with your next change, and when it closes.'}
+              </p>
+            </div>
+          </section>
+        ))}
         {notice && (
           <section className="banner" role="alert">
             <div className="banner-text">
@@ -261,7 +480,7 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
         )}
         <div className="page-head">
           <h1>{title}</h1>
-          {budget && (page.id === 'month' || page.id === 'budget') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
+          {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
         {(page.id === 'month' || page.id === 'budget') && figures?.ok === false ? (
           <div className="cards">
@@ -276,6 +495,8 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
           <ThisMonth figures={figures.figures} tracking={budget!.settings.trackingPlan} view={view} />
         ) : page.id === 'budget' && budget && figures?.ok ? (
           <Budget budget={budget} figures={figures.figures} view={view} edits={edits} />
+        ) : page.id === 'tracking' && budget ? (
+          <Tracking budget={budget} years={openYears} today={today} view={view} edits={trackingEdits} />
         ) : page.id === 'settings' ? (
           <Settings
             theme={theme}
@@ -340,4 +561,11 @@ function useToday(): void {
       document.removeEventListener('visibilitychange', again)
     }
   }, [])
+}
+
+/** The years whose files read back right. */
+function okYears(years: Record<number, YearState>): Years {
+  const out: Record<number, TransactionsFile> = {}
+  for (const [y, state] of Object.entries(years)) if (state.ok) out[Number(y)] = state.file
+  return out
 }

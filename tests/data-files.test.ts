@@ -210,13 +210,14 @@ describe('a year of transactions', () => {
     cents: -4520,
     account: 'acc1',
     balanceCents: 123456,
+    imported: T0,
     kind: 'unsorted',
     line: null,
     ...over,
   })
 
   it('saved and read back is the same', () => {
-    const year = { ...emptyYear(2027), transactions: [t(), t({ id: 't2', cents: 250000, kind: 'income', balanceCents: null }), t({ id: 't3', kind: 'spending', line: 'line-groceries' })] }
+    const year = { ...emptyYear(2027), transactions: [t(), t({ id: 't2', cents: 250000, kind: 'income', balanceCents: null, imported: null }), t({ id: 't3', kind: 'spending', line: 'line-groceries' })] }
     expect(parseYear(serializeYear(year), 2027)).toEqual({ ok: true, file: year })
   })
 

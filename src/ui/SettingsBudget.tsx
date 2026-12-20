@@ -9,9 +9,14 @@
 // Plans and money order: the plan being tracked and the money order's five
 // figures (workbook Summary B24 to B27, Reserve B9, and the maximum price, D20),
 // each saved when you leave its box or press Enter, as Remind me after does.
+// Since step 6, also Tracking starts (D56): transactions before it are kept
+// but not shown or counted.
 import { useEffect, useState } from 'react'
+import type { SettingsChange } from '../data/budget-file'
+import { isDate } from '../data/check'
 import type { StoredPerson, StoredSettings } from '../data/types'
-import { PLANS, type Plan, type Settings } from '../engine/types'
+import { PLANS, type Plan } from '../engine/types'
+import { showDate } from './dates'
 import { Dialog } from './Dialog'
 import { enterSaves, TextField } from './LineDialog'
 import { amountText, parseAmount } from './money'
@@ -169,7 +174,7 @@ const FIGURES: { key: PlanFigure; label: string; months?: boolean }[] = [
   { key: 'maxPrice', label: 'Maximum purchase price' },
 ]
 
-export function PlansCard({ settings, onChange }: { settings: StoredSettings; onChange: (change: Partial<Settings>) => void }) {
+export function PlansCard({ settings, hidden, onChange }: { settings: StoredSettings; hidden: number; onChange: (change: SettingsChange) => void }) {
   return (
     <section className="card wide" aria-labelledby="plans">
       <h2 id="plans">Plans and money order</h2>
@@ -196,6 +201,7 @@ export function PlansCard({ settings, onChange }: { settings: StoredSettings; on
         {FIGURES.map((f) => (
           <SettingFigure key={f.key} id={`plan-${f.key}`} label={f.label} value={settings[f.key]} months={f.months ?? false} onChange={(v) => onChange({ [f.key]: v })} />
         ))}
+        <TrackingStart start={settings.trackingStart} hidden={hidden} onChange={(d) => onChange({ trackingStart: d })} />
       </div>
     </section>
   )
@@ -231,6 +237,46 @@ function SettingFigure({ id, label, value, months, onChange }: { id: string; lab
           {problem}.
         </span>
       )}
+    </div>
+  )
+}
+
+/**
+ * Tracking starts (D28, D56): a date, saved when you leave the box or press
+ * Enter. Moving it later hides the transactions before it, without removing
+ * them; moving it back shows them again.
+ */
+function TrackingStart({ start, hidden, onChange }: { start: string; hidden: number; onChange: (d: string) => void }) {
+  const [text, setText] = useState(start)
+  useEffect(() => setText(start), [start])
+  const valid = isDate(text) && text >= '2000-01-01'
+  const commit = () => {
+    if (valid && text !== start) onChange(text)
+  }
+  return (
+    <div className="field">
+      <label className="label" htmlFor="tracking-start">
+        Tracking starts
+      </label>
+      <input
+        id="tracking-start"
+        className="input"
+        type="date"
+        min="2000-01-01"
+        value={text}
+        aria-invalid={!valid}
+        aria-describedby="tracking-start-note"
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === 'Enter' && commit()}
+      />
+      <span id="tracking-start-note" className={valid ? 'sub' : 'problem'}>
+        {!valid
+          ? 'A date, from 1 Jan 2000.'
+          : hidden > 0
+            ? `${hidden} ${hidden === 1 ? 'transaction' : 'transactions'} before ${showDate(start)} ${hidden === 1 ? 'is' : 'are'} kept, but not shown or counted.`
+            : 'An import skips anything earlier.'}
+      </span>
     </div>
   )
 }

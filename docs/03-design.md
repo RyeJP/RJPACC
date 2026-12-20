@@ -50,8 +50,16 @@ As the workbook (`06-spreadsheet-map.md` §1), with these changes:
 
 - The format, from Riley's export (log §5): headings `Date,Description,Credit,Debit,Balance`; dates `DD/MM/YYYY`; credits positive, debits negative; descriptions quoted when they contain commas (read with a real CSV reader).
 - Rows before the tracking start (1 January 2027) are skipped (D28).
-- **Re-importing is safe:** a row already imported (same account, date, description, amount and balance) is recognised and skipped, so overlapping exports never double-count. *(Claude's design: a duplicate check is needed for D5 to work; Riley to confirm with the plan.)*
-- The importer shows what it will add before adding it.
+- **Re-importing is safe** (D31): a row already imported (same account, date, description, amount and balance) is recognised and skipped, matched one for one, so overlapping exports never double-count and two genuine identical rows both come in (D60).
+- The importer shows what it will add before adding it: the counts to add, already imported and before tracking starts, and the latest few rows. A row that isn't right refuses the whole file, naming its line; balances that don't follow on are a note, not a refusal (D60).
+- **Imported rows are the bank's** (D58): date, description, amount and account stay as they are; only what it is changes. The latest import can be undone as a whole. Typed-in ones can be edited and removed.
+
+Built in step 6 (log §17; `src\data\ing-csv.ts`, `src\data\transactions.ts`, `src\ui\Tracking.tsx`, `TransactionDialog.tsx`, `ImportIng.tsx`, `SettingsAccounts.tsx`):
+
+- **Tracking** shows one month at a time (back and forward, from tracking start to today), all accounts or one, newest first, with what each transaction is as a chip; the search looks through every month (D59). The Household / person switch shows a person's own accounts and the Shared ones.
+- **Typing in** (D57): date (tracking start to today), description, amount with Out or In, account, and what it is.
+- **Tracking starts** is a setting (D56): transactions before it are kept but not shown or counted. RJPACC opens every year that has a file, and the years tracking covers.
+- **Accounts** are in Settings; one with transactions can't be removed, and a removed line's transactions go back to Not sorted (D60).
 
 **Sorting rules** (D11): for card purchases the merchant is the description's first part (before ` - Visa Purchase`). An unsorted transaction offers a rule ("descriptions starting `COLES` → Groceries"); once Riley confirms it, it sorts that transaction and every later one. Rules can be edited or deleted. A rule can also mark *not spending* or *irregular income*.
 

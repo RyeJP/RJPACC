@@ -38,6 +38,23 @@ export function parseAmount(text: string): Amount {
   return { ok: true, value }
 }
 
+/** A transaction's amount from its whole cents, as the Tracking board shows it: "+3,100.00", "−86.45". */
+export function centsText(cents: number): string {
+  const text = money(Math.abs(cents) / 100)
+  return cents > 0 ? `+${text}` : cents < 0 ? `−${text}` : text
+}
+
+/**
+ * Whole cents from an amount as typed (parseAmount's value), or null if it has
+ * finer than cents: a transaction is money that moved, so always whole cents
+ * (design §4). The amount is a decimal, a hair off what was typed
+ * (05-explainers, "Money in whole cents"), so it's compared with itself
+ * written to two decimals rather than multiplied by 100 and checked.
+ */
+export function toCents(value: number): number | null {
+  return Number(value.toFixed(2)) === value ? Math.round(value * 100) : null
+}
+
 /** The largest amount a box takes. */
 export const MAX_AMOUNT = 999_999_999
 

@@ -24,12 +24,14 @@ export interface LineDialogProps {
   people: Person[]
   /** The other lines' names in this group, to refuse a second line with the same name. */
   takenNames: string[]
+  /** How many transactions are sorted to it: removing it puts them back to Not sorted. */
+  sorted?: number
   onSave: (fields: LineFields) => void
   onRemove: () => void
   onClose: () => void
 }
 
-export function LineDialog({ line, group, people, takenNames, onSave, onRemove, onClose }: LineDialogProps) {
+export function LineDialog({ line, group, people, takenNames, sorted = 0, onSave, onRemove, onClose }: LineDialogProps) {
   const [name, setName] = useState(line?.name ?? '')
   const [owner, setOwner] = useState(line?.owner ?? SHARED)
   const [frequency, setFrequency] = useState<Frequency>(line?.frequency ?? 'monthly')
@@ -80,6 +82,7 @@ export function LineDialog({ line, group, people, takenNames, onSave, onRemove, 
           <div className="confirm" role="alert">
             <p>
               Remove <b>{line?.name}</b> from the budget? It goes from every plan.
+              {sorted > 0 && ` The ${sorted} ${sorted === 1 ? 'transaction' : 'transactions'} sorted to it go back to Not sorted.`}
             </p>
             <div className="buttons">
               <button type="button" className="btn outline" autoFocus onClick={() => setConfirming(false)}>

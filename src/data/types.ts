@@ -113,14 +113,28 @@ export interface Transaction extends Stamped {
   account: string
   /** The bank's balance after it, in whole cents, for an imported row (it helps recognise a row already imported); null if typed in. */
   balanceCents: number | null
+  /**
+   * When the import that brought it in ran (an ISO time); null if typed in.
+   * An imported row's date, description, amount and account are the bank's and
+   * stay as they are; the latest import can be undone as a whole (D58).
+   */
+  imported: string | null
   kind: TransactionKind
   /** The budget line it's spending against, for kind "spending"; otherwise null. */
   line: string | null
 }
 
-/** transactions-YYYY.json: one year's transactions. */
+/** A transaction that was removed: its ID and when (D52's pattern), for a later phone–PC sync (D13). */
+export interface RemovedTransaction {
+  id: string
+  changed: string
+}
+
+/** transactions-YYYY.json: one year's transactions, oldest first. */
 export interface TransactionsFile {
   format: typeof FORMAT
   year: number
   transactions: Transaction[]
+  /** Transactions removed, oldest first. A file from before step 6 has none: read as empty. */
+  removed: RemovedTransaction[]
 }

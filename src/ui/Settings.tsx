@@ -2,13 +2,15 @@
 // folder, the last backup, the reminder's days; since step 4 importing the
 // budget workbook, ImportWorkbook.tsx) and, in the dev copy only,
 // the Dev copy card. Since step 5, People and Plans and money order
-// (SettingsBudget.tsx). Accounts and rules join it in steps 6 and 7.
+// (SettingsBudget.tsx). Since step 6, Accounts (SettingsAccounts.tsx) and
+// Tracking starts; sorting rules join in step 7.
 import { useEffect, useState } from 'react'
 import { backupDue, daysSinceBackup } from '../data/backup'
+import type { SettingsChange } from '../data/budget-file'
 import type { StoredSettings } from '../data/types'
-import type { Settings as PlanSettings } from '../engine/types'
 import { daysAgo, showDate } from './dates'
 import { ImportRow, type ImportProps } from './ImportWorkbook'
+import { AccountsCard, type AccountsProps } from './SettingsAccounts'
 import { PeopleCard, PlansCard, type PeopleProps } from './SettingsBudget'
 import { systemIsDark, type Theme } from './theme'
 
@@ -39,7 +41,10 @@ export interface DevProps {
 export interface BudgetSettingsProps {
   people: PeopleProps
   settings: StoredSettings
-  onPlans: (change: Partial<PlanSettings>) => void
+  /** How many transactions are kept but hidden, being before tracking starts. */
+  hidden: number
+  onPlans: (change: SettingsChange) => void
+  accounts: AccountsProps
 }
 
 export function Settings({
@@ -76,7 +81,8 @@ export function Settings({
         <p className="sub">{note}</p>
       </section>
       {budget && <PeopleCard {...budget.people} />}
-      {budget && <PlansCard settings={budget.settings} onChange={budget.onPlans} />}
+      {budget && <PlansCard settings={budget.settings} hidden={budget.hidden} onChange={budget.onPlans} />}
+      {budget && <AccountsCard {...budget.accounts} />}
       <DataCard {...data} />
       {dev && <DevCard {...dev} today={data.today} />}
     </div>

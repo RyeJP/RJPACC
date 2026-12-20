@@ -23,6 +23,8 @@ const PLAN_CLASS: Record<Plan, string> = { normal: 'n', frugal: 'f', emergency: 
 export interface BudgetEdits {
   onSaveLine: (id: string | null, fields: LineFields) => void
   onRemoveLine: (id: string) => void
+  /** How many transactions are sorted to a line (step 6): removing it puts them back to Not sorted. */
+  sortedTo: (id: string) => number
   onSaveIncome: (id: string | null, fields: IncomeFields) => void
   onRemoveIncome: (id: string) => void
 }
@@ -185,6 +187,7 @@ export function Budget({ budget, figures, view, edits }: { budget: BudgetFile; f
           group={editing.group}
           people={budget.people}
           takenNames={takenNames(editing.group, editing.line?.id ?? null)}
+          sorted={editing.line ? edits.sortedTo(editing.line.id) : 0}
           onSave={(fields) => {
             edits.onSaveLine(editing.line?.id ?? null, fields)
             close()
@@ -217,12 +220,16 @@ export function Budget({ budget, figures, view, edits }: { budget: BudgetFile; f
   )
 }
 
-/** The name in a row: a button, so the row opens by keyboard as well as by clicking anywhere on it. */
-function RowButton({ label, onOpen }: { label: string; onOpen: () => void }) {
+/**
+ * The name in a row: a button, so the row opens by keyboard as well as by
+ * clicking anywhere on it. `plain` keeps it in the text's own colour and weight
+ * (Tracking's descriptions, as its board draws them).
+ */
+export function RowButton({ label, onOpen, plain = false }: { label: string; onOpen: () => void; plain?: boolean }) {
   return (
     <button
       type="button"
-      className="row-link"
+      className={`row-link${plain ? ' plain' : ''}`}
       onClick={(e) => {
         e.stopPropagation()
         onOpen()
