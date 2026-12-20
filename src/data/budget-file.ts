@@ -10,6 +10,12 @@ export const BUDGET_FILE = 'budget.json'
 
 const PAY_FREQUENCIES = ['weekly', 'fortnightly', 'monthly'] as const satisfies readonly PayFrequency[]
 
+/**
+ * Riley's record. Every record is written ID and time first, as a file read
+ * back has them (parseBudget), so the text doesn't change on the next save.
+ */
+const riley = (now: string) => ({ id: RILEY.id, changed: now, name: RILEY.name })
+
 /** A new permanent ID for a record (D13). */
 export function newId(): string {
   return crypto.randomUUID()
@@ -39,7 +45,7 @@ const NO_PURCHASE: PurchaseInputs = {
 export function emptyBudget(today: string, now: string): BudgetFile {
   return {
     format: FORMAT,
-    people: [{ ...RILEY, changed: now }],
+    people: [riley(now)],
     incomes: [],
     lines: [],
     accounts: [],
@@ -61,7 +67,7 @@ export function emptyBudget(today: string, now: string): BudgetFile {
 
 /** A budget file holding the engine's inputs as they are (step 4's import builds on it). */
 export function fromInputs(inputs: BudgetInputs, today: string, now: string): BudgetFile {
-  const stamp = <T extends { id: string }>(r: T) => ({ ...structuredClone(r), changed: now })
+  const stamp = <T extends { id: string }>({ id, ...rest }: T) => ({ id, changed: now, ...structuredClone(rest) })
   return {
     format: FORMAT,
     people: inputs.people.map(stamp),
@@ -71,6 +77,81 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...appSettings(today) },
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase) },
     reserve: inputs.reserve.map(stamp),
+  }
+}
+
+/** Where an import keeps the budget it replaces, so it can be put back (D50). */
+export const BEFORE_IMPORT_FILE = 'budget.before-import.json'
+
+/**
+ * Nothing an import would replace holds anything yet: no lines, income or
+ * reserve entries, and the plan settings and purchase as a new budget has
+ * them. Anything else is kept as budget.before-import.json first (D50).
+ */
+export function isEmpty(b: BudgetFile): boolean {
+  const { cashBuffer, etfTarget, extraLoanTarget, trackingPlan, reserveMonths, maxPrice } = b.settings
+  const { costs, id: _, changed: __, ...purchase } = b.purchase
+  return (
+    b.lines.length === 0 &&
+    b.incomes.length === 0 &&
+    b.reserve.length === 0 &&
+    cashBuffer === 0 &&
+    etfTarget === 0 &&
+    extraLoanTarget === 0 &&
+    trackingPlan === 'normal' &&
+    reserveMonths === 0 &&
+    maxPrice === 0 &&
+    [...Object.values(purchase), ...Object.values(costs)].every((v) => v === null)
+  )
+}
+
+/** What importInto needs from a workbook (src/workbook/import.ts). */
+export interface Imported {
+  inputs: BudgetInputs
+  /** First due months by the reader's line IDs ("Spending!14"). */
+  firstDue: Record<string, number>
+}
+
+/**
+ * Puts a workbook's budget into the file (D50). Replaced: Shared and Riley's
+ * incomes and lines, the six plan settings, the purchase and the reserve
+ * ledger. Kept: the people, a partner's own incomes and lines, the accounts,
+ * and the app's own settings (theme, backup dates, first run, tracking start,
+ * reminder days). Every record brought in gets `now`.
+ *
+ * IDs: a line brought in keeps the ID of the line it replaces with the same
+ * group and name, and Riley's income keeps its ID, so whatever points at them
+ * (sorted transactions and rules, from step 6) stays linked. Anything else
+ * gets a new permanent ID. The workbook's lines come first, in its order;
+ * a partner's own follow.
+ */
+export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFile {
+  const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
+  const reuse = <T extends { id: string }>(old: T[], same: (o: T) => boolean): string => {
+    const match = old.find(same)
+    if (!match) return newId()
+    old.splice(old.indexOf(match), 1)
+    return match.id
+  }
+  const oldLines = b.lines.filter((l) => replaced(l.owner))
+  const oldIncomes = b.incomes.filter((i) => replaced(i.owner))
+  // ID and time first, as a file read back has them, so a save after the next opening doesn't reorder it.
+  const stamped = <T extends { id: string }>({ id: _, ...rest }: T, id: string) => ({ id, changed: now, ...structuredClone(rest) })
+  const people = b.people.some((p) => p.id === RILEY.id) ? b.people : [riley(now), ...b.people]
+  return {
+    ...b,
+    people,
+    incomes: [
+      ...imp.inputs.incomes.map((i) => stamped(i, reuse(oldIncomes, (o) => o.owner === i.owner))),
+      ...b.incomes.filter((i) => !replaced(i.owner)),
+    ],
+    lines: [
+      ...imp.inputs.lines.map((l) => ({ ...stamped(l, reuse(oldLines, (o) => o.group === l.group && o.name === l.name)), firstDue: imp.firstDue[l.id] ?? null })),
+      ...b.lines.filter((l) => !replaced(l.owner)),
+    ],
+    settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
+    purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase) },
+    reserve: imp.inputs.reserve.map((r) => stamped(r, newId())),
   }
 }
 

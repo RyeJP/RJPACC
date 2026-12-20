@@ -4,12 +4,14 @@
 // Since step 3 it holds the budget loaded from budget.json (src/data/load.ts)
 // and saves each change by itself (src/data/saver.ts, D46); above every page
 // it shows the backup reminder when it's due (D25, D44), and says so if the
-// data couldn't be read or saved.
+// data couldn't be read or saved. Since step 4 it imports the budget workbook
+// (Settings › Data and backups), and This month says to while the budget is
+// empty.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { backupDue, daysSinceBackup } from '../data/backup'
-import { BUDGET_FILE, changeSettings, serialize } from '../data/budget-file'
+import { BEFORE_IMPORT_FILE, BUDGET_FILE, changeSettings, importInto, isEmpty, serialize, type Imported } from '../data/budget-file'
 import type { Loaded } from '../data/load'
 import { createSaver, type SaveState } from '../data/saver'
 import type { Store } from '../data/store'
@@ -89,6 +91,24 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
   const openFolder = () => {
     setNotice(null)
     store.openFolder().catch((e) => setNotice(`RJPACC couldn't open the folder: ${String(e instanceof Error ? e.message : e)}`))
+  }
+  // The workbook import (step 4, D50): a budget that isn't empty is kept as
+  // budget.before-import.json first (nothing is imported if that fails), then
+  // replaced and saved straight away rather than after the usual pause.
+  // Resolves to whether that save worked (if not, the banner above says so,
+  // and the save is tried again with the next change or on closing).
+  const importBudget = async (imp: Imported): Promise<boolean> => {
+    const current = latest.current
+    if (!current) throw new Error("budget.json can't be read")
+    if (!isEmpty(current)) {
+      try {
+        await store.write(BEFORE_IMPORT_FILE, serialize(current))
+      } catch (e) {
+        throw new Error(`RJPACC couldn't keep the budget as it is now in ${BEFORE_IMPORT_FILE}: ${String(e instanceof Error ? e.message : e)}`)
+      }
+    }
+    update((b, now) => importInto(b, imp, now))
+    return saver.flush()
   }
   const choosePretend = (date: string | null) => {
     setPretendDate(date)
@@ -170,9 +190,32 @@ export function App({ start = 'month', store, loaded, saveDelay = 500 }: { start
           <Settings
             theme={theme}
             onTheme={chooseTheme}
-            data={{ folder: store.folder, settings: budget?.settings ?? null, today, onOpenFolder: openFolder, onBackedUp: backedUp, onBackupDays: backupDays }}
+            data={{
+              folder: store.folder,
+              settings: budget?.settings ?? null,
+              today,
+              onOpenFolder: openFolder,
+              onBackedUp: backedUp,
+              onBackupDays: backupDays,
+              importing: budget ? { empty: isEmpty(budget), onImport: importBudget } : null,
+            }}
             dev={store.dev ? { pretend, onPretend: choosePretend } : null}
           />
+        ) : page.id === 'month' && budget && isEmpty(budget) ? (
+          <div className="cards">
+            <section className="card" aria-labelledby="start">
+              <h2 id="start">Start by importing your workbook</h2>
+              <p className="sub">
+                RJPACC's budget is empty. Import your budget workbook in Settings › Data and backups, and your lines, plans, purchase and reserve come across
+                as they are in the spreadsheet.
+              </p>
+              <div className="buttons">
+                <button type="button" className="btn main" onClick={() => setCurrent('settings')}>
+                  Go to Settings
+                </button>
+              </div>
+            </section>
+          </div>
         ) : (
           <div className="cards">
             <section className="card">

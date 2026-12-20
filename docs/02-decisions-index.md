@@ -54,6 +54,9 @@
 | D46 | Saving is automatic, half a second after the last change, with no Save button; each save keeps the one before… | [§14](02-discovery-log.md) |
 | D47 | Each data file carries a format number. A file that isn't right (damaged, edited wrongly, or from a newer… | [§14](02-discovery-log.md) |
 | D48 | The installed RJPACC has a strict content security policy; the dev copy runs without one, because Tauri… | [§14](02-discovery-log.md) |
+| D49 | The workbook import brings in the budget now: lines with their overrides, the net pay, the six plan settings,… | [§15](02-discovery-log.md) |
+| D50 | Importing over a budget that already holds anything (lines, income, reserve entries, plan settings or… | [§15](02-discovery-log.md) |
+| D51 | The workbook is chosen with the window's own file chooser and read in the screens, so the Rust side still… | [§15](02-discovery-log.md) |
 
 ## Log sections
 
@@ -73,3 +76,4 @@
 | 12 | Step 1, the made-up workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 13 | Step 2, the engine | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 14 | Step 3, data files, saving and the backup reminder | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 15 | Step 4, importing the workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |

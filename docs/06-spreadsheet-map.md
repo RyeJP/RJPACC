@@ -90,7 +90,7 @@ So "ETFs first" pays only the required repayment and invests c, then invests the
 
 Investing's own projections (not from Schedule): for 5, 10, 20 and 30 years, `FV(m, years × 12, −contribution, −opening ETFs)` for three contributions: the comparison amount, what the tracking plan allows now (Summary row 15) and once funded (Reserve row 17).
 
-**Stored results.** The workbook was written by a script (openpyxl), not saved by Excel: its formulas carry no stored results until Excel opens and saves it (the file asks for a full calculation on opening). Step 4's import reads only inputs, so this doesn't matter there; the made-up workbooks are saved by Excel, so they do have results (05-explainers, "Inside an .xlsx").
+**Stored results.** The workbook was written by a script (openpyxl), not saved by Excel: its formulas carry no stored results until Excel opens and saves it (the file asks for a full calculation on opening). Riley's copy has been saved in Excel since: step 4 found its Summary results and they match RJPACC's (log §15). The import reads only inputs, and uses stored results only to check itself (D51); the made-up workbooks are saved by Excel, so they have results too (05-explainers, "Inside an .xlsx").
 
 **Figures written into the template.** Purchase B29's funding status has the maximum price written into its formula, and Purchase B5's validation limits the price to the same figure (D20 makes it a setting). Other numbers written into formulas are tolerances (0.005, 0.01, 0.0001) or the schedule's length.
 

@@ -1,11 +1,13 @@
 // Settings: the Look card (the theme), and since step 3 Data and backups (the
-// folder, the last backup, the reminder's days) and, in the dev copy only,
+// folder, the last backup, the reminder's days; since step 4 importing the
+// budget workbook, ImportWorkbook.tsx) and, in the dev copy only,
 // the Dev copy card. People, plan settings, accounts and rules join it in
 // later steps.
 import { useEffect, useState } from 'react'
 import { backupDue, daysSinceBackup } from '../data/backup'
 import type { StoredSettings } from '../data/types'
 import { daysAgo, showDate } from './dates'
+import { ImportRow, type ImportProps } from './ImportWorkbook'
 import { systemIsDark, type Theme } from './theme'
 
 const CHOICES: { theme: Theme; label: string }[] = [
@@ -22,6 +24,8 @@ export interface DataProps {
   onOpenFolder: () => void
   onBackedUp: () => void
   onBackupDays: (days: number) => void
+  /** Importing the budget workbook (step 4); null when budget.json couldn't be read. */
+  importing: ImportProps | null
 }
 
 export interface DevProps {
@@ -57,7 +61,7 @@ export function Settings({ theme, onTheme, data, dev }: { theme: Theme; onTheme:
 }
 
 /** As the canvas's Settings board draws it: a row each, words on the left, the button on the right. */
-function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupDays }: DataProps) {
+function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupDays, importing }: DataProps) {
   return (
     <section className="card" aria-labelledby="data">
       <h2 id="data">Data and backups</h2>
@@ -85,6 +89,7 @@ function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupD
             <div className="row">
               <BackupDays days={settings.backupDays} onChange={onBackupDays} />
             </div>
+            {importing && <ImportRow {...importing} />}
           </>
         ) : (
           <div className="row">

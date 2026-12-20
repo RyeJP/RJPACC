@@ -85,7 +85,7 @@ describe('text is readable: at least 4.5:1 in both themes', () => {
   // Text colour on each ground it's drawn on (design §11; the boards' pairs).
   const pairs: [string, string[]][] = [
     ['--ink', ['--bg', '--side', '--panel', '--active', '--tint', '--chip']],
-    ['--muted', ['--bg', '--side', '--panel']],
+    ['--muted', ['--bg', '--side', '--panel', '--tint']],
     ['--accent-ink', ['--side', '--panel', '--active', '--tint', '--warn-bg']],
     ['--on-accent', ['--accent']],
     ['--warn-ink', ['--warn-bg']],

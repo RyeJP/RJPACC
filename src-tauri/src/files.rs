@@ -44,10 +44,11 @@ fn test_folder() -> Option<PathBuf> {
     std::env::var_os("RJPACC_DATA_DIR").filter(|d| !d.is_empty()).map(PathBuf::from)
 }
 
-/// Whether `name` is one of RJPACC's own data files: `budget.json`, or a
-/// year's transactions, `transactions-2027.json`. Nothing with a path in it.
+/// Whether `name` is one of RJPACC's own data files: `budget.json`, the
+/// budget an import replaced (`budget.before-import.json`, D50), or a year's
+/// transactions, `transactions-2027.json`. Nothing with a path in it.
 pub fn allowed(name: &str) -> bool {
-    if name == "budget.json" {
+    if name == "budget.json" || name == "budget.before-import.json" {
         return true;
     }
     match name.strip_prefix("transactions-").and_then(|n| n.strip_suffix(".json")) {
@@ -233,12 +234,13 @@ mod tests {
 
     #[test]
     fn only_rjpacc_own_file_names_are_allowed() {
-        for ok in ["budget.json", "transactions-2027.json", "transactions-1999.json"] {
+        for ok in ["budget.json", "budget.before-import.json", "transactions-2027.json", "transactions-1999.json"] {
             assert!(allowed(ok), "{ok}");
         }
         for refused in [
             "",
             "budget.previous.json",
+            "budget.before-import.previous.json",
             "Budget.json",
             "budget.json.rjpacc-tmp",
             "../budget.json",

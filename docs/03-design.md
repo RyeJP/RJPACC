@@ -87,7 +87,13 @@ Riley copies the folder to USB by hand. When 30 days (a setting, *Remind me afte
 
 ## 8. Importing the workbook (D10)
 
-A one-off import reads Riley's real workbook's inputs (income, budget lines and overrides, subscriptions, settings, purchase figures, bill months, reserve ledger, net worth rows) into the data files. Riley's one net-pay figure becomes Riley's income; every line becomes Shared, except where Riley changes it after. It's read on Riley's PC only; nothing from it goes into the repo.
+A one-off import reads Riley's real workbook's inputs into the data files. Riley's one net-pay figure becomes Riley's income; every line becomes Shared, except where Riley changes it after. It's read on Riley's PC only; nothing from it goes into the repo. Built in step 4 (log §15; `src\workbook\import.ts`, `src\ui\ImportWorkbook.tsx`):
+
+- **Settings › Data and backups › Import workbook…** opens the window's own file chooser; the file is read in the screens, so the Rust side still never opens a path they name (D51). While the budget is empty, This month says to start there.
+- **What comes in now** (D49): budget lines with their overrides (Spending and Subscriptions), the net pay, the six plan settings, the purchase figures, the reserve ledger, and each bill's first due month (Bills column C, matched to its line through column A's formula). Redraw, Rates and Levies, NetWorth and Investing come in their own steps (12 to 15), through the same import; Actuals never does (tracking starts from transactions, D5, D28).
+- **Checks before anything changes** (D51): the template's labels at the cells read (a workbook with rows moved is refused, naming the cell); cells read differently from how they look, listed (D42); RJPACC's 49 Summary figures compared with the ones Excel stored, to half a cent, or a note that the workbook has none.
+- **The preview** shows the counts, the three plans' monthly figures, the check, and what isn't brought in. Nothing changes until Import.
+- **Importing again** (D50) replaces Shared and Riley's lines and income, the plan settings, the purchase, the reserve ledger and the bill months, after a warning; a partner's own records, the accounts, the transactions and the app's own settings stay. A line with the same group and name keeps its ID (so what's sorted against it stays linked), and so does Riley's income. The budget as it was is saved first as `budget.before-import.json`; if that fails, nothing is imported.
 
 ## 9. Testing (D10) *(the method is Claude's proposal; Riley to confirm with the plan)*
 

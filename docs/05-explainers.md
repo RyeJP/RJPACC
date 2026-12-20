@@ -25,6 +25,9 @@ What's particular to this project, in plain words.
 - [Saving by itself (and "debouncing")](#saving-by-itself-and-debouncing)
 - [A file that isn't right](#a-file-that-isnt-right)
 - [The content security policy](#the-content-security-policy)
+- [Choosing a file without giving RJPACC the folder](#choosing-a-file-without-giving-rjpacc-the-folder)
+- [How the import checks itself against the workbook](#how-the-import-checks-itself-against-the-workbook)
+- [Importing again, and keeping the links](#importing-again-and-keeping-the-links)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -61,7 +64,7 @@ Rename any `.xlsx` to `.zip` and open it: it's a folder of XML text files (step 
 - When a block of cells has the same formula filled down, Excel may write it once, as a **shared formula**, and give the other cells only its number. Their own formulas are worked out by moving the references, as filling down does: `C5*$B$1` becomes `C7*$B$1` two rows down, since `$` pins what it's in front of.
 - Rules for what may be typed in a cell (**data validation**, e.g. "a whole number from 1 to 30", or the drop-down of frequencies) and colouring rules (**conditional formatting**) are in the sheet file too, after the cells.
 
-Riley's workbook was written by a Python script (openpyxl), not saved by Excel, so its formulas have **no stored results**: Excel works them out when it opens the file. That doesn't matter for step 4's import, which reads only the inputs, but it's why the made-up workbook has to go through Excel.
+Riley's workbook was first written by a Python script (openpyxl), not saved by Excel, so its formulas had **no stored results**: Excel works them out when it opens the file. That's why the made-up workbook has to go through Excel. Riley's own copy has been saved in Excel since (step 4 found its stored results, log §15), which lets the import compare its figures with them ("How the import checks itself against the workbook").
 
 RJPACC's reader (`src\workbook\xlsx.ts`) unzips the file with **fflate** (a small library that unzips in any JavaScript, Node or the app's window) and reads these XML files with simple text scanning, since Excel's XML is regular. It gives every cell's value and formula, by sheet and address.
 
@@ -198,3 +201,26 @@ Each file also starts with a **format number** (`"format": 1`). If a later RJPAC
 A web page can be told, by the program serving it, which scripts, styles, fonts and connections it may use: its **content security policy** (CSP). RJPACC's (in `tauri.conf.json`) says: only its own bundled scripts, styles and fonts, connections only to the Rust side, nothing else. If a sneaky bit of script ever got into the page (say, hidden in an imported bank description and shown wrongly), the window would refuse to run it. Claude checked this in the real window by injecting a script: it was blocked.
 
 Tauri adds a fingerprint (a **hash**) of each of the app's own scripts to the policy when it builds, so those run and nothing else does. In the dev copy the screens come live from Vite instead of from the built app, and Tauri doesn't apply a policy then (D48): fine for the dev copy, which is never given anything from outside.
+
+## Choosing a file without giving RJPACC the folder
+
+Importing the workbook needs a file from outside RJPACC's own folder (`Downloads\Homeowner_Budget_Complete.xlsx`), yet the screens can't name paths (see "Where the data lives"). The answer is the ordinary **file chooser** every web page has, `<input type="file">`, the same box a website opens when you attach a photo (D51).
+
+When you pick a file in it, Windows hands the page **that one file's contents**, and nothing else: not its folder, not the other files beside it, and not even the full path, only the name. The page reads the bytes (`file.arrayBuffer()`) and RJPACC's own reader (`src\workbook\xlsx.ts`) unzips them in the window. So the import needed no new permission on the Rust side, and the Rust side still opens only RJPACC's own files. Choosing a file is also the only way in: the page can't open the chooser on a file of its own choosing, only show it for you to pick.
+
+## How the import checks itself against the workbook
+
+Before Import, the preview runs two checks (D51):
+
+- **The layout.** The reader reads fixed cells: net pay is Summary B23, the living costs are Spending rows 5 to 26, and so on (`06-spreadsheet-map.md`). If a row had been inserted in the workbook, everything below it would be one row off, and the import would quietly read the wrong cells. So it first looks for 35 of the template's own labels where they should be ("Net pay" in Summary A23, "Living costs" in Spending A34, "First due" in Bills C4…). One missing or moved, and the import is refused, naming the cell.
+- **The figures.** An `.xlsx` saved by Excel holds each formula's **stored result** beside it (see "Inside an .xlsx"): what Excel showed when it last saved. The preview works out the Summary sheet's figures with RJPACC's own engine from what it read (take-home pay, expenses, left before transfers, the money order, for all three plans, and the investment check: 49 figures) and compares each with Excel's stored one, to half a cent. "Matches the workbook" means all 49 agree, so the import reads your budget exactly as the spreadsheet does. A workbook never saved by Excel has no stored results, and the preview says so; then you compare its table with the workbook's Summary by eye. If they differ, it names the cells: usually the workbook was changed after it was last saved in Excel, so saving it there and choosing it again settles it.
+
+Cells that hold something odd (text where a figure belongs, a month that isn't Jan to Dec) are read the way the workbook's own formulas read them, so the figures still match, and the preview lists each by cell (D42).
+
+## Importing again, and keeping the links
+
+Every record in `budget.json` has a permanent ID (see "A file that isn't right"). From step 6, a sorted transaction points at its budget line by that ID, and so will a sorting rule (step 7). If importing the workbook again gave every line a new ID, all of those would point at lines that no longer exist.
+
+So a line brought in by an import **keeps the ID of the line it replaces with the same group and name** (D50): Groceries stays Groceries, with the same ID, whatever its amounts now are. A line renamed in the workbook since comes in as a new line, with a new ID. Riley's income keeps its ID the same way. The reserve ledger's entries have nothing pointing at them, so they're simply replaced.
+
+Before replacing a budget that holds anything, the import saves it as `budget.before-import.json` in the data folder; if that save fails, nothing is imported. Renaming that file to `budget.json` (with RJPACC closed) puts the old budget back. Each import that replaces a budget writes that file again, so it holds the budget from just before the latest import (and, like every RJPACC file, keeps the one before beside it as `budget.before-import.previous.json`).

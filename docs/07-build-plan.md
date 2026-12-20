@@ -13,7 +13,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 1 | The made-up workbook; built 2026-12-20 (D36–D39), checked by Riley | 1 |
 | 2 | Engine: budget, cash flow, money order; built 2026-12-20 (D40–D42) | 1, 3 |
 | 3 | Data files, saving, backup reminder; built 2026-12-20 (D43–D48) | n/a |
-| 4 | Importing the workbook | 1 |
+| 4 | Importing the workbook; built 2026-12-20 (D49–D51) | 1 |
 | 5 | Budget screens | 1 |
 | 6 | Transactions: typing in and ING import | 2 |
 | 7 | Sorting rules | 2 |
@@ -68,6 +68,7 @@ The data shapes (people, accounts, budget lines, settings…), each record with 
 The one-off import (D10, design §8). It reads the workbook with RJPACC's own reader, `src\workbook\xlsx.ts`, built in step 1 (D38), and builds on step 2's `src\workbook\budget-inputs.ts`, which already reads the budget's inputs and lists any odd cells for the preview (D42).
 - **Tested:** importing the made-up workbook, then running the engine, gives the made-up workbook's own figures.
 - **Riley tries:** imports the **real** workbook into the dev copy (on Riley's PC) and checks the totals against the spreadsheet.
+- **Built 2026-12-20** (log §15): `src\workbook\import.ts` and `src\ui\ImportWorkbook.tsx`, in Settings › Data and backups. It brings in the budget, plan settings, purchase, reserve ledger and bill months; the later sheets come in their own steps (D49). Importing again replaces the budget after a warning, keeps the old one as `budget.before-import.json`, and keeps the IDs of lines with the same name (D50). The file comes through the window's own file chooser; the import checks the template's layout and compares RJPACC's Summary figures with the workbook's stored ones (D51).
 
 ## Step 5: Budget screens (medium)
 
@@ -113,25 +114,25 @@ The Purchase page (maximum price a setting, D20); "Settlement has happened" aski
 
 ## Step 12: Loan schedule and redraw (high)
 
-The Schedule sheet's monthly loan table (mapped in step 1) and the Redraw page.
+The Schedule sheet's monthly loan table (mapped in step 1) and the Redraw page. Redraw's inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Schedule and Redraw figures.
 - **Riley tries:** an extra repayment and a redraw, compared with the spreadsheet.
 
 ## Step 13: Interest rates and strata levies (medium)
 
-The Rates and Levies what-ifs.
+The Rates and Levies what-ifs. Their inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Rates and Levies sheets.
 - **Riley tries:** their own rate rise and levy scenarios.
 
 ## Step 14: Net worth (medium)
 
-The settlement row (or the actual figures after the switch), month-end balances, equity and net worth, and a chart over time.
+The settlement row (or the actual figures after the switch), month-end balances, equity and net worth, and a chart over time. Any rows already in the workbook's NetWorth come in through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's NetWorth sheet.
 - **Riley tries:** enters a month's balances.
 
 ## Step 15: ETF projections (high)
 
-Projections at 5, 10, 20 and 30 years; ETFs first versus loan first.
+Projections at 5, 10, 20 and 30 years; ETFs first versus loan first. Investing's inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Investing sheet.
 - **Riley tries:** their own return and contribution assumptions.
 

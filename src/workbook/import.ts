@@ -1,0 +1,214 @@
+// Importing the budget workbook (step 4; design §8; D10, D49–D51).
+//
+// The screens hand over the file's bytes (chosen with the window's own file
+// chooser, D51); this reads them and says what an import would bring in,
+// without changing anything. budget-file.ts's importInto then puts it into
+// budget.json once Riley presses Import.
+//
+// 1. The file has to be an .xlsx RJPACC can open.
+// 2. It has to be the budget workbook's layout: the template's own labels are
+//    checked at the cells the reader relies on, so a workbook with a row
+//    inserted is refused (naming the cell) rather than read from the wrong rows.
+// 3. The inputs, read as the workbook's formulas see them (budget-inputs.ts,
+//    D42), and each bill's first due month (the Bills sheet).
+// 4. The engine's Summary figures, compared with the ones Excel stored in the
+//    file, if it has any (05-explainers, "Stored results").
+//
+// Redraw, Rates, Levies, NetWorth and Investing come in their own steps, 12
+// to 15, through this same import; Actuals never does (D49).
+import { runBudget, type BudgetFigures } from '../engine'
+import { PLANS, type BudgetInputs, type Plan } from '../engine/types'
+import type { CashFlow } from '../engine/cashflow'
+import { readBudget } from './budget-inputs'
+import { cellAt, isExcelError, readWorkbook, type Workbook } from './xlsx'
+
+/** What an import would bring in, worked out but not yet applied. */
+export interface WorkbookImport {
+  inputs: BudgetInputs
+  /** Each line's first due month (1 to 12) from the Bills sheet, by the line's ID as the reader gives it ("Spending!14"). */
+  firstDue: Record<string, number>
+  /** Cells read differently from how they look, by cell, never their contents (D42). */
+  problems: string[]
+  /** The engine's figures from these inputs: what the preview shows. */
+  figures: BudgetFigures
+  /** The engine's Summary figures against the ones Excel stored. */
+  check: StoredCheck
+}
+
+export type StoredCheck =
+  | { state: 'matches'; compared: number }
+  | { state: 'differs'; compared: number; differences: string[] }
+  /** The workbook holds no stored results (written by a script and never saved by Excel). */
+  | { state: 'no-results' }
+
+export type ImportRead = { ok: true; read: WorkbookImport } | { ok: false; problem: string }
+
+/** Summary's figures are compared to half a cent, as the engine tests promise (design §9). */
+const HALF_CENT = 0.005
+
+/**
+ * The template's own labels where the reader expects them. Any one moved means
+ * the rows aren't where the reader looks, so the import is refused.
+ */
+export const LAYOUT: Record<string, string> = {
+  'Summary!A5': 'Take-home pay',
+  'Summary!A10': 'Left before transfers',
+  'Summary!A19': 'ETFs at this pace per year',
+  'Summary!A21': 'ETF target after reserve',
+  'Summary!A23': 'Net pay',
+  'Summary!A24': 'Cash buffer',
+  'Summary!A25': 'ETF target',
+  'Summary!A26': 'Extra loan target',
+  'Summary!A27': 'Tracking plan',
+  'Spending!A4': 'Expense',
+  'Spending!B4': 'Frequency',
+  'Spending!C4': 'Normal bill',
+  'Spending!A20': 'Subscriptions',
+  'Spending!A34': 'Living costs',
+  'Spending!A35': 'Home excluding loan',
+  'Subscriptions!A4': 'Service',
+  'Subscriptions!B4': 'Frequency',
+  'Subscriptions!C4': 'Normal bill',
+  'Subscriptions!A19': 'All services',
+  'Reserve!A9': 'Months to cover',
+  'Reserve!A20': 'Date or period',
+  'Reserve!B20': 'Cash in',
+  'Reserve!C20': 'Cash out',
+  'Purchase!A5': 'Purchase price',
+  'Purchase!A7': 'Annual interest rate',
+  'Purchase!A8': 'Loan term in years',
+  'Purchase!A9': 'Approved loan limit',
+  'Purchase!A14': 'Legal and conveyancing',
+  'Purchase!A20': 'Settlement adjustments',
+  'Purchase!A23': 'Family gift',
+  'Purchase!A24': 'Personal savings',
+  'Purchase!A30': 'Cash to retain',
+  'Bills!B4': 'Frequency',
+  'Bills!C4': 'First due',
+  'Bills!A46': 'Due each month',
+}
+
+/** The sheets the import reads. */
+const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills']
+
+/** The Bills sheet's rows: each copies one Spending or Subscriptions row (its column A formula says which). */
+const BILL_ROWS = { from: 5, to: 45 }
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+/** Summary's rows, as the engine names them (column B Normal, C Frugal, D Emergency). */
+const SUMMARY_ROWS: [number, keyof CashFlow][] = [
+  [5, 'pay'],
+  [6, 'living'],
+  [7, 'mortgage'],
+  [8, 'home'],
+  [9, 'total'],
+  [10, 'leftBeforeTransfers'],
+  [11, 'cashBuffer'],
+  [12, 'aboveBuffer'],
+  [13, 'reserveTopUp'],
+  [14, 'etfLimit'],
+  [15, 'etf'],
+  [16, 'extraRepayment'],
+  [17, 'cashLeft'],
+  [18, 'freeAboveBuffer'],
+  [19, 'etfPerYear'],
+]
+const PLAN_COLUMNS: Record<Plan, string> = { normal: 'B', frugal: 'C', emergency: 'D' }
+
+/** Reads a workbook file's bytes for importing. Never throws: a file that won't do gives the reason. */
+export function importWorkbook(bytes: Uint8Array): ImportRead {
+  let wb: Workbook
+  try {
+    wb = readWorkbook(bytes)
+  } catch {
+    return { ok: false, problem: "This file isn't an Excel workbook RJPACC can read. Choose the budget workbook, an .xlsx file" }
+  }
+  return fromWorkbook(wb)
+}
+
+/** The same, from a workbook already read. */
+export function fromWorkbook(wb: Workbook): ImportRead {
+  const layout = layoutProblem(wb)
+  if (layout) return { ok: false, problem: layout }
+  try {
+    const { inputs, problems } = readBudget(wb)
+    const firstDue = readBillMonths(wb, new Set(inputs.lines.map((l) => l.id)), problems)
+    const figures = runBudget(inputs)
+    return { ok: true, read: { inputs, firstDue, problems, figures, check: checkStored(wb, figures) } }
+  } catch (e) {
+    return { ok: false, problem: `RJPACC couldn't read the workbook: ${String(e instanceof Error ? e.message : e)}` }
+  }
+}
+
+/** Why this isn't the budget workbook's layout, or null if it is. */
+function layoutProblem(wb: Workbook): string | null {
+  const missing = SHEETS.filter((s) => !wb.sheets[s])
+  if (missing.length > 0) {
+    return `This doesn't look like the budget workbook: it has no ${missing.join(', ')} sheet${missing.length > 1 ? 's' : ''}`
+  }
+  for (const [ref, label] of Object.entries(LAYOUT)) {
+    const v = cellAt(wb, ref)?.value
+    const text = typeof v === 'string' ? v.trim().toLowerCase() : ''
+    if (text !== label.toLowerCase()) {
+      return `This doesn't look like the budget workbook's layout: ${ref} should say "${label}". If rows were added or moved, put them back as the template has them and try again`
+    }
+  }
+  return null
+}
+
+/**
+ * Each line's first due month (Bills column C). The row's line is the one its
+ * column A formula copies, so the rows are matched by the workbook's own
+ * formulas, not by counting. A month is read as the sheet's MATCH reads it
+ * (Jan to Dec, any case, untrimmed); anything else leaves the bill
+ * unscheduled, as the workbook does, and is listed.
+ */
+function readBillMonths(wb: Workbook, lineIds: Set<string>, problems: string[]): Record<string, number> {
+  const months: Record<string, number> = {}
+  for (let row = BILL_ROWS.from; row <= BILL_ROWS.to; row++) {
+    const ref = `Bills!C${row}`
+    const cell = cellAt(wb, ref)
+    const source = /^IF\((Spending|Subscriptions)!A(\d+)=""/.exec(cellAt(wb, `Bills!A${row}`)?.formula ?? '')
+    if (cell?.value === undefined) continue
+    if (cell.formula !== undefined) problems.push(`${ref}: a formula where a month is chosen; its result is used`)
+    const id = source ? `${source[1]}!${source[2]}` : null
+    if (!id || !lineIds.has(id)) {
+      problems.push(`${ref}: a month on a row with no bill; left out`)
+      continue
+    }
+    const v = cell.value
+    const month = typeof v === 'string' ? MONTHS.indexOf(v.toLowerCase()) + 1 : 0
+    if (month === 0) {
+      problems.push(`${ref}: not a month (Jan to Dec); the bill stays unscheduled`)
+      continue
+    }
+    months[id] = month
+  }
+  return months
+}
+
+/** The engine's Summary figures against Excel's stored results (rows 5 to 19 and 21, each plan, and the investment check). */
+function checkStored(wb: Workbook, f: BudgetFigures): StoredCheck {
+  const expected: [string, number | string][] = []
+  for (const plan of PLANS) {
+    const col = PLAN_COLUMNS[plan]
+    for (const [row, key] of SUMMARY_ROWS) expected.push([`Summary!${col}${row}`, f.cashFlow[plan][key]])
+    expected.push([`Summary!${col}21`, f.reserve.etfAfterTarget[plan]])
+  }
+  expected.push(['Summary!B30', f.investmentCheck])
+
+  const stored = expected.filter(([ref]) => cellAt(wb, ref)?.value !== undefined)
+  if (stored.length === 0) return { state: 'no-results' }
+  const differences: string[] = []
+  for (const [ref, ours] of expected) {
+    const theirs = cellAt(wb, ref)?.value
+    if (theirs === undefined) differences.push(`${ref}: the workbook has no stored figure`)
+    else if (typeof ours === 'number') {
+      if (typeof theirs !== 'number' || isExcelError(theirs)) differences.push(`${ref}: the workbook shows ${isExcelError(theirs) ? 'an error' : 'text'}`)
+      else if (Math.abs(ours - theirs) > HALF_CENT) differences.push(`${ref}: RJPACC ${show(ours)}, the workbook ${show(theirs)}`)
+    } else if (theirs !== ours) differences.push(`${ref}: RJPACC "${ours}", the workbook "${isExcelError(theirs) ? 'an error' : String(theirs)}"`)
+  }
+  return differences.length === 0 ? { state: 'matches', compared: expected.length } : { state: 'differs', compared: expected.length, differences }
+}
+
+const show = (n: number) => n.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

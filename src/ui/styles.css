@@ -278,3 +278,61 @@ h1 {
 .banner p { margin: 0; }
 .banner-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .banner .btn.plain { color: var(--warn-ink); text-decoration: underline; }
+
+/* Dialogs over a dimmed page (design §11; the canvas's import preview board). */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--scrim);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.dialog {
+  width: 100%;
+  max-width: 780px;
+  box-sizing: border-box;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow);
+}
+.dialog:focus { outline: none; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dialog-head h2 { margin: 0; font-family: var(--title-font); font-size: 24px; font-weight: 700; }
+.dialog-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 4px; }
+.dialog p { margin: 0; }
+.dialog-section { display: flex; flex-direction: column; gap: 6px; }
+.dialog-section-title { font-weight: 600; }
+.btn.icon { padding: 0 12px; display: inline-flex; align-items: center; }
+.file-name { font-weight: 600; overflow-wrap: anywhere; }
+.list { margin: 0; padding-left: 20px; font-size: 14px; }
+
+/* Big counts in tiles; the main one highlighted. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.tile { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.tile.main { border: 2px solid var(--accent); background: var(--tint); }
+.tile-figure { font-family: var(--title-font); font-size: 28px; font-weight: 700; line-height: 1.2; }
+.tile-what { font-weight: 600; }
+
+/* Tables of figures: in a rounded box that scrolls sideways when narrow. */
+.table-caption { margin-bottom: 4px; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; }
+.table { border-collapse: separate; border-spacing: 0; width: 100%; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: middle; white-space: nowrap; }
+.table thead th { font-size: 13px; color: var(--muted); }
+.table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.table .left { text-align: left; }
+.table .right { text-align: right; }
+.chip.good { background: var(--tint); color: var(--accent-ink); font-weight: 600; margin-left: 0; }
+.dialog-section-title .chip { margin-left: 0; }
+.table .chip { font-size: 12px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
