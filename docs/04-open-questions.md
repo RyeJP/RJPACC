@@ -96,7 +96,8 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [x] Commit and push step 1 once Riley has checked the made-up workbooks · done 2026-12-20
 - [x] Build step 2: the engine (07-build-plan.md) · done 2026-12-20
     Built, tested against Excel on both made-up workbooks, reviewed (log §13, D40–D42).
-- [ ] Read step 2's test list (log §13): the report's "Checked by Claude" list, or tests\README.md · @waiting
+- [x] Read step 2's test list (log §13): the report's "Checked by Claude" list, or tests\README.md · done 2026-12-20
+    Riley: "Tests look good" (log §14).
     Right looks like: nothing to try by hand; the list covers the figures you rely on in the workbook. Anything you'd expect checked and isn't, tell Claude.
 - [x] Build step 3: data files, saving, backup reminder (07-build-plan.md) · done 2026-12-20
     Built, tested, looked at in the real window, reviewed (log §14, D43–D48).
