@@ -20,6 +20,11 @@ What's particular to this project, in plain words.
 - [The app's two halves, in the files](#the-apps-two-halves-in-the-files)
 - [The dev copy](#the-dev-copy)
 - [How "Match Windows" follows Windows](#how-match-windows-follows-windows)
+- [Where the data lives, and why the screens never name a path](#where-the-data-lives-and-why-the-screens-never-name-a-path)
+- [Saving safely, and the previous copy](#saving-safely-and-the-previous-copy)
+- [Saving by itself (and "debouncing")](#saving-by-itself-and-debouncing)
+- [A file that isn't right](#a-file-that-isnt-right)
+- [The content security policy](#the-content-security-policy)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -144,7 +149,7 @@ The tools that build them:
 
 ## The dev copy
 
-`npm run dev` doesn't start "RJPACC"; it starts **RJPACC (dev copy)**, with an orange icon instead of blue (D35). It uses a second settings file, `tauri.dev.conf.json`, laid over the main one, which gives it a different **identifier** (`com.ryejp.rjpacc.dev` instead of `com.ryejp.rjpacc`). Windows keeps each identifier's stored things apart, so the dev copy and the installed app never share anything: not the window's remembered theme now, and from step 3 not the data folder either (the dev copy will use a test folder, design §6). It's the same arrangement as FJAMNG's dev copy, and it's what lets Claude's and Riley's experiments never touch the real budget.
+`npm run dev` doesn't start "RJPACC"; it starts **RJPACC (dev copy)**, with an orange icon instead of blue (D35). It uses a second settings file, `tauri.dev.conf.json`, laid over the main one, which gives it a different **identifier** (`com.ryejp.rjpacc.dev` instead of `com.ryejp.rjpacc`). Windows keeps each identifier's stored things apart, so the dev copy and the installed app never share anything: not the window's own storage, and not the data folder either: since step 3 the dev copy keeps its data in `Documents\RJPACC (dev copy)`, the installed app in `Documents\RJPACC` (D43). The dev copy is a **debug build**: the Rust side asks `cfg!(debug_assertions)` ("was this built for debugging?") to choose the folder, so the installed app, built for release, can't pick the dev one by mistake. It's the same arrangement as FJAMNG's dev copy, and it's what lets Claude's and Riley's experiments never touch the real budget.
 
 ## How "Match Windows" follows Windows
 
@@ -152,4 +157,44 @@ Web pages can ask the browser "is the system in dark mode?" through a **media qu
 
 `styles.css` sets the named colours three times: light (the default), dark when the page is marked `data-theme="dark"`, and dark when Windows is dark **unless** the page is marked `data-theme="light"`. Settings › Look just sets or clears that mark: *Light* and *Dark* set it, *Match Windows* clears it, so the media query decides and the page follows Windows live, with nothing to restart. The app also tells Tauri the same choice, so the window's title bar matches the page.
 
-The choice is remembered in the window's own storage (`localStorage`, a small store each web page has, kept by WebView2 per app identifier) until step 3 moves it into the settings file with everything else (D34).
+Until step 3 the choice was remembered in the window's own storage (`localStorage`, a small store each web page has, kept by WebView2 per app identifier). Since step 3 it's in `budget.json`'s settings with everything else (D34); a choice made before is carried into the file once, then the window's storage forgets it.
+
+## Where the data lives, and why the screens never name a path
+
+RJPACC's data is a folder of plain text files (JSON) in `Documents\RJPACC` (D9, D43): `budget.json` for the budget and settings, and one file per year of transactions (`transactions-2027.json`). JSON is the same shape JavaScript uses for its data, written out as text: `{ "name": "Groceries", "normal": 180 }`. Notepad can open it, and copying the folder to a USB drive is the whole backup.
+
+The screens are a web page, and a web page can't read or write files on the PC; only the Rust side can (explainers, "The app's two halves"). So the screens ask the Rust side for a file **by name** ("give me budget.json"), never by path, and the Rust side only accepts RJPACC's own names. It decides where the folder is. Even if something went wrong in the screens, or a page somehow ran a script it shouldn't, it couldn't read `C:\Users\RILEY\Downloads\anything` or write outside the folder.
+
+**OneDrive:** `Documents` is an ordinary folder on this laptop. If OneDrive's "folder backup" were ever turned on for Documents, it would start copying RJPACC's data to the cloud, which D9 rules out. Worth remembering if that setting is ever offered.
+
+## Saving safely, and the previous copy
+
+Writing a file isn't instant. If the PC crashed or lost power half-way through writing `budget.json` straight over itself, the file would be left half old and half new, and unreadable. So RJPACC never writes over the file directly (design §6):
+
+1. It writes the new text to a temporary file beside it (`budget.json.rjpacc-tmp`), and waits until Windows says it's really on the disk, not just in memory waiting to be written (`sync_all`).
+2. It copies the file as it was to `budget.previous.json` (the same way: temporary file, then swapped in).
+3. It **renames** the temporary file to `budget.json`. A rename within one folder is a single step for Windows: before it, the old file is there; after it, the new one. There's no moment with half a file.
+
+If anything fails along the way (a full disk, the folder gone), the old `budget.json` is untouched and the temporary files are removed. `cargo test` checks exactly that, by making the last step fail on purpose.
+
+The **previous copy** (D46) is one save behind. It isn't a backup (it sits in the same folder and goes wherever the folder goes), but if a bad change or a bug is saved between USB backups, closing RJPACC and renaming `budget.previous.json` to `budget.json` puts back the save before.
+
+## Saving by itself (and "debouncing")
+
+There's no Save button (D46): a change is saved half a second after the last one. Typing a figure is a burst of changes, one per key; saving each one would write the file five times for "180.5". Instead each change restarts a half-second timer, and only when the timer runs out does it save, once, with the newest text. This is called **debouncing** (from electronics: a pressed switch "bounces" on and off a few times, and the circuit waits for it to settle).
+
+Writes also queue: if one is still under way, the next waits for it, so two can never overlap. When the window closes, anything waiting is saved at once. If that save fails, the window stays open once to say so; closing again closes it without the change.
+
+## A file that isn't right
+
+When RJPACC opens `budget.json`, it checks every field: that it's there, that it's the right kind (a number where a number belongs, a real date…), that IDs don't repeat, that every owner is Shared or one of the people. If anything is wrong, it says where (`budget.json › lines[3] › normal should be a number`), naming fields, never what's in them, and then **saves nothing**, so the file is left exactly as it was to be fixed or replaced (D47).
+
+Each file also starts with a **format number** (`"format": 1`). If a later RJPACC ever changes the files' shape in a way an older one couldn't read, it raises the number; an older RJPACC then refuses the file ("saved by a newer RJPACC") rather than misreading it and saving over it.
+
+**IDs and last-changed times** (D13): every record (a line, a person, an account, the settings) has a permanent ID, like `3f6c…`, and the time it last changed. Nothing uses them yet; they're for the phone version later. Two copies of the data (phone and PC) can then be merged record by record: the same ID is the same record, and the later time wins.
+
+## The content security policy
+
+A web page can be told, by the program serving it, which scripts, styles, fonts and connections it may use: its **content security policy** (CSP). RJPACC's (in `tauri.conf.json`) says: only its own bundled scripts, styles and fonts, connections only to the Rust side, nothing else. If a sneaky bit of script ever got into the page (say, hidden in an imported bank description and shown wrongly), the window would refuse to run it. Claude checked this in the real window by injecting a script: it was blocked.
+
+Tauri adds a fingerprint (a **hash**) of each of the app's own scripts to the policy when it builds, so those run and nothing else does. In the dev copy the screens come live from Vite instead of from the built app, and Tauri doesn't apply a policy then (D48): fine for the dev copy, which is never given anything from outside.

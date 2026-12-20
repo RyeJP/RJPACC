@@ -88,7 +88,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - [ ] Try step 0b by hand (log §11): in a VS Code terminal in the RJPACC folder, run `npm run dev` (the first time takes a few minutes while Rust builds) · @waiting
     Right looks like: a window "RJPACC (dev copy)" with an orange R icon opens; the side menu matches the canvas's B boards; clicking each of the nine pages switches the title; the window can be resized down to about 900 × 600 without anything cut off.
 - [ ] Try the theme switch by hand (log §11): Settings › Look, choose Light, then Dark, then Match Windows; with Match Windows on, change Windows' own colour mode (Settings › Personalisation › Colours) · @waiting
-    Right looks like: the page and the window's title bar change together each time; with Match Windows, the app follows Windows within a moment and the line under the switch names Windows' mode correctly; close and reopen the app and the last choice is kept.
+    Right looks like: the page and the window's title bar change together each time; with Match Windows, the app follows Windows within a moment and the line under the switch names Windows' mode correctly; close and reopen the app and the last choice is kept (since step 3, in budget.json's settings: "theme").
 - [x] Build step 1: the made-up workbook (07-build-plan.md) · done 2026-12-20
     Built, tested and reviewed (log §12); committed once Riley has checked the files (next to-do).
 - [x] Check the made-up workbooks by hand (log §12): open C:\RJP_Development\DEV_RJPACC\RJPACC\tests\fixtures\made-up-budget.xlsx and made-up-budget-ready.xlsx in Excel, and skim scripts\made-up-workbook\inputs.json · done 2026-12-20
@@ -98,3 +98,11 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Built, tested against Excel on both made-up workbooks, reviewed (log §13, D40–D42).
 - [ ] Read step 2's test list (log §13): the report's "Checked by Claude" list, or tests\README.md · @waiting
     Right looks like: nothing to try by hand; the list covers the figures you rely on in the workbook. Anything you'd expect checked and isn't, tell Claude.
+- [x] Build step 3: data files, saving, backup reminder (07-build-plan.md) · done 2026-12-20
+    Built, tested, looked at in the real window, reviewed (log §14, D43–D48).
+- [ ] Try step 3's data folder by hand (log §14): run `npm run dev`, open Settings › Data and backups, press Open folder, and open budget.json in Notepad · @waiting
+    Right looks like: Data folder says C:\Users\RILEY\Documents\RJPACC (dev copy); Open folder opens that folder in Explorer; it holds budget.json (and budget.previous.json once anything has changed), readable as text, with "firstRun" today. No RJPACC folder without "(dev copy)" appears in Documents.
+- [ ] Try the backup reminder by hand (log §14): in the dev copy, Settings › Dev copy, set Pretend today is to a date 31 or more days ahead · @waiting
+    Right looks like: the warm banner appears above every page ("It's 31 days since RJPACC started, and there's no backup yet."), with Open folder, I've backed it up and Not now. Not now hides it; close and reopen the dev copy and it's back. I've backed it up removes it, and Settings shows that date as the last backup ("today"). Back to today ends the pretending (the last backup then shows "in N days", which is expected after pretending).
+- [ ] Try saving by hand (log §14): in the dev copy, choose Dark, close the window straight away, and reopen it; then change Remind me after, days to 14 and press Tab · @waiting
+    Right looks like: it reopens Dark; budget.json in Notepad then shows "theme": "dark" and, after the Tab, "backupDays": 14. A 0 or "ten" in the box shows "A whole number of days, from 1 to 3650." and isn't saved.

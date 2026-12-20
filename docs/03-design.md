@@ -13,7 +13,7 @@ An installed Windows app (D8) on FJAMNG's stack (D17):
 Inside, three layers, each tested on its own:
 
 1. **The engine** (`src/engine/`): all the maths, as plain functions with no screen and no files. Given the budget's inputs, it returns every figure the workbook would show. This is what's tested against the workbook (§9).
-2. **The data** (`src/data/`): the shapes of what's stored, loading and saving the data files, the importers (workbook, ING CSV), the sorting rules.
+2. **The data** (`src/data/`): the shapes of what's stored, loading and saving the data files (step 3), the importers (workbook, ING CSV), the sorting rules.
 3. **The screens** (`src/ui/`): show what the engine works out, and edit the data. No maths of their own.
 
 Keeping the maths out of the screens means a number can be wrong in only one place, and the screens can be redesigned without touching it.
@@ -68,17 +68,22 @@ As the workbook (`06-spreadsheet-map.md` §1–§4):
 - **Net worth:** the settlement row, then month-end balances (property value, loan, cash, ETFs, super, other debts) → equity and net worth, with a chart over time.
 - **ETF projections:** value after 5, 10, 20 and 30 years; ETFs first versus loan first.
 
-## 6. Where the data lives (D9, D13) *(Claude's proposal; Riley to confirm with the plan)*
+## 6. Where the data lives (D9, D13, D43, D46, D47)
 
-- **One folder, `Documents\RJPACC`**, chosen because it's easy to find and copy to USB (D9). The app shows the folder's path, with an *Open folder* button, in Settings and in the backup reminder.
-- Inside it, **JSON files** (plain text, readable in Notepad): `budget.json` (people, accounts, budget lines, settings, rules, purchase, what-if inputs, net worth, the reserve ledger) and one file per year of transactions (`transactions-2027.json`, …). Small: about 2 000 transactions a year is about 0.5 MB.
-- **Saved safely**, as FJAMNG does: write a new copy, then swap it in, so a crash never leaves half a file.
-- **Ready for syncing later** (D13): every record has a permanent ID and the time it was last changed, which is what a later phone–PC sync needs to merge changes.
-- **The dev copy** uses its own test folder, never the real one.
+Built in step 3 (log §14).
 
-## 7. Backups (D9, D23, D25)
+- **One folder, `Documents\RJPACC`**, chosen because it's easy to find and copy to USB (D9). The app shows the folder's path, with an *Open folder* button, in Settings and in the backup reminder. The screens ask the Rust side for a file by name only, never a path (`src-tauri\src\files.rs`).
+- Inside it, **JSON files** (plain text, readable in Notepad): `budget.json` (people, incomes, accounts, budget lines, settings, purchase, the reserve ledger; rules, what-if inputs and net worth join it in their steps) and one file per year of transactions (`transactions-2027.json`, …). Small: about 2 000 transactions a year is about 0.5 MB. Shapes in `src\data\types.ts`.
+- **Saved safely**, as FJAMNG does, and more: write a new copy and wait until it's on the disk, keep the file as it was as `budget.previous.json`, then swap the new one in, so a crash never leaves half a file (D46).
+- **Saved by itself**, half a second after the last change; no Save button (D46). Closing saves anything waiting; if that fails, the window stays open once to say so.
+- **A file that isn't right is refused**, saying where, and never saved over; each file carries a format number, so a file from a newer RJPACC is refused rather than misread (D47).
+- **Ready for syncing later** (D13): every record has a permanent ID and the time it was last changed, which is what a later phone–PC sync needs to merge changes. The theme and backup dates are this PC's; they sit in `budget.json`'s settings until a sync needs them apart (D47).
+- **The dev copy** uses `Documents\RJPACC (dev copy)`, never the real folder (D43); Claude's checks use a test folder in its scratchpad (`RJPACC_DATA_DIR`, debug builds only).
+- **The window's content security policy**: the installed app runs only its own scripts, styles and fonts (D48).
 
-Riley copies the folder to USB by hand. When 30 days (a setting) have passed since Riley last confirmed a backup, a reminder shows on opening the app, with the folder's path, *Open folder*, and **I've backed it up** (records today's date and restarts the count).
+## 7. Backups (D9, D23, D25, D44, D45)
+
+Riley copies the folder to USB by hand. When 30 days (a setting, *Remind me after, days*) have passed since Riley last confirmed a backup, or since the first run before any (D45), the warm banner shows at the top of every page, as the canvas's This month board draws it (D44): the folder's path, *Open folder*, **I've backed it up** (records today's date and restarts the count), and *Not now* (hides it until RJPACC next opens). Settings › Data and backups shows the folder, the last backup with how long ago (warm once due), and the days setting. The dev copy's Settings has *Pretend today is…*, for trying the reminder.
 
 ## 8. Importing the workbook (D10)
 

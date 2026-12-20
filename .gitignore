@@ -10,7 +10,7 @@
 !tests/**/*.csv
 !tests/**/*.ofx
 !tests/**/*.qif
-data/
+/data/
 
 # Secrets
 .env

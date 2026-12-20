@@ -1,7 +1,11 @@
-// Settings. In step 0b only the Look card (the theme), as on the canvas's
-// Settings board; people, plan settings, accounts, rules, the data folder and
-// backups join it in later steps.
+// Settings: the Look card (the theme), and since step 3 Data and backups (the
+// folder, the last backup, the reminder's days) and, in the dev copy only,
+// the Dev copy card. People, plan settings, accounts and rules join it in
+// later steps.
 import { useEffect, useState } from 'react'
+import { backupDue, daysSinceBackup } from '../data/backup'
+import type { StoredSettings } from '../data/types'
+import { daysAgo, showDate } from './dates'
 import { systemIsDark, type Theme } from './theme'
 
 const CHOICES: { theme: Theme; label: string }[] = [
@@ -10,7 +14,22 @@ const CHOICES: { theme: Theme; label: string }[] = [
   { theme: 'dark', label: 'Dark' },
 ]
 
-export function Settings({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) => void }) {
+export interface DataProps {
+  folder: string
+  /** The saved settings; null when budget.json couldn't be read. */
+  settings: StoredSettings | null
+  today: string
+  onOpenFolder: () => void
+  onBackedUp: () => void
+  onBackupDays: (days: number) => void
+}
+
+export interface DevProps {
+  pretend: string | null
+  onPretend: (date: string | null) => void
+}
+
+export function Settings({ theme, onTheme, data, dev }: { theme: Theme; onTheme: (t: Theme) => void; data: DataProps; dev: DevProps | null }) {
   const windowsDark = useSystemDark()
   const shown = theme === 'system' ? (windowsDark ? 'dark' : 'light') : theme
   const note =
@@ -31,7 +50,133 @@ export function Settings({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme)
         </div>
         <p className="sub">{note}</p>
       </section>
+      <DataCard {...data} />
+      {dev && <DevCard {...dev} today={data.today} />}
     </div>
+  )
+}
+
+/** As the canvas's Settings board draws it: a row each, words on the left, the button on the right. */
+function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupDays }: DataProps) {
+  return (
+    <section className="card" aria-labelledby="data">
+      <h2 id="data">Data and backups</h2>
+      <div className="rows">
+        <div className="row">
+          <div className="field">
+            <span className="label">Data folder</span>
+            <span className="path mono">{folder}</span>
+          </div>
+          <button type="button" className="btn outline" onClick={onOpenFolder}>
+            Open folder
+          </button>
+        </div>
+        {settings ? (
+          <>
+            <div className="row">
+              <div className="field">
+                <span className="label">Last backup</span>
+                <LastBackup s={settings} today={today} />
+              </div>
+              <button type="button" className="btn main" onClick={onBackedUp}>
+                I've backed it up
+              </button>
+            </div>
+            <div className="row">
+              <BackupDays days={settings.backupDays} onChange={onBackupDays} />
+            </div>
+          </>
+        ) : (
+          <div className="row">
+            <p className="sub">Backups can't be recorded until budget.json is readable again (see the message at the top).</p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** "12 Feb 2027" and a chip with how long ago, warm once the reminder is due. */
+function LastBackup({ s, today }: { s: StoredSettings; today: string }) {
+  const days = daysSinceBackup(s, today)
+  const chip = (
+    <span className={`chip${backupDue(s, today) ? ' warn' : ''}`} data-testid="backup-age">
+      {daysAgo(days)}
+    </span>
+  )
+  if (s.lastBackup) {
+    return (
+      <span>
+        {showDate(s.lastBackup)} {chip}
+      </span>
+    )
+  }
+  return (
+    <span>
+      Not yet; RJPACC started {showDate(s.firstRun)} {chip}
+    </span>
+  )
+}
+
+/**
+ * The reminder's days: a whole number from 1. Saved when you leave the box or
+ * press Enter, not on every key (typing 14 would otherwise save 1 first, and
+ * bring the reminder up for a moment).
+ */
+function BackupDays({ days, onChange }: { days: number; onChange: (d: number) => void }) {
+  const [text, setText] = useState(String(days))
+  useEffect(() => setText(String(days)), [days])
+  const value = Number(text)
+  const valid = /^\d+$/.test(text.trim()) && value >= 1 && value <= 3650
+  const commit = () => {
+    if (valid && value !== days) onChange(value)
+  }
+  return (
+    <div className="field">
+      <label className="label" htmlFor="backup-days">
+        Remind me after, days
+      </label>
+      <input
+        id="backup-days"
+        className="input short"
+        inputMode="numeric"
+        value={text}
+        aria-invalid={!valid}
+        aria-describedby={valid ? undefined : 'backup-days-problem'}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === 'Enter' && commit()}
+      />
+      {!valid && (
+        <span id="backup-days-problem" className="problem">
+          A whole number of days, from 1 to 3650.
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** The dev copy only: pretend today is a later date, to try the reminder. */
+function DevCard({ pretend, onPretend, today }: DevProps & { today: string }) {
+  return (
+    <section className="card" aria-labelledby="dev">
+      <h2 id="dev">Dev copy</h2>
+      <p className="sub">
+        Only in the dev copy, never the installed RJPACC: pretend today is another date, to try the backup reminder. A backup confirmed while pretending is
+        recorded on the pretend date.
+      </p>
+      <div className="field">
+        <label className="label" htmlFor="pretend">
+          Pretend today is
+        </label>
+        <input id="pretend" className="input" type="date" value={pretend ?? today} onChange={(e) => onPretend(e.target.value || null)} />
+      </div>
+      <div className="buttons">
+        <button type="button" className="btn outline" onClick={() => onPretend(null)} disabled={pretend === null}>
+          Back to today
+        </button>
+      </div>
+    </section>
   )
 }
 

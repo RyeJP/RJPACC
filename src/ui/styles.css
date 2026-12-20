@@ -206,3 +206,75 @@ h1 {
 }
 .seg:hover { color: var(--ink); }
 .seg[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* Buttons (design §11): main (accent), outline, and plain; at least 44 px tall. */
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn.main { background: var(--accent); color: var(--on-accent); }
+.btn.outline { border-color: var(--line); color: var(--accent-ink); background: transparent; }
+.btn.plain { color: var(--accent-ink); }
+.btn:disabled { cursor: default; opacity: 0.5; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Labelled fields in a card. */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.label { font-size: 13px; color: var(--muted); }
+.path { overflow-wrap: anywhere; font-variant-numeric: normal; }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+
+/* Rows in a card (Settings): words on the left, a button on the right, a line between. */
+.rows { display: flex; flex-direction: column; }
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: 0; }
+
+/* Chips: a short word or two on a soft ground; warm when it needs attention. */
+.chip { display: inline-block; margin-left: 6px; padding: 1px 10px; border-radius: 999px; background: var(--chip); color: var(--ink); font-size: 14px; }
+.chip.warn { background: var(--warn-bg); color: var(--warn-ink); font-weight: 600; }
+.input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  align-self: flex-start;
+}
+.input.short { width: 8em; }
+.input[aria-invalid='true'] { border-color: var(--bad); }
+.problem { font-size: 14px; color: var(--bad); }
+
+/* The warm banner: the backup reminder and anything else that needs attention. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.banner-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.banner h2 { margin: 0; font-family: var(--title-font); font-size: 20px; font-weight: 600; }
+.banner p { margin: 0; }
+.banner-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.banner .btn.plain { color: var(--warn-ink); text-decoration: underline; }

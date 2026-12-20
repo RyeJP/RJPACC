@@ -48,6 +48,12 @@
 | D40 | A person's view gets income and spending totals per plan and group (their own lines plus Shared); the cash… | [§13](02-discovery-log.md) |
 | D41 | Step 2 does all of the Reserve sheet's maths (balance, target, remaining, months covered, months to target,… | [§13](02-discovery-log.md) |
 | D42 | The engine's figures are never rounded: they're worked out in the workbook's own order and the screens round… | [§13](02-discovery-log.md) |
+| D43 | The installed RJPACC keeps its data in `Documents\RJPACC`; the dev copy in `Documents\RJPACC (dev copy)`,… | [§14](02-discovery-log.md) |
+| D44 | The backup reminder is the warm banner at the top of every page, as the canvas's This month board draws it,… | [§14](02-discovery-log.md) |
+| D45 | Until the first backup is confirmed, the reminder counts from the day RJPACC first made its data (the first… | [§14](02-discovery-log.md) |
+| D46 | Saving is automatic, half a second after the last change, with no Save button; each save keeps the one before… | [§14](02-discovery-log.md) |
+| D47 | Each data file carries a format number. A file that isn't right (damaged, edited wrongly, or from a newer… | [§14](02-discovery-log.md) |
+| D48 | The installed RJPACC has a strict content security policy; the dev copy runs without one, because Tauri… | [§14](02-discovery-log.md) |
 
 ## Log sections
 
@@ -66,3 +72,4 @@
 | 11 | Step 0b, the app skeleton | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 12 | Step 1, the made-up workbook | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
 | 13 | Step 2, the engine | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
+| 14 | Step 3, data files, saving and the backup reminder | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |

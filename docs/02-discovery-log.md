@@ -384,4 +384,40 @@ The review (`/code-review`) found seven points, all fixed: a date typed into the
 
 Nothing to see on screen yet: the screens come in step 5.
 
-**Status (2026-12-20):** Step 2 built (D40–D42): the engine matches Excel on every Spending, Subscriptions, Summary, Purchase, Reserve and Periods figure of both made-up workbooks; 85 tests. **Waiting on Riley:** read the test list in the report (nothing to try by hand); still open from step 0b, try the dev copy (`npm run dev`) and look over B's pages on the canvas. **Next:** step 3, data files, saving and the backup reminder (`07-build-plan.md` § Step 3), effort medium.
+**Superseded status (2026-12-20):** Step 2 built (D40–D42): the engine matches Excel on every Spending, Subscriptions, Summary, Purchase, Reserve and Periods figure of both made-up workbooks; 85 tests. **Waiting on Riley:** read the test list in the report (nothing to try by hand); still open from step 0b, try the dev copy (`npm run dev`) and look over B's pages on the canvas. **Next:** step 3, data files, saving and the backup reminder (`07-build-plan.md` § Step 3), effort medium.
+
+## §14: Step 3, data files, saving and the backup reminder (2026-12-20)
+
+Riley: "Plan step 3: data files, saving, backup reminder". Planning it, Claude asked four things the build plan and design §6–§7 didn't settle:
+
+- Where the dev copy keeps its data, given step 4 imports the real workbook into it. Riley: "Documents\RJPACC (dev copy) (Recommended)".
+- Whether the reminder can be put off. Riley: ""Not now" until next opening (Recommended)".
+- When the 30 days start before any backup is confirmed. Riley: "From the first run (Recommended)".
+- Whether to keep the previous save beside each file. Riley: "Keep the previous save (Recommended)".
+
+**D43. The installed RJPACC keeps its data in `Documents\RJPACC`; the dev copy in `Documents\RJPACC (dev copy)`, outside the repo, since step 4 puts real figures in it. Only a debug build (the dev copy, Claude's checks) listens to `RJPACC_DATA_DIR`, which Claude's checks point at a test folder.**
+
+**D44. The backup reminder is the warm banner at the top of every page, as the canvas's This month board draws it, with Open folder, I've backed it up, and Not now, which hides it until RJPACC next opens.**
+
+**D45. Until the first backup is confirmed, the reminder counts from the day RJPACC first made its data (the first run).**
+
+**D46. Saving is automatic, half a second after the last change, with no Save button; each save keeps the one before it beside the file (`budget.previous.json`).**
+
+Riley agreed the plan, and Claude built it:
+
+- **The Rust side** (`src-tauri\src\files.rs`) owns the folder: the screens ask for a file by name, and only RJPACC's own names are allowed (`budget.json`, `transactions-2027.json`…). A save writes a temporary file and waits until it's on the disk, copies the file as it was to the previous copy, then swaps the new one in with one rename, so a crash leaves the old file whole. Open folder opens it in Explorer.
+- **The data** (`src\data\`): the stored shapes, every record with a permanent ID and last-changed time (D13); `budget.json` (people, incomes, lines with a first due month, accounts, settings, purchase, the reserve ledger) and a file per year of transactions; reading a file back field by field; the engine's inputs straight from the file; the saver; the backup count.
+- **The screens:** the banner; Settings › Data and backups in the canvas's rows (Data folder, Last backup with a chip that turns warm when due, Remind me after, days); the Dev copy card (pretend today is…), only in the dev copy. The theme moved into `budget.json` (D34 done): one chosen before step 3 is carried into the file once.
+- **The content security policy** (left from step 0b, log §11): the installed app allows only its own scripts, styles and fonts.
+
+**D47. Each data file carries a format number. A file that isn't right (damaged, edited wrongly, or from a newer RJPACC) is refused with where it's wrong, never guessed at and never saved over, until Riley fixes it or puts back the previous copy. The theme and the backup dates are this PC's, not the budget's; they sit in `budget.json`'s settings until a phone sync needs them apart (D13).**
+
+**D48. The installed RJPACC has a strict content security policy; the dev copy runs without one, because Tauri doesn't apply it when the window loads its screens from Vite (checked: the `devCsp` setting is there, but no policy reached the page).**
+
+Checked: the type check; 137 tests (85 before): saving and reading back both files unchanged, the engine giving the same figures from the file as from the made-up workbook's inputs, IDs and times, a file that isn't right refused with where (and never written over), the saver (one save after a burst, a failed save kept and tried again), the backup count (29 days no, 30 yes, from the first run, over month and year ends, 29 February 2028, daylight saving), and the screens (the banner on every page, Not now until reopening, I've backed it up, the reminder's days, the Dev copy card). `cargo test`: 7 Rust tests, including a save stopped part-way leaving the old file whole and nothing half-made behind. Vitest's "reading 'config'" start-up failure came back twice running, straight after many files changed at once, then passed three times running unchanged; still a hiccup of the test runner, now noted in `CLAUDE.md`.
+
+Looked at: in a browser on a spare port, the banner and Settings in light and dark, compared with the canvas's This month and Settings boards (the banner was first drawn with a heading the board doesn't have; now as drawn). In the real window, a debug build with its data and window storage in Claude's scratchpad (never `Documents\RJPACC` or the dev copy's folder, which were checked not to exist afterwards): the policy reaches the page and blocks an injected script, the fonts load, the first run makes `budget.json`, I've backed it up saves with the previous copy beside it, closing straight after a change still saves it, and closing with a save that fails keeps the window open once to say so.
+
+The review (`/code-review`) found nine points, all fixed: `.gitignore`'s `data/` also hid `src\data\`, which would have left the whole data layer out of the commit (now `/data/`); closing with a failed save lost the change silently (now the window stays open once to say so); a byte-order mark at the start, which some Windows editors add, made a good file unreadable; the pre-step-3 theme was forgotten even if its first save failed; the reminder's days saved on every key (typing 14 saved 1 first and brought the banner up for a moment; now saved on leaving the box or Enter); a failed save could leave the previous copy's temporary file in the folder; two changes before the screen caught up could lose the first; "today" didn't move on past midnight while RJPACC stayed open; and in the dev copy, a backup confirmed while pretending is recorded on the pretend date (kept: it's what makes trying the reminder work; the Dev copy card now says so).
+
+**Status (2026-12-20):** Step 3 built (D43–D48): RJPACC keeps its data in `Documents\RJPACC` (the dev copy in `Documents\RJPACC (dev copy)`), saves by itself and safely, with the previous save kept; the backup reminder; the theme in the file; the content security policy. 137 tests and 7 Rust tests. **Waiting on Riley:** try step 3 by hand in the dev copy (to-dos in `04-open-questions.md`); still open from step 0b, try the dev copy and look over B's pages. **Next:** step 4, importing the workbook (`07-build-plan.md` § Step 4), effort high.

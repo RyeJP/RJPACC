@@ -1,34 +1,37 @@
 // Light, dark, or following Windows (design §11; Settings › Look).
 //
-// The choice is kept in the window's own storage (localStorage) until step 3
-// moves it into the settings file (D34). "Match Windows" leaves the page's
+// The choice is kept in the settings in budget.json (D34, step 3). Before step
+// 3 it was in the window's own storage: legacyTheme reads it once so it can be
+// carried into the file, then forgets it. "Match Windows" leaves the page's
 // data-theme unset, so styles.css follows Windows live through
 // prefers-color-scheme; "Light" and "Dark" set it. In the app, the window's
-// title bar is told too; in a plain browser (npm run dev:web, look.mjs,
-// the tests) that part is skipped.
+// title bar is told too; in a plain browser (npm run dev:web, look.mjs, the
+// tests) that part is skipped.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import type { Theme } from '../data/types'
 
-export type Theme = 'system' | 'light' | 'dark'
+export type { Theme }
 
-export const THEME_KEY = 'rjpacc.theme'
+/** Where steps 0b to 2 kept the choice (D34). */
+export const LEGACY_THEME_KEY = 'rjpacc.theme'
 
-/** The saved choice, or "Match Windows" if there's none (or it's unreadable). */
-export function savedTheme(): Theme {
+/** A Light or Dark chosen before step 3, if any; null otherwise. */
+export function legacyTheme(): Theme | null {
   try {
-    const v = localStorage.getItem(THEME_KEY)
-    return v === 'light' || v === 'dark' ? v : 'system'
+    const v = localStorage.getItem(LEGACY_THEME_KEY)
+    return v === 'light' || v === 'dark' ? v : null
   } catch {
-    return 'system'
+    return null
   }
 }
 
-export function saveTheme(theme: Theme): void {
+/** Forgets the pre-step-3 choice, once it's in the file. */
+export function forgetLegacyTheme(): void {
   try {
-    if (theme === 'system') localStorage.removeItem(THEME_KEY)
-    else localStorage.setItem(THEME_KEY, theme)
+    localStorage.removeItem(LEGACY_THEME_KEY)
   } catch {
-    // Storage refused (it shouldn't be in the app): the choice lasts until closing.
+    // Storage refused: nothing was kept there either.
   }
 }
 

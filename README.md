@@ -6,7 +6,7 @@ A budgeting and planning app for Riley's household, built from the homeowner bud
 
 ## Status
 
-Discovery complete and the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) agreed (2026-12-18). The look is B, Clear (D33). Step 0b built (2026-12-20): the app opens in that look with its nine pages, empty for now, and a light/dark switch. Step 1 built the same day: two made-up copies of the workbook, recalculated by Excel, that the maths is tested against. Step 2, the engine, too: the budget, cash flow, money order, purchase and reserve maths, matching Excel on every figure of those sheets. Next, step 3, the data files. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
+Discovery complete and the build plan ([docs/07-build-plan.md](docs/07-build-plan.md)) agreed (2026-12-18). The look is B, Clear (D33). Step 0b built (2026-12-20): the app opens in that look with its nine pages, empty for now, and a light/dark switch. Step 1 built the same day: two made-up copies of the workbook, recalculated by Excel, that the maths is tested against. Step 2, the engine, too: the budget, cash flow, money order, purchase and reserve maths, matching Excel on every figure of those sheets. Step 3, the data files: RJPACC keeps its data in `Documents\RJPACC` (the dev copy in `Documents\RJPACC (dev copy)`), saves by itself and safely, and reminds you to back up to USB every 30 days. Next, step 4, importing the workbook. See the last **Status** line in [docs/02-discovery-log.md](docs/02-discovery-log.md).
 
 Run the dev copy with `npm run dev`; the commands are in [CLAUDE.md](CLAUDE.md).
 

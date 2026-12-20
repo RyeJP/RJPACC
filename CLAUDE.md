@@ -6,7 +6,7 @@ The workspace rules (`C:\RJP_Development\CLAUDE.md`) and Riley's user-level rule
 
 ```
 npm run typecheck        types (a few seconds)
-npm test                 tests, vitest (about 2 s; 85 on 2026-12-20)
+npm test                 tests, vitest (about 2 s; 137 on 2026-12-20)
 npm run made-up-workbook -- "<real workbook>"    remake tests\fixtures\made-up-budget*.xlsx with Excel (about 30 s; add --list to see what's replaced)
 npm run dev              the dev copy in its window ("RJPACC (dev copy)", orange icon), Vite on port 5180
 npm run dev:web          the screens in a browser at http://localhost:5180, no Tauri
@@ -14,6 +14,7 @@ npm run build:web        the screens bundled into dist\
 npm run icons            every icon size from src-tauri\icons\source\*.svg
 npm run build            the installer (step 16)
 cargo check              in src-tauri\: the Rust side compiles (first time about 1.5 min)
+cargo test               in src-tauri\: the Rust side's tests (saving safely, file names); not in the commit hook
 ```
 
 The commit hook runs the type check and the tests (`.claude\fja-checks.json`).
@@ -33,4 +34,6 @@ Not decided yet (step 16). The version is in `package.json`, `src-tauri\tauri.co
 - **The made-up workbooks** (log §12, D36–D39): change them only through `scripts\made-up-workbook\inputs.json` and the script, never by saving them in Excel, which writes the Office user's name and the folder into the file (the script takes both out; the leak check fails on them). If the leak check flags a made-up value, change the value: it equals a real one. Made-up test data elsewhere (tests' examples) must not borrow Riley's real line names either.
 - **Excel through COM** (`excel-fill.ps1`) starts its own hidden Excel; stop only that one, by the process ID it writes down, never every `EXCEL.EXE` (Riley's may be open).
 - **Colours only in `src\ui\styles.css`**, by name, and matching the table in `03-design.md` §11: `tests\theme.test.ts` reads that table, so a colour change goes in both, and nowhere else in `src\`.
+- **The data folders** (D43): the installed app's is `Documents\RJPACC`, the dev copy's `Documents\RJPACC (dev copy)`; both are Riley's (the dev copy's holds real figures from step 4). Claude's checks never use either: run a debug build (`npx tauri build --debug --no-bundle --config <scratchpad>\check.conf.json`, with its own identifier) with `RJPACC_DATA_DIR` and `WEBVIEW2_USER_DATA_FOLDER` pointing into the scratchpad, and WebView2's remote debugging (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`) for Playwright to connect to (log §14). Only debug builds listen to `RJPACC_DATA_DIR`.
+- **Vitest's "reading 'config'" start-up failure** (every file fails before any test runs) comes now and then, mostly on the first run after many files change; run it again. If the commit hook hits it, retry the commit.
 - **No `--` inside an SVG comment** (the icon drawings): Tauri's icon tool refuses the file ("comment contains '--'").

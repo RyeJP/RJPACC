@@ -86,7 +86,7 @@ describe('text is readable: at least 4.5:1 in both themes', () => {
   const pairs: [string, string[]][] = [
     ['--ink', ['--bg', '--side', '--panel', '--active', '--tint', '--chip']],
     ['--muted', ['--bg', '--side', '--panel']],
-    ['--accent-ink', ['--side', '--panel', '--active', '--tint']],
+    ['--accent-ink', ['--side', '--panel', '--active', '--tint', '--warn-bg']],
     ['--on-accent', ['--accent']],
     ['--warn-ink', ['--warn-bg']],
     ['--n', ['--panel']],

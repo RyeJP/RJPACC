@@ -12,7 +12,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 0b | App skeleton; built 2026-12-20 (D34, D35) | n/a |
 | 1 | The made-up workbook; built 2026-12-20 (D36–D39), checked by Riley | 1 |
 | 2 | Engine: budget, cash flow, money order; built 2026-12-20 (D40–D42) | 1, 3 |
-| 3 | Data files, saving, backup reminder | n/a |
+| 3 | Data files, saving, backup reminder; built 2026-12-20 (D43–D48) | n/a |
 | 4 | Importing the workbook | 1 |
 | 5 | Budget screens | 1 |
 | 6 | Transactions: typing in and ING import | 2 |
@@ -61,6 +61,7 @@ Frequencies and periods; plan overrides (blank = Normal, zero = paused); monthly
 The data shapes (people, accounts, budget lines, settings…), each record with an ID and a last-changed time (D13). The `Documents\RJPACC` folder, JSON files saved safely (design §6); the dev copy in its own test folder. The backup reminder (D25) and the folder shown in Settings. The theme choice moves from the window's storage into the settings file (D34). A content security policy for the window (`tauri.conf.json`, now `null`), set with the first file commands and checked in the real window (left from step 0b's review, log §11).
 - **Tested:** save and load give back the same data; an interrupted save leaves the old file whole; the reminder's 30-day count.
 - **Riley tries:** the reminder (with the date moved forward in the dev copy), *Open folder*, *I've backed it up*.
+- **Built 2026-12-20** (log §14): `src\data\` and `src-tauri\src\files.rs`. The dev copy's folder is `Documents\RJPACC (dev copy)` (D43); the reminder has *Not now* (D44) and counts from the first run (D45); saving is automatic with the previous save kept (D46); a file that isn't right is refused, never saved over (D47); the policy is the installed app's only (D48).
 
 ## Step 4: Importing the workbook (high)
 
