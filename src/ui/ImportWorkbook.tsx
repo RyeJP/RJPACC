@@ -57,7 +57,7 @@ export function ImportRow({ empty, onImport }: ImportProps) {
     <div className="row">
       <div className="field">
         <span className="label">Budget workbook</span>
-        <span>Bring in the budget, plans, purchase, reserve ledger and bill months from your spreadsheet.</span>
+        <span>Bring in the budget, plans, purchase, reserve ledger, bill months and the loan's what-if from your spreadsheet.</span>
         {done && (
           <span className="sub" role="status">
             {done}
@@ -253,16 +253,16 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
       )}
 
       <p className="sub">
-        Not brought in now: Redraw (step 12), Rates and Levies (step 13), NetWorth (step 14) and Investing (step 15) come in their own steps, through this
-        same import. Actuals isn't imported: tracking starts from transactions on 1 January 2027.
+        Also brought in: the Redraw sheet's what-if, for Loan and what-ifs. Not brought in now: Rates and Levies (step 13), NetWorth (step 14) and Investing
+        (step 15) come in their own steps, through this same import. Actuals isn't imported: tracking starts from transactions on 1 January 2027.
       </p>
 
       {!empty && (
         <section className="banner" aria-label="Replacing the budget">
           <div className="banner-text">
             <p>
-              <b>This replaces the budget RJPACC has now:</b> the lines and income (Shared and Riley's), the plan settings, the purchase's estimates, the reserve ledger
-              and the bill months. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
+              <b>This replaces the budget RJPACC has now:</b> the lines and income (Shared and Riley's), the plan settings, the purchase's estimates, the reserve ledger,
+              the bill months and the loan's what-if. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
               transactions and settlement stay. The budget as it is now is kept as <b>budget.before-import.json</b> in the data folder, so it can be put back; it takes the
               place of any kept by an earlier import.
             </p>

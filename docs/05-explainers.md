@@ -43,6 +43,7 @@ What's particular to this project, in plain words.
 - [The bills calendar, and how it reads the Bills sheet](#the-bills-calendar-and-how-it-reads-the-bills-sheet)
 - [The reserve's ledger, and a month's planned transfers](#the-reserves-ledger-and-a-months-planned-transfers)
 - [What settlement changes](#what-settlement-changes)
+- [The loan schedule and the redraw what-if](#the-loan-schedule-and-the-redraw-what-if)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -227,7 +228,7 @@ When you pick a file in it, Windows hands the page **that one file's contents**,
 
 Before Import, the preview runs two checks (D51):
 
-- **The layout.** The reader reads fixed cells: net pay is Summary B23, the living costs are Spending rows 5 to 26, and so on (`06-spreadsheet-map.md`). If a row had been inserted in the workbook, everything below it would be one row off, and the import would quietly read the wrong cells. So it first looks for 35 of the template's own labels where they should be ("Net pay" in Summary A23, "Living costs" in Spending A34, "First due" in Bills C4…). One missing or moved, and the import is refused, naming the cell.
+- **The layout.** The reader reads fixed cells: net pay is Summary B23, the living costs are Spending rows 5 to 26, and so on (`06-spreadsheet-map.md`). If a row had been inserted in the workbook, everything below it would be one row off, and the import would quietly read the wrong cells. So it first looks for 43 of the template's own labels (35 until step 12 added Redraw's eight) where they should be ("Net pay" in Summary A23, "Living costs" in Spending A34, "First due" in Bills C4…). One missing or moved, and the import is refused, naming the cell.
 - **The figures.** An `.xlsx` saved by Excel holds each formula's **stored result** beside it (see "Inside an .xlsx"): what Excel showed when it last saved. The preview works out the Summary sheet's figures with RJPACC's own engine from what it read (take-home pay, expenses, left before transfers, the money order, for all three plans, and the investment check: 49 figures) and compares each with Excel's stored one, to half a cent. "Matches the workbook" means all 49 agree, so the import reads your budget exactly as the spreadsheet does. A workbook never saved by Excel has no stored results, and the preview says so; then you compare its table with the workbook's Summary by eye. If they differ, it names the cells: usually the workbook was changed after it was last saved in Excel, so saving it there and choosing it again settles it.
 
 Cells that hold something odd (text where a figure belongs, a month that isn't Jan to Dec) are read the way the workbook's own formulas read them, so the figures still match, and the preview lists each by cell (D42).
@@ -361,10 +362,25 @@ Before settlement, every figure that depends on the home loan comes from the **e
 - the **mortgage** in each plan (so Left before transfers, the money order and the Emergency plan's total, which sets the reserve's target, D19), the Periods card, and budget vs actual's planned mortgage;
 - the **reserve's opening balance**, the first line of its ledger;
 - the **investment check**: its first step asks whether the purchase is funded. Once it has settled, it has been funded, whatever the estimates now say, so that step is done ("Settled") and the reserve, ETFs and extra repayments can go ahead (D80);
-- from later steps, the loan schedule and redraw (12), net worth's first row (14) and the investing comparisons (15).
+- the loan schedule and redraw (step 12; see "The loan schedule and the redraw what-if"), and from later steps net worth's first row (14) and the investing comparisons (15).
 
 Why the repayment is asked for and not just worked out: a bank's repayment often differs from the formula by a few dollars (how it counts days, rounding, fees), and budget vs actual compares your real repayments with the planned one, so the bank's figure makes that comparison true. The dialog fills in the worked-out one, and it follows the loan and rate as you change them until you type your own.
 
 **Months before settlement** (D82, D83). Tracking starts before the loan does, so in budget vs actual a month before the settlement's month plans no mortgage and no transfers (no reserve top-up, ETFs or extra repayment): there was nothing to repay, the reserve only opens at settlement, and what was left went toward the purchase. This is worked out each time a month's plan is read, not stored, so it also corrects months you marked complete before you could record the settlement (a settlement can't be dated in the future). What those months kept stays as it was underneath; if the settlement is taken away, they plan the repayment again.
 
 The estimates are kept, not thrown away: shown again (Settings › Data and backups › Show it), the page still works as a what-if, but nothing else reads it any more. "Settlement hasn't happened" takes the settlement away and everything goes back to the estimates, which is how you can try the switch and undo it.
+
+## The loan schedule and the redraw what-if
+
+Added 2026-12-22 for step 12 (log §25). A home loan's balance moves the same way every month: **interest is added, the repayment comes off.** The interest is the balance at the start of the month × the yearly rate ÷ 12, so on $459,706 at 5.89% the first month's interest is about $2,256; the repayment (about $2,931) pays that and the other $675 comes off the balance. Next month the balance is a little smaller, so the interest is a little smaller and a little more comes off. That's why a loan shrinks slowly at first and fast at the end, and why the chart's lines curve downward. The workbook's Schedule sheet works this out for 360 months, one row each, and RJPACC does the same sums in the same order (`src\engine\loan.ts`), rounding each month's closing balance to 8 decimals as the sheet does, so its figures match Excel's to a millionth of a dollar.
+
+It runs **two copies of the loan side by side**: *as scheduled* (only the repayment) and *with extras* (the repayment, an extra each month, and one redraw). Everything on "What if I pay extra?" is the difference between them:
+
+- **Interest saved** is the first copy's interest added up less the second's. Paying extra saves interest because every extra dollar stops interest being charged on it for the rest of the loan.
+- **How much sooner** counts the months each copy still owes more than a cent, and takes one from the other.
+- **The redraw.** A loan with a redraw lets you take back extra repayments you made. The workbook models that: what you've paid extra builds up as "redraw available", and one redraw in a chosen month adds back to the loan (before that month's interest), capped at what's available then. That's why a redraw can turn "interest saved" negative, or leave the loan unpaid at the end of the term: you're borrowing it again, at the loan's rate.
+- **"Check term"** is the workbook's word for "one of the copies is still owing at the end of the term" (or there's no loan). RJPACC says it in words: the repayment isn't enough to clear it, so raise it, add months, or take a smaller redraw.
+
+**The starting point.** Each blank box in Starting point is worked out from the loan in use (see "What settlement changes"): the loan, the term's months, and the repayment that pays it off over them (Excel's `PMT`). Fill one in to start from your lender's figures instead: a balance from a later statement, the months it has left, the lender's minimum repayment, the redraw it says is available. These only change the what-if; the budget's planned repayment stays the loan in use's.
+
+**Dates.** The workbook counts months by number (month 1 is the first repayment). Before settlement RJPACC does too, since there's no date yet. Once settled, month 1 is the month after settlement, so every month has a date (D84), and a later balance carries the month it was as at. "Redraw in" and "Look at" are kept as month numbers underneath, like the workbook's, but when month 1 moves (you type a later balance, or correct the settlement's date), RJPACC moves the numbers too, so each stays on the calendar month you picked.

@@ -68,6 +68,10 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 - **Q24. The reserve top-up and ETFs before settlement** (from the fix round's review, log §23): a month before settlement now plans no mortgage and no extra repayment, but its planned reserve top-up and ETF contribution are still the money order's, worked out as if the repayment went out. Before settlement there's no loan, and the reserve only opens at settlement. Should those months plan no transfers at all (what's left saved toward the purchase), keep the money order's, or something else? Awaiting Riley; nothing changes until answered.
   **Resolved (2026-12-21):** Riley: "no transfers before settlement" (D83, log §24).
 
+## Step 12 (asked 2026-12-22)
+
+- **Q25. The settlement's own month** (from step 12, log §25): budget vs actual plans the full repayment in the settlement's month (D82), while the loan schedule's first repayment is the month after settlement (D84), as a bank's usually is. Should budget vs actual's first planned repayment move to the month after settlement too, so the two agree? Claude's proposal, awaiting Riley: yes. Nothing changes until answered.
+
 ## Step 15b (to settle when it's planned)
 
 - **Q23. Superannuation: tracking and projections (D81).** What's tracked for each person: balances from the fund's statements only, or contributions (employer, salary sacrifice, your own), fees and returns too, and how often? How far ahead do projections go (to a retirement age?), and on what assumptions (return after fees, contributions, the employer rate, tax inside super), each a setting? Does it get its own page, or sit on Net worth or Investing? And does "projections for years going forward" mean super only, or the household's whole position year by year (net worth, the loan, ETFs and super together)?
@@ -205,3 +209,17 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Yes (log §24).
 - [x] Answer Q24 (04-open-questions.md): the reserve top-up and ETFs in months before settlement · done 2026-12-21
     No transfers before settlement (D83, log §24).
+- [x] Build step 12: the loan schedule and redraw (07-build-plan.md) · done 2026-12-22
+    Built, tested against the made-up workbooks' Schedule and Redraw sheets, looked at in light and dark, reviewed (log §25, D84–D87).
+- [ ] Look over the remade Ready workbook (log §25, D86): open `tests\fixtures\made-up-budget-ready.xlsx` in Excel, Redraw sheet · @waiting
+    Right looks like: B5 (current loan override) 448,213.37, B9 (required payment override) 3,015 and B15 (term override) 276, all made up; nothing else of yours anywhere, as when you checked both in step 1. Close it without saving (saving in Excel writes your name into it).
+- [ ] Try bringing in the Redraw sheet by hand (log §25): run `npm run dev` (restart it if it was already running), open Loan and what-ifs, and on "Bring in the Redraw sheet's figures?" press Choose the workbook… and your real workbook · @waiting
+    Right looks like: a preview lists the Redraw sheet's boxes as your workbook has them (blank where they're blank), then Bring them in fills the page's boxes and the card goes. (Your earlier import was before step 12, so it's offered once; No thanks would leave them blank for you to type.)
+- [ ] Compare the loan what-if with the spreadsheet by hand (log §25): put the workbook's Redraw sheet beside Loan and what-ifs; type the same extra each month and the same redraw and month in both · @waiting
+    Right looks like: Interest as scheduled, Interest with extras, Interest saved, Extra paid and Redraw received are Redraw B17 to B21 to the cent; "N years M months sooner" is B22's months saved; At a month you choose (the same month number as B14) shows B23 and B24. With nothing typed, the repayment card is B10 and the balance B6.
+- [ ] Try the chart and the table by hand (log §25): in the dev copy, point at the loan chart, then click it and use the arrow keys; then Show as a table, By year and Every month · @waiting
+    Right looks like: a line under the chart gives both balances at the month pointed at (Left and Right move a year, Up and Down a month); the solid line ends at a dot labelled "Paid off …"; the table's last balances reach 0 in the payoff year, and Every month lists each month with its interest, repayment, extra and redraw.
+- [ ] Try the loan after settlement by hand, if settlement is recorded in the dev copy (log §25, D84) · @waiting
+    Right looks like: the title line says "settled …"; the repayment card says "the bank's" with the repayment you recorded; Loan balance says "after N repayments, as scheduled", counting each from the settlement's day of the month; Redraw in and Look at are months to pick, the first repayment being the month after settlement. Typing A later balance shows "as at" for its month, and Months left's hint then says what's left of the term.
+- [ ] Answer Q25 (04-open-questions.md): budget vs actual's first planned repayment in the settlement's month or the month after? · @waiting
+    Claude's proposal: the month after settlement, so it agrees with the loan schedule.

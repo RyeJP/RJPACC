@@ -8,7 +8,7 @@
 // formula typed into an input cell counts as its result, and a cost line
 // without a known frequency counts as nothing. Each such cell is listed in
 // `problems` (by cell, never its contents) for step 4's preview to show.
-import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type Plan, type PurchaseInputs, type ReserveMovement } from '../engine/types'
+import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type LoanWhatIf, type Plan, type PurchaseInputs, type ReserveMovement } from '../engine/types'
 import { isDate, isMonth } from '../data/check'
 import { cellAt, isExcelError, type Workbook } from './xlsx'
 
@@ -97,8 +97,49 @@ export function readBudget(wb: Workbook): ReadBudget {
     },
     purchase,
     reserve,
+    loanWhatIf: readRedraw(read, problems),
   }
   return { inputs, problems }
+}
+
+/** The schedule's length (Schedule rows 5 to 364): a month number is 1 to this. */
+const MONTHS_MAX = 360
+
+/**
+ * The Redraw sheet's inputs (B5 to B15; step 12). A blank stays blank, and
+ * so does a month of 0, the workbook's own "not set". An amount below 0, or a
+ * month that isn't a whole number from 1 to 360, is listed and left blank:
+ * RJPACC's boxes take neither (D87). A later balance
+ * comes with no "as at" month: the workbook has none (D84).
+ */
+function readRedraw(read: Reader, problems: string[]): LoanWhatIf {
+  const amount = (address: string): number | null => {
+    const ref = `Redraw!${address}`
+    const v = read.number(ref)
+    if (v === null || v >= 0) return v
+    problems.push(`${ref}: below 0; left blank`)
+    return null
+  }
+  const month = (address: string): number | null => {
+    const ref = `Redraw!${address}`
+    const v = read.number(ref)
+    // 0 is the workbook's own "not set" (B15 > 0, A = B12): blank, nothing to list.
+    if (v === 0) return null
+    if (v === null || (Number.isInteger(v) && v >= 1 && v <= MONTHS_MAX)) return v
+    problems.push(`${ref}: not a whole number of months from 1 to ${MONTHS_MAX}; left blank`)
+    return null
+  }
+  return {
+    laterBalance: amount('B5'),
+    laterBalanceAsAt: null,
+    redrawAvailable: amount('B7'),
+    monthsLeft: month('B15'),
+    lenderMinimum: amount('B9'),
+    extraPerMonth: amount('B11'),
+    redrawMonth: month('B12'),
+    redrawAmount: amount('B13'),
+    inspectMonth: month('B14'),
+  }
 }
 
 /** The inputs alone, for when the problems don't matter (the tests on the made-up workbooks, which have none). */
@@ -156,6 +197,8 @@ const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'ju
 export function excelDate(serial: number): string {
   return new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86_400_000).toISOString().slice(0, 10)
 }
+
+type Reader = ReturnType<typeof reader>
 
 function reader(wb: Workbook, problems: string[]) {
   /** What the workbook's formulas see in a cell: what's typed in, or a formula's last result. */

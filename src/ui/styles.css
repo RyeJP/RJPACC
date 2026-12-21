@@ -526,3 +526,34 @@ select.input { cursor: pointer; }
 .table.ledger td:nth-child(2) { white-space: normal; min-width: 200px; overflow-wrap: anywhere; font-variant-numeric: normal; }
 /* Budget vs actual: Left before transfers, then the money order's rows under a line. */
 .table tbody.after-total tr:first-child th, .table tbody.after-total tr:first-child td { border-top: 1px solid var(--line); }
+
+/* Loan and what-ifs (step 12), as the Loan board: four figures in a row of cards, the
+   tinted result line, and the balance chart (the figure in --series, what it's compared
+   with in a dashed --context line, labelled directly; design §11). */
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; flex: 1 1 100%; }
+.stat { background: var(--panel); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat h2.label-head { margin: 0; font-family: inherit; font-size: 14px; font-weight: 400; color: var(--muted); }
+.stat .headline { margin: 0; font-size: 30px; }
+.stat .sub, .stat .headline { overflow-wrap: anywhere; }
+.headline.small { font-size: 24px; margin: 0; }
+/* Words with no figures to line up: Inter's tabular setting widens hyphens ("what-if"). */
+.words { font-variant-numeric: normal; }
+.result-strip { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--tint); }
+.loan-chart-box { display: flex; flex-direction: column; gap: 10px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.loan-chart { display: block; width: 100%; height: auto; font-family: inherit; touch-action: pan-y; }
+.loan-chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-base { stroke: var(--muted); stroke-width: 1; }
+.chart-tick { fill: var(--muted); font-size: 13px; }
+.chart-label { fill: var(--ink); font-size: 13px; }
+.line-series { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
+.line-context { fill: none; stroke: var(--context); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.chart-dot { fill: var(--series); stroke: var(--panel); stroke-width: 2; }
+.chart-dot.context { fill: var(--context); }
+.chart-cursor { stroke: var(--muted); stroke-width: 1; }
+.chart-readout { margin: 0; font-size: 14px; min-height: 21px; overflow-wrap: anywhere; }
+/* The schedule's table: up to 360 rows, so it scrolls in its own box. */
+.loan-table { max-height: 480px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.loan-table thead th { position: sticky; top: 0; background: var(--panel); }

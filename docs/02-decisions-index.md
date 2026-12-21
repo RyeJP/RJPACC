@@ -89,6 +89,10 @@
 | D81 | Superannuation joins the first version: tracking each person's super (D24, D27) and projecting it for the… | [§22](02-discovery-log.md) |
 | D82 | In budget vs actual, a month before the settlement's month plans no mortgage and no extra repayment: there… | [§23](02-discovery-log.md) |
 | D83 | In budget vs actual, a month before the settlement's month plans no transfers at all: no reserve top-up, no… | [§24](02-discovery-log.md) |
+| D84 | Once settled, the loan's months have dates: month 1 is the first repayment, the month after settlement, and… | [§25](02-discovery-log.md) |
+| D85 | The Loan and what-ifs page is the board's, with the rest of the Redraw sheet around it: the four figures (the… | [§25](02-discovery-log.md) |
+| D86 | The Ready made-up workbook also sets Redraw's three overrides (a later balance, a lender's minimum and months… | [§25](02-discovery-log.md) |
+| D87 | Claude's proposals, agreed with the plan: once settled, the schedule starts from the settlement's loan and… | [§25](02-discovery-log.md) |
 
 ## Log sections
 
@@ -118,3 +122,4 @@
 | 22 | Step 11, the purchase and the settlement switch | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 23 | Step 11 fix round, the mortgage before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 24 | Step 11 fix round, no transfers before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
+| 25 | Step 12, the loan schedule and redraw | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

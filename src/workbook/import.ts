@@ -14,10 +14,11 @@
 // 4. The engine's Summary figures, compared with the ones Excel stored in the
 //    file, if it has any (05-explainers, "Stored results").
 //
-// Redraw, Rates, Levies, NetWorth and Investing come in their own steps, 12
-// to 15, through this same import; Actuals never does (D49).
+// Redraw's inputs come in since step 12, here and on the Loan page's offer
+// (redrawFromWorkbook, D49). Rates, Levies, NetWorth and Investing come in
+// their own steps, 13 to 15, through this same import; Actuals never does.
 import { runBudget, type BudgetFigures } from '../engine'
-import { PLANS, type BudgetInputs, type Plan } from '../engine/types'
+import { NO_LOAN_WHAT_IF, PLANS, type BudgetInputs, type LoanWhatIf, type Plan } from '../engine/types'
 import type { CashFlow } from '../engine/cashflow'
 import { readBudget } from './budget-inputs'
 import { cellAt, isExcelError, readWorkbook, type Workbook } from './xlsx'
@@ -86,10 +87,18 @@ export const LAYOUT: Record<string, string> = {
   'Bills!B4': 'Frequency',
   'Bills!C4': 'First due',
   'Bills!A46': 'Due each month',
+  'Redraw!A5': 'Current loan override',
+  'Redraw!A7': 'Available redraw',
+  'Redraw!A9': 'Required payment override',
+  'Redraw!A11': 'Simulated extra per month',
+  'Redraw!A12': 'Redraw in month',
+  'Redraw!A13': 'Requested redraw',
+  'Redraw!A14': 'Inspection month',
+  'Redraw!A15': 'Term override in months',
 }
 
 /** The sheets the import reads. */
-const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills']
+const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills', 'Redraw']
 
 /** The Bills sheet's rows: each copies one Spending or Subscriptions row (its column A formula says which). */
 const BILL_ROWS = { from: 5, to: 45 }
@@ -138,6 +147,21 @@ export function fromWorkbook(wb: Workbook): ImportRead {
   } catch (e) {
     return { ok: false, problem: `RJPACC couldn't read the workbook: ${String(e instanceof Error ? e.message : e)}` }
   }
+}
+
+/** The Redraw sheet's inputs alone, for the Loan page's offer (D49). */
+export type RedrawRead = { ok: true; whatIf: LoanWhatIf; problems: string[] } | { ok: false; problem: string }
+
+/**
+ * Reads only the Redraw sheet's inputs from a workbook file (the Loan page
+ * offers them once, for a budget imported before step 12, D49). The same
+ * checks as the whole import: an .xlsx RJPACC can open, in the template's
+ * layout. Odd cells are listed as the whole import lists them (D42).
+ */
+export function redrawFromWorkbook(bytes: Uint8Array): RedrawRead {
+  const read = importWorkbook(bytes)
+  if (!read.ok) return read
+  return { ok: true, whatIf: read.read.inputs.loanWhatIf ?? NO_LOAN_WHAT_IF, problems: read.read.problems.filter((p) => p.startsWith('Redraw!')) }
 }
 
 /** Why this isn't the budget workbook's layout, or null if it is. */

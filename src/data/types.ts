@@ -8,7 +8,7 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement } from '../engine/types'
+import type { BudgetLine, Income, LoanWhatIf, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement } from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -82,6 +82,17 @@ export interface StoredSettlement extends Settlement {
 export type StoredPurchase = PurchaseInputs & Stamped & { settlement: StoredSettlement | null }
 
 /**
+ * The loan's what-if (the workbook's Redraw sheet; step 12, D84–D87), and
+ * whether the Loan page has offered to bring the Redraw sheet's figures in
+ * from the workbook: it offers once (D49), until they're brought in, it's
+ * declined, or a box is typed in. A file from before step 12 has none: read
+ * as every box blank, not yet offered.
+ */
+export interface StoredLoan extends LoanWhatIf, Stamped {
+  offered: boolean
+}
+
+/**
  * What a sorting rule can sort a transaction as: anything but Not sorted
  * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
  * since step 10, D73).
@@ -136,6 +147,8 @@ export interface BudgetFile {
   accounts: Account[]
   settings: StoredSettings
   purchase: StoredPurchase
+  /** The loan's what-if (step 12). */
+  loan: StoredLoan
   /** The emergency reserve's ledger, in order. */
   reserve: StoredMovement[]
   /** The sorting rules (step 7), in the order they were made. A file from before step 7 has none: read as empty. */

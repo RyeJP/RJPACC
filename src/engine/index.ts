@@ -6,6 +6,7 @@
 import { groupTotals, incomeMonthly, lineAnnual, lineMonthly, perPlan, subscriptions, sum, viewTotals, type GroupTotals, type Subscriptions, type ViewTotals } from './budget'
 import { cashFlow, etfAfterTarget, expenses, investmentCheck, type CashFlow, type Expenses, type InvestmentCheck } from './cashflow'
 import { periods, type Periods } from './frequency'
+import { loanSchedule, type LoanSchedule } from './loan'
 import { loanInUse, purchase, type Loan, type Purchase } from './purchase'
 import { monthsToTarget, reservePosition, type ReservePosition } from './reserve'
 import { SHARED, type BudgetInputs, type BudgetLine, type PerPlan, type Plan } from './types'
@@ -31,6 +32,20 @@ export {
   type TransferKind,
 } from './actuals'
 export { ledgerOrder, monthsToTarget } from './reserve'
+export {
+  addMonth,
+  firstScheduleMonth,
+  loanSchedule,
+  monthsBetween,
+  SCHEDULE_MONTHS,
+  scheduledToday,
+  scheduleMonth,
+  scheduleMonthNumber,
+  type LoanSchedule,
+  type RedrawResults,
+  type ScheduleRow,
+  type ScheduleStart,
+} from './loan'
 export type { InvestmentCheck } from './cashflow'
 export type { FundingStatus } from './purchase'
 
@@ -85,6 +100,8 @@ export interface BudgetFigures {
   purchase: Purchase
   /** The loan counted with: the settlement's figures once it has happened, the estimates before (step 11, D18). */
   loan: Loan
+  /** The loan schedule and its redraw what-if (the Schedule and Redraw sheets; step 12), from the loan in use. */
+  schedule: LoanSchedule
   /** Each plan's monthly expenses: living (subscriptions included), mortgage, home, total. */
   expenses: PerPlan<Expenses>
   reserve: Reserve
@@ -143,6 +160,7 @@ export function runBudget(inputs: BudgetInputs): BudgetFigures {
     groups,
     purchase: estimate,
     loan,
+    schedule: loanSchedule(inputs.loanWhatIf, loan, inputs.purchase.termYears),
     expenses: planExpenses,
     reserve,
     investmentCheck: check,

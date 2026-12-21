@@ -2,11 +2,11 @@
 // the engine's inputs, and changing records with their last-changed times kept
 // (design §6, D13).
 import { ledgerOrder } from '../engine/reserve'
-import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs, type ReserveMovement, type Settlement } from '../engine/types'
+import { FREQUENCIES, GROUPS, NO_LOAN_WHAT_IF, PLANS, SHARED, type BudgetInputs, type LoanWhatIf, type PayFrequency, type PurchaseInputs, type ReserveMovement, type Settlement } from '../engine/types'
 import { ledgerDate, RILEY } from '../workbook/budget-inputs'
 import { bool, date, dateOrNull, each, entries, FileProblem, format, isDate, isMonth, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
 import { normalWords } from './rules'
-import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredMovement, type StoredSettings, type StoredSettlement } from './types'
+import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredLoan, type StoredMovement, type StoredSettings, type StoredSettlement } from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -63,6 +63,7 @@ export function emptyBudget(today: string, now: string): BudgetFile {
       ...appSettings(today),
     },
     purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE), settlement: null },
+    loan: storedLoan(NO_LOAN_WHAT_IF, now, false),
     reserve: [],
     rules: [],
     months: [],
@@ -76,6 +77,18 @@ export function emptyBudget(today: string, now: string): BudgetFile {
  */
 const dated = (r: ReserveMovement, trackingStart: string): ReserveMovement => (r.date === '' ? { ...r, date: trackingStart.slice(0, 7) } : r)
 
+/** The loan's what-if as budget.json keeps it: ID and time first, then the Redraw sheet's boxes, then whether the page has offered the workbook's. */
+export function storedLoan(w: LoanWhatIf, now: string, offered: boolean, id = 'loan'): StoredLoan {
+  const { laterBalance, laterBalanceAsAt, redrawAvailable, monthsLeft, lenderMinimum, extraPerMonth, redrawMonth, redrawAmount, inspectMonth } = w
+  return { id, changed: now, laterBalance, laterBalanceAsAt, redrawAvailable, monthsLeft, lenderMinimum, extraPerMonth, redrawMonth, redrawAmount, inspectMonth, offered }
+}
+
+/** The loan's what-if as the engine takes it, without its stamps or the offer. */
+export function loanWhatIfOf(b: BudgetFile): LoanWhatIf {
+  const { id: _, changed: __, offered: ___, ...w } = b.loan
+  return w
+}
+
 /** A budget file holding the engine's inputs as they are (step 4's import builds on it). */
 export function fromInputs(inputs: BudgetInputs, today: string, now: string): BudgetFile {
   const stamp = <T extends { id: string }>({ id, ...rest }: T) => ({ id, changed: now, ...structuredClone(rest) })
@@ -88,6 +101,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     accounts: [],
     settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...app },
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase), settlement: inputs.settlement ? { ...inputs.settlement, showPage: false } : null },
+    loan: storedLoan(inputs.loanWhatIf ?? NO_LOAN_WHAT_IF, now, false),
     reserve: inputs.reserve.map((r) => stamp(dated(r, app.trackingStart))),
     rules: [],
     months: [],
@@ -100,9 +114,9 @@ export const BEFORE_IMPORT_FILE = 'budget.before-import.json'
 
 /**
  * Nothing an import would replace holds anything yet: no lines, income or
- * reserve entries, and the plan settings and purchase as a new budget has
- * them, with no settlement. Anything else is kept as budget.before-import.json
- * first (D50).
+ * reserve entries, and the plan settings, purchase and loan what-if as a new
+ * budget has them, with no settlement. Anything else is kept as
+ * budget.before-import.json first (D50).
  */
 export function isEmpty(b: BudgetFile): boolean {
   const { cashBuffer, etfTarget, extraLoanTarget, trackingPlan, reserveMonths, maxPrice } = b.settings
@@ -118,7 +132,7 @@ export function isEmpty(b: BudgetFile): boolean {
     trackingPlan === 'normal' &&
     reserveMonths === 0 &&
     maxPrice === 0 &&
-    [...Object.values(purchase), ...Object.values(costs)].every((v) => v === null)
+    [...Object.values(purchase), ...Object.values(costs), ...Object.values(loanWhatIfOf(b))].every((v) => v === null)
   )
 }
 
@@ -131,8 +145,9 @@ export interface Imported {
 
 /**
  * Puts a workbook's budget into the file (D50). Replaced: Shared and Riley's
- * incomes and lines, the six plan settings, the purchase's estimates and the
- * reserve ledger. Kept: the people, a partner's own incomes and lines, the
+ * incomes and lines, the six plan settings, the purchase's estimates, the
+ * reserve ledger and the loan's what-if (the Redraw sheet, step 12: once
+ * brought in, the Loan page doesn't offer it again). Kept: the people, a partner's own incomes and lines, the
  * accounts, the settlement (it's Riley's, not the workbook's: D80), and the
  * app's own settings (theme, backup dates, first run, tracking start, reminder
  * days). Every record brought in gets `now`.
@@ -178,6 +193,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
     lines,
     settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
     purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase), settlement: structuredClone(b.purchase.settlement) },
+    loan: storedLoan(imp.inputs.loanWhatIf ?? NO_LOAN_WHAT_IF, now, true, b.loan.id),
     reserve: imp.inputs.reserve.map((r) => stamped(dated(r, b.settings.trackingStart), newId())),
     rules: b.rules.filter((r) => !goneRules.includes(r)),
     removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve), ...gone('rules', goneRules)],
@@ -212,6 +228,7 @@ export function toInputs(b: BudgetFile): BudgetInputs {
     // In date order (D75), as the ledger is shown: the running balance follows it.
     reserve: ledgerOrder(b.reserve).map(({ id, date, what, cashIn, cashOut }) => ({ id, date, what, cashIn, cashOut })),
     settlement: settlementOf(b),
+    loanWhatIf: loanWhatIfOf(b),
   }
 }
 
@@ -322,6 +339,9 @@ function readBudget(o: Obj): BudgetFile {
     settlement: p.settlement === undefined || p.settlement === null ? null : readSettlement(obj(p.settlement, `${pw} › settlement`), `${pw} › settlement`),
   }
 
+  // A file from before step 12 has no loan what-if: every box blank, not yet offered.
+  const loan = o.loan === undefined ? storedLoan(NO_LOAN_WHAT_IF, purchase.changed, false) : readLoan(obj(o.loan, `${w} › loan`), `${w} › loan`)
+
   // An entry has a date, a day or a month, and what it was (D75). A file from
   // before step 10 has the workbook's label instead: read as the import reads
   // it, a label that's neither kept as what it was, at tracking start's month.
@@ -398,7 +418,7 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, rules, months, removed }
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, reserve, rules, months, removed }
 }
 
 /** The settlement (D78): a day, figures from 0, a rate from 0 to 100%, and whether the Purchase page is shown again. */
@@ -418,6 +438,36 @@ function readSettlement(s: Obj, at: string): StoredSettlement {
     repayment: atLeast0('repayment'),
     showPage: bool(s, 'showPage', at),
   }
+}
+
+/**
+ * The loan's what-if (step 12): each box blank (null) or a figure from 0;
+ * months whole, 1 to 360 (the schedule's length); the later balance's month
+ * a month (YYYY-MM). Amounts aren't held to cents: the workbook's may have
+ * more, as budget lines' may (parseAmount).
+ */
+function readLoan(r: Obj, at: string): StoredLoan {
+  const amount = (key: string) => {
+    if (r[key] === null) return null
+    const v = num(r, key, at)
+    if (v < 0) throw new FileProblem(`${at} › ${key} can't be below zero`)
+    return v
+  }
+  const month = (key: string) => (r[key] === null ? null : whole(r, key, at, 1, 360))
+  if (r.laterBalanceAsAt !== null && !isMonth(r.laterBalanceAsAt)) throw new FileProblem(`${at} › laterBalanceAsAt should be a month (YYYY-MM)`)
+  const w: LoanWhatIf = {
+    laterBalance: amount('laterBalance'),
+    laterBalanceAsAt: r.laterBalanceAsAt as string | null,
+    redrawAvailable: amount('redrawAvailable'),
+    monthsLeft: month('monthsLeft'),
+    lenderMinimum: amount('lenderMinimum'),
+    extraPerMonth: amount('extraPerMonth'),
+    redrawMonth: month('redrawMonth'),
+    redrawAmount: amount('redrawAmount'),
+    inspectMonth: month('inspectMonth'),
+  }
+  const { id, changed } = stamps(r, at)
+  return storedLoan(w, changed, bool(r, 'offered', at), id)
 }
 
 /** A complete month's planned transfers (D76). */

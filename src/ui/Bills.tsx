@@ -230,7 +230,7 @@ function Unscheduled({ calendar, onChoose }: { calendar: BillsCalendar; onChoose
  * times a power of ten, always whole dollars (at least 1, and 2.5 only from 25 up),
  * so the lines' figures, shown in whole dollars, are exact.
  */
-function niceStep(max: number): number {
+export function niceStep(max: number): number {
   const raw = max / 3
   if (raw <= 1) return 1
   const power = 10 ** Math.floor(Math.log10(raw))

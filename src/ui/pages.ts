@@ -5,6 +5,8 @@
 // sorting rules (step 7) and budget vs actual (step 8), Bills (step 9), and
 // Money order (step 10). Purchase (step 11, D77) is in the menu until
 // settlement, and after it only when shown again (App, purchasePageShown).
+// Loan and what-ifs has the loan schedule and redraw (step 12); its rates
+// and levies come in step 13.
 
 export type PageId =
   | 'month'

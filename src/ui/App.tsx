@@ -18,6 +18,7 @@
 // shows Money order, and adds, changes and removes the reserve ledger's entries.
 // Since step 11 it shows Purchase (in the menu until settlement, D77), changes
 // the estimates, and records, changes and takes away the settlement (D78, D79).
+// Since step 12 it shows Loan and what-ifs and changes the loan's what-if.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -42,6 +43,7 @@ import {
 } from '../data/budget-file'
 import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleDraft } from '../data/rules'
 import { loadYears, type Loaded, type YearState } from '../data/load'
+import { bringInRedraw, changeLoanWhatIf, declineLoanOffer } from '../data/loan'
 import { changePurchase, changeSettlement, purchasePageShown, settle, showPurchasePage, unsettle } from '../data/purchase'
 import { addEntry, changeEntry, removeEntry } from '../data/reserve'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
@@ -67,6 +69,7 @@ import { runBudget, type BudgetFigures } from '../engine'
 import { BackupBanner } from './BackupBanner'
 import { Bills } from './Bills'
 import { Budget, type BudgetEdits } from './Budget'
+import { Loan, type LoanEdits } from './Loan'
 import { MoneyOrder, type MoneyOrderEdits } from './MoneyOrder'
 import { PAGES, type PageId } from './pages'
 import { Purchase, type PurchaseEdits } from './Purchase'
@@ -463,6 +466,12 @@ export function App({
     },
     onGoToSettings: () => setCurrent('settings'),
   }
+  // Loan and what-ifs (step 12): the what-if's boxes, and the workbook's Redraw figures, offered once (D49).
+  const loanEdits: LoanEdits = {
+    onChange: (change) => void update((b, now) => changeLoanWhatIf(b, change, today, now)),
+    onBringIn: (w) => void update((b, now) => bringInRedraw(b, w, now)),
+    onDecline: () => void update((b, now) => declineLoanOffer(b, now)),
+  }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -580,7 +589,7 @@ export function App({
           <h1>{title}</h1>
           {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
-        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase') && figures?.ok === false ? (
+        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase' || page.id === 'loan') && figures?.ok === false ? (
           <div className="cards">
             <section className="card">
               <p className="sub">
@@ -593,6 +602,8 @@ export function App({
           <ThisMonth figures={figures.figures} tracking={budget!.settings.trackingPlan} months={budget!.settings.reserveMonths} view={view} />
         ) : shows('money-order') && figures?.ok ? (
           <MoneyOrder budget={budget!} figures={figures.figures} today={today} edits={moneyOrderEdits} onGoToPurchase={() => setCurrent('purchase')} />
+        ) : shows('loan') && figures?.ok ? (
+          <Loan budget={budget!} figures={figures.figures} today={today} edits={loanEdits} />
         ) : page.id === 'purchase' && budget && figures?.ok ? (
           <Purchase budget={budget} figures={figures.figures} today={today} edits={purchaseEdits} />
         ) : page.id === 'budget' && budget && figures?.ok ? (
@@ -629,7 +640,7 @@ export function App({
             }}
             dev={store.dev ? { pretend, onPretend: choosePretend } : null}
           />
-        ) : (page.id === 'month' || page.id === 'money-order') && budget && isEmpty(budget) ? (
+        ) : (page.id === 'month' || page.id === 'money-order' || page.id === 'loan') && budget && isEmpty(budget) ? (
           <div className="cards">
             <section className="card" aria-labelledby="start">
               <h2 id="start">Start by importing your workbook</h2>

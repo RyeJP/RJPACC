@@ -76,6 +76,8 @@ Redraw B10, the monthly payment: the override (B9) if given, else `PMT(r ÷ 12, 
 
 What Redraw reads from it: interest without extras = sum of C; with extras = sum of G; interest saved = the difference; extra paid = sum of I; redraw received = sum of F; months saved = months with D above 0.01 less months with J above 0.01, or "Check term" if either loan is still above 0.01 at the end of the term (or there's no loan); debt and redraw at the inspection month = J and K in the smaller of B14 and B8; unpaid at the term's end = J in month B8.
 
+Built in step 12 (log §25, `src\engine\loan.ts`): every cell in columns B to K and Redraw B6, B8, B10 and B17 to B25 match Excel in both made-up workbooks; the Ready one sets Redraw's three overrides (B5, B9, B15) so their branches are tested too (D86). Once settled, RJPACC dates the months from the month after settlement (D84) and pays the bank's repayment unless an override is typed (D87).
+
 **Columns L–P follow Investing** (always the loan at settlement, Purchase B6, and Purchase's repayment B11, whatever Redraw says). `m` is Investing's monthly return, B10 = (1 + annual return)^(1/12) − 1; `c` is the comparison amount, Investing B7.
 
 | Col | Heading | Month 1 (row 5) | Later months |

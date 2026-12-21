@@ -4,6 +4,7 @@
 // and from then on the engine counts with that (src/engine/purchase.ts,
 // loanInUse). The maths is the engine's; this is the part that knows the file.
 import { isDate } from './check'
+import { keepMonths } from './loan'
 import type { PurchaseInputs } from '../engine/types'
 import type { BudgetFile, StoredSettlement } from './types'
 
@@ -76,7 +77,8 @@ export function settle(b: BudgetFile, f: SettlementFields, today: string, now: s
 export function changeSettlement(b: BudgetFile, f: SettlementFields, today: string, now: string): BudgetFile {
   const s = b.purchase.settlement
   if (!s) throw new Error("settlement hasn't been recorded")
-  return { ...b, purchase: { ...b.purchase, settlement: { ...checked(f, today), showPage: s.showPage }, changed: now } }
+  // A new date moves month 1: the loan what-if's chosen months stay on theirs (D84).
+  return keepMonths(b, { ...b, purchase: { ...b.purchase, settlement: { ...checked(f, today), showPage: s.showPage }, changed: now } })
 }
 
 /**

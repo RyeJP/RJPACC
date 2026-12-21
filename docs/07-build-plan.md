@@ -21,7 +21,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 9 | Bills calendar; built 2026-12-21 (D70–D72) | 2 |
 | 10 | Emergency reserve and money order screens; built 2026-12-21 (D73–D76) | 3 |
 | 11 | Purchase and the settlement switch; built 2026-12-21 (D77–D80) | 4 |
-| 12 | Loan schedule and redraw | 4 |
+| 12 | Loan schedule and redraw; built 2026-12-22 (D84–D87) | 4 |
 | 13 | Interest rates and strata levies | 4 |
 | 14 | Net worth | 5 |
 | 15 | ETF projections | 6 |
@@ -125,6 +125,7 @@ The Purchase page (maximum price a setting, D20); "Settlement has happened" aski
 The Schedule sheet's monthly loan table (mapped in step 1) and the Redraw page. Redraw's inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Schedule and Redraw figures.
 - **Riley tries:** an extra repayment and a redraw, compared with the spreadsheet.
+- **Built 2026-12-22** (log §25): `src\engine\loan.ts`, `src\data\loan.ts`, `src\ui\Loan.tsx`, `LoanChart.tsx`, and changes to the workbook reader, the import, `budget.json` and the made-up Ready workbook. Months are dates once settled, from the month after settlement, and month numbers before (D84); the board's cards and "What if I pay extra?", with the Redraw sheet's other results, the chart or the schedule as a table, a month to look at, and "Starting point" for the rest (D85); the Ready workbook sets Redraw's overrides (D86); the bank's repayment once settled, the purchase's term, the redraw available typed in, the whole import bringing Redraw in and the page offering it once (D87). Every Schedule cell in columns B to K and every Redraw figure matches Excel in both made-up workbooks.
 
 ## Step 13: Interest rates and strata levies (medium)
 

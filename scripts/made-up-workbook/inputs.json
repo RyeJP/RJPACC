@@ -1,5 +1,5 @@
 {
-  "about": "Every input, line name and personal note of the made-up workbooks (tests/fixtures). All invented: none is Riley's. \"base\" makes made-up-budget.xlsx (the investment check says Build reserve); \"ready\" is added on top for made-up-budget-ready.xlsx (the reserve reaches its target, so it says Ready). null leaves a cell blank; text starting with = is a formula. Made by scripts/made-up-workbook/make.ts (docs/05-explainers.md, \"The made-up workbook\").",
+  "about": "Every input, line name and personal note of the made-up workbooks (tests/fixtures). All invented: none is Riley's. \"base\" makes made-up-budget.xlsx (the investment check says Build reserve); \"ready\" is added on top for made-up-budget-ready.xlsx (the reserve reaches its target, so it says Ready; and Redraw's three overrides, a later balance, a lender's minimum and months left, are set, so step 12 tests them against Excel). null leaves a cell blank; text starting with = is a formula. Made by scripts/made-up-workbook/make.ts (docs/05-explainers.md, \"The made-up workbook\").",
   "sameAsReal": {
     "Summary!B28": "The calendar year the trackers use: not a personal figure.",
     "Spending!A20": "The Subscriptions line: the template's own row, filled from the Subscriptions sheet.",
@@ -494,7 +494,10 @@
   },
   "ready": {
     "Reserve!A25": "May 2027",
-    "Reserve!B25": 4750
+    "Reserve!B25": 4750,
+    "Redraw!B5": 448213.37,
+    "Redraw!B9": 3015,
+    "Redraw!B15": 276
   },
   "limits": {
     "Purchase!B5": {

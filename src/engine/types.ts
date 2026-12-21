@@ -187,4 +187,48 @@ export interface BudgetInputs {
   reserve: ReserveMovement[]
   /** Set once settlement has happened (step 11, D18); missing or null before. */
   settlement?: Settlement | null
+  /** The Redraw sheet's inputs (step 12); missing is all blank. */
+  loanWhatIf?: LoanWhatIf
+}
+
+/**
+ * The Redraw sheet's inputs (workbook Redraw B5 to B15; step 12, D84–D87):
+ * a what-if on the loan in use, with extra repayments and one redraw. Every
+ * one may be blank (null), as in the workbook: a blank amount counts as 0,
+ * a blank override as "from the loan". Months are counted from the
+ * schedule's first month (month 1 is the first repayment); the screens show
+ * them as dates once settled (D84).
+ */
+export interface LoanWhatIf {
+  /** A later balance to start from (B5, "Current loan override"); null starts from the loan in use. */
+  laterBalance: number | null
+  /** The month (YYYY-MM) the later balance is as at; once settled, the schedule starts the month after it (D84). Null: at settlement. */
+  laterBalanceAsAt: string | null
+  /** The redraw available at the start (B7). */
+  redrawAvailable: number | null
+  /** The months left to pay (B15, "Term override in months"); null works it out. */
+  monthsLeft: number | null
+  /** The lender's minimum repayment (B9, "Required payment override"); null works it out. */
+  lenderMinimum: number | null
+  /** An extra repayment each month (B11, "Simulated extra per month"). */
+  extraPerMonth: number | null
+  /** The month of the one redraw (B12), counted from month 1. */
+  redrawMonth: number | null
+  /** The redraw asked for (B13), capped at what's available that month. */
+  redrawAmount: number | null
+  /** The month to look at the debt and redraw left (B14), counted from month 1. */
+  inspectMonth: number | null
+}
+
+/** A what-if with every box blank: the Redraw sheet as the template has it. */
+export const NO_LOAN_WHAT_IF: LoanWhatIf = {
+  laterBalance: null,
+  laterBalanceAsAt: null,
+  redrawAvailable: null,
+  monthsLeft: null,
+  lenderMinimum: null,
+  extraPerMonth: null,
+  redrawMonth: null,
+  redrawAmount: null,
+  inspectMonth: null,
 }
