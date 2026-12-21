@@ -7,7 +7,7 @@
 // figure is made up. The Purchase sheet's own figures are tested against Excel
 // in engine-workbook.test.ts.
 import { describe, expect, it } from 'vitest'
-import { planFor } from '../src/data/actuals'
+import { beforeSettlement, closeMonth, planFor } from '../src/data/actuals'
 import { emptyBudget, importInto, isEmpty, parseBudget, serialize, toInputs } from '../src/data/budget-file'
 import {
   changePurchase,
@@ -119,8 +119,43 @@ describe('the loan counted with (D18)', () => {
     expect(planFor(b, '2027-03').mortgage).toBe(estimate)
     const s = settle(b, SETTLED, TODAY, T1)
     expect(planFor(s, '2027-03').mortgage).toBe(1877.95)
-    const kept = { ...s, months: [{ id: 'jan', changed: T0, month: '2027-01', ...planFor(b, '2027-01') }] }
-    expect(planFor(kept, '2027-01').mortgage).toBe(estimate)
+    // A month after settlement, marked complete with the estimate's repayment, keeps it (D68).
+    const kept = { ...s, months: [{ id: 'mar', changed: T0, month: '2027-03', ...planFor(b, '2027-03') }] }
+    expect(planFor(kept, '2027-03').mortgage).toBe(estimate)
+  })
+
+  it('a month before the settlement month plans no mortgage (Q22); before settlement is recorded, every month plans the estimate', () => {
+    const b = budget()
+    const estimate = figures(b).purchase.repayment
+    expect(['2026-12', '2027-01', '2027-02'].map((m) => planFor(b, m).mortgage)).toEqual([estimate, estimate, estimate])
+    const s = settle(b, SETTLED, TODAY, T1)
+    expect(beforeSettlement(s, '2027-01')).toBe(true)
+    expect(beforeSettlement(s, '2027-02')).toBe(false)
+    expect(beforeSettlement(b, '2027-01')).toBe(false)
+    // Settled 14 Feb 2027: January plans 0; February, the settlement's month, and later plan the repayment.
+    expect(['2026-12', '2027-01', '2027-02', '2027-03'].map((m) => planFor(s, m).mortgage)).toEqual([0, 0, 1877.95, 1877.95])
+    // The rest of the month's plan is as it was.
+    const jan = planFor(s, '2027-01')
+    expect({ ...jan, mortgage: 1877.95 }).toEqual(planFor({ ...s, purchase: { ...s.purchase, settlement: { ...s.purchase.settlement!, date: '2026-12-01' } } }, '2027-01'))
+  })
+
+  it('reaches months marked complete before settlement was recorded, and no extra repayment is planned before it (D82)', () => {
+    const b = budget()
+    const estimate = figures(b).purchase.repayment
+    // January marked complete in January, before settlement could be recorded; it kept the estimate's repayment and an extra repayment.
+    const closed = closeMonth(b, '2027-01', T0)
+    const jan = closed.months[0]
+    const withExtra = { ...closed, months: [{ ...jan, transfers: { reserveTopUp: 100, etf: 50, extraRepayment: 40 } }] }
+    expect(planFor(withExtra, '2027-01').mortgage).toBe(estimate)
+    const s = settle(withExtra, SETTLED, TODAY, T1)
+    expect(planFor(s, '2027-01').mortgage).toBe(0)
+    expect(planFor(s, '2027-01').transfers).toEqual({ reserveTopUp: 100, etf: 50, extraRepayment: 0 })
+    expect(planFor(s, '2027-01').lines).toEqual(jan.lines)
+    // What January kept is unchanged underneath: taking the settlement away gives it back.
+    expect(s.months).toEqual(withExtra.months)
+    expect(planFor(unsettle(s, T1), '2027-01').mortgage).toBe(estimate)
+    // Marked complete after settling, it's the same.
+    expect(planFor(closeMonth(settle(b, SETTLED, TODAY, T1), '2027-01', T1), '2027-01').mortgage).toBe(0)
   })
 })
 

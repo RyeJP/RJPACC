@@ -365,4 +365,6 @@ Before settlement, every figure that depends on the home loan comes from the **e
 
 Why the repayment is asked for and not just worked out: a bank's repayment often differs from the formula by a few dollars (how it counts days, rounding, fees), and budget vs actual compares your real repayments with the planned one, so the bank's figure makes that comparison true. The dialog fills in the worked-out one, and it follows the loan and rate as you change them until you type your own.
 
+**Months before settlement** (D82). Tracking starts before the loan does, so in budget vs actual a month before the settlement's month plans no mortgage and no extra repayment: there was nothing to repay. This is worked out each time a month's plan is read, not stored, so it also corrects months you marked complete before you could record the settlement (a settlement can't be dated in the future). What those months kept stays as it was underneath; if the settlement is taken away, they plan the repayment again.
+
 The estimates are kept, not thrown away: shown again (Settings › Data and backups › Show it), the page still works as a what-if, but nothing else reads it any more. "Settlement hasn't happened" takes the settlement away and everything goes back to the estimates, which is how you can try the switch and undo it.

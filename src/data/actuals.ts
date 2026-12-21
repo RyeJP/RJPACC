@@ -83,21 +83,35 @@ export function transfersFor(b: BudgetFile, month: string): PlannedTransfers {
   return { reserveTopUp: flow.reserveTopUp, etf: flow.etf, extraRepayment: flow.extraRepayment }
 }
 
-/** The tracking plan's figures for a month, from the budget as it is now. */
+/** The tracking plan's figures for a month, from the budget as it is now (what a month marked complete keeps). */
 function todaysPlan(b: BudgetFile, month: string): MonthPlan {
   return monthPlan(toInputs(b), Object.fromEntries(b.lines.map((l) => [l.id, l.firstDue])), Number(month.slice(5, 7)), transfersFor(b, month))
+}
+
+/** Whether a month (YYYY-MM) is before the settlement's month; false until settlement is recorded. */
+export function beforeSettlement(b: BudgetFile, month: string): boolean {
+  const s = b.purchase.settlement
+  return s !== null && month < s.date.slice(0, 7)
 }
 
 /**
  * What a month is compared with: the plan it kept when marked complete (D68),
  * or the budget as it is now. A month marked before step 10 kept no transfers:
  * it's compared with the budget's as they are now (D76).
+ *
+ * A month before the settlement's month plans no mortgage and no extra
+ * repayment: there was no loan yet (D82). Applied here, as the plan is read,
+ * so it reaches months marked complete before settlement was recorded (their
+ * kept plan stays as it was, and comes back if the settlement is taken away);
+ * until settlement is recorded there's no date to go by, so every month plans
+ * the loan's repayment.
  */
 export function planFor(b: BudgetFile, month: string): MonthPlan {
   const closed = closedMonth(b, month)
-  if (!closed) return todaysPlan(b, month)
-  const { plan, pay, mortgage, lines, transfers } = closed
-  return { plan, pay, mortgage, lines, transfers: transfers ?? transfersFor(b, month) }
+  const kept = closed && { plan: closed.plan, pay: closed.pay, mortgage: closed.mortgage, lines: closed.lines, transfers: closed.transfers ?? transfersFor(b, month) }
+  const plan = kept || todaysPlan(b, month)
+  if (!beforeSettlement(b, month)) return plan
+  return { ...plan, mortgage: 0, transfers: plan.transfers && { ...plan.transfers, extraRepayment: 0 } }
 }
 
 /** A month's plan against what happened, in a view. */

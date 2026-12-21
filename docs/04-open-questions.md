@@ -63,6 +63,9 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 ## Step 11 (asked 2026-12-21)
 
 - **Q22. The mortgage before settlement in budget vs actual** (from step 11's review, log §22): each month's planned mortgage is the loan's repayment (the estimate's until settlement, the settlement's after), months before settlement too, so a month tracked before settlement shows the repayment planned and nothing paid. Should months before the settlement's month plan 0 for the mortgage? Claude's proposal, awaiting Riley: yes, 0 before the settlement's month, the repayment from that month on (a month already marked complete keeps its plan, D68). Until settlement has happened it doesn't change anything: there's no date to go by yet.
+  **Resolved (2026-12-21):** Riley: "Yes to Q22, plan $0 before settlement" (D82, log §23). Months marked complete before settlement get it too (the review's point; their kept plan is unchanged underneath); Riley to confirm.
+
+- **Q24. The reserve top-up and ETFs before settlement** (from the fix round's review, log §23): a month before settlement now plans no mortgage and no extra repayment, but its planned reserve top-up and ETF contribution are still the money order's, worked out as if the repayment went out. Before settlement there's no loan, and the reserve only opens at settlement. Should those months plan no transfers at all (what's left saved toward the purchase), keep the money order's, or something else? Awaiting Riley; nothing changes until answered.
 
 ## Step 15b (to settle when it's planned)
 
@@ -195,5 +198,9 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: the dialog starts from the estimates, and the repayment changes as you change the loan or rate until you type over it. After Save, Money order opens: the investment check's first step reads "Settled · Done: settled on …", the reserve's opening balance is the cash you typed, and Purchase has left the side menu. This month's Mortgage is the repayment you typed.
 - [ ] Try showing the page again and undoing settlement by hand (log §22): in the dev copy, Settings › Data and backups: Show it, then Purchase; back to Settings, Change, alter the repayment and Save; then Settlement hasn't happened, Take it away · @waiting
     Right looks like: Show it brings Purchase back to the menu, with a warm note at the top saying RJPACC counts with the settlement's figures; Hide it takes it away again. Change opens the dialog on what you recorded. Settlement hasn't happened asks first; afterwards the row says "Not yet", Purchase is back in the menu and Money order is as it was before you settled. Leave it not settled until settlement really happens.
-- [ ] Answer Q22 (04-open-questions.md): plan 0 for the mortgage in months before settlement? · @waiting
-    Right looks like: a yes, a no, or another way; Claude then changes budget vs actual to match (a small fix round).
+- [x] Answer Q22 (04-open-questions.md): plan 0 for the mortgage in months before settlement? · done 2026-12-21
+    Yes (D82, log §23); built in step 11's fix round.
+- [ ] Confirm D82 for months already complete (log §23): months marked complete before settlement also plan no mortgage once settlement is recorded · @waiting
+    Right looks like: a yes, or "keep what they kept" (then those months show the repayment planned until reopened and marked complete again).
+- [ ] Answer Q24 (04-open-questions.md): the reserve top-up and ETFs in months before settlement · @waiting
+    Right looks like: a choice; Claude then changes budget vs actual to match.

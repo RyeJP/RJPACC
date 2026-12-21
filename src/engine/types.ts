@@ -164,7 +164,7 @@ export interface MonthPlan {
   plan: Plan
   /** Each income's plan, by its ID. */
   pay: Record<string, PlannedPay>
-  /** The planned loan repayment (Purchase B11): the household's (D40). */
+  /** The planned loan repayment (Purchase B11, or the settlement's): the household's (D40). 0 before settlement's month (D82, planFor). */
   mortgage: number
   /** Each budget line's plan, by its ID, in the budget's order. */
   lines: Record<string, PlannedLine>
