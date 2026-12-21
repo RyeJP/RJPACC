@@ -16,8 +16,8 @@ All six parts work (D14), in the order they're built (D7):
 2. **Tracking:** ING CSV imports and hand entry from 1 January 2027 (D28), sorting rules, budget vs actual by month and year, the bills calendar.
 3. **The money order:** the emergency reserve ledger and target, the investment check, what spare money goes where.
 4. **The what-ifs:** the purchase (until settlement, D6, D18), loan and redraw, interest rates, strata levies.
-5. **Net worth** month by month.
-6. **ETF projections**, and ETFs first versus loan first.
+5. **Net worth** month by month, and **superannuation** tracked for each person (D81).
+6. **ETF projections**, and ETFs first versus loan first; **super projected** for the years ahead (D81).
 
 When it's installed and Riley has stopped opening the spreadsheet, the first version is done.
 

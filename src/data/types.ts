@@ -8,7 +8,7 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings } from '../engine/types'
+import type { BudgetLine, Income, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement } from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -66,7 +66,20 @@ export interface StoredSettings extends Settings, Stamped {
   firstRun: string
 }
 
-export type StoredPurchase = PurchaseInputs & Stamped
+/**
+ * The settlement as budget.json keeps it (step 11, D78, D79): what happened,
+ * and whether the Purchase page is shown again after it (it's hidden at first).
+ */
+export interface StoredSettlement extends Settlement {
+  showPage: boolean
+}
+
+/**
+ * The purchase: the Purchase sheet's estimates, and the settlement once it has
+ * happened (null before). A file from before step 11 has no settlement: read
+ * as null (D80).
+ */
+export type StoredPurchase = PurchaseInputs & Stamped & { settlement: StoredSettlement | null }
 
 /**
  * What a sorting rule can sort a transaction as: anything but Not sorted

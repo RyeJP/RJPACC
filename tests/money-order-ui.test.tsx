@@ -154,9 +154,12 @@ describe('the Money order page', () => {
     await show({ ...b, purchase: { ...b.purchase, price: null } })
     expect(text(card('Investment check').querySelector('.card-head')!)).toBe('Investment check Funding gap')
     expect(steps('Investment check')[0]).toBe(
-      "Funding gap · now Some of the purchase's figures are blank, so it can't be checked. Nothing goes to the reserve, ETFs or extra repayments yet.",
+      "Funding gap · now Some of the purchase's figures are blank or out of range, so it can't be checked. Nothing goes to the reserve, ETFs or extra repayments yet. Open the Purchase page",
     )
     expect(steps('This month, step by step')[1]).toBe('Emergency reserve Once the purchase is funded waits')
+    // The way to fix it (step 11).
+    await click(button('Open the Purchase page'))
+    expect(host.querySelector('h1')!.textContent).toBe('Purchase')
   })
 
   it("the Emergency plan never invests; a plan that leaves nothing for the reserve says it's paused", async () => {

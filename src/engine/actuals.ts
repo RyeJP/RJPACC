@@ -20,7 +20,7 @@
 //   plan it was compared with: Actuals C and D, summed month by month.
 import { incomeMonthly, inView, planAmount, sum, type View } from './budget'
 import { monthly } from './frequency'
-import { purchase } from './purchase'
+import { loanInUse, purchase } from './purchase'
 import { SHARED, type BudgetInputs, type BudgetLine, type Group, type MonthPlan, type Plan, type PlannedLine, type PlannedTransfers } from './types'
 
 /**
@@ -55,7 +55,8 @@ export function monthPlan(inputs: BudgetInputs, firstDue: Readonly<Record<string
   return {
     plan,
     pay: Object.fromEntries(inputs.incomes.map((i) => [i.id, { owner: i.owner, amount: incomeMonthly(i) }])),
-    mortgage: purchase(inputs.purchase, inputs.settings.maxPrice).repayment,
+    // The settlement's repayment once it has happened (D18), the estimate's before.
+    mortgage: loanInUse(inputs, purchase(inputs.purchase, inputs.settings.maxPrice)).repayment,
     lines: Object.fromEntries(
       inputs.lines.map((l) => [l.id, { name: l.name, group: l.group, owner: l.owner, amount: lineInMonth(l, plan, month, firstDue[l.id] ?? null) }]),
     ),

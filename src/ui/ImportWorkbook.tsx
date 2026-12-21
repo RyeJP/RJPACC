@@ -261,9 +261,9 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
         <section className="banner" aria-label="Replacing the budget">
           <div className="banner-text">
             <p>
-              <b>This replaces the budget RJPACC has now:</b> the lines and income (Shared and Riley's), the plan settings, the purchase, the reserve ledger and
-              the bill months. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts and
-              transactions stay. The budget as it is now is kept as <b>budget.before-import.json</b> in the data folder, so it can be put back; it takes the
+              <b>This replaces the budget RJPACC has now:</b> the lines and income (Shared and Riley's), the plan settings, the purchase's estimates, the reserve ledger
+              and the bill months. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
+              transactions and settlement stay. The budget as it is now is kept as <b>budget.before-import.json</b> in the data folder, so it can be put back; it takes the
               place of any kept by an earlier import.
             </p>
           </div>

@@ -97,6 +97,24 @@ export interface PurchaseInputs {
 }
 
 /**
+ * What actually happened at settlement (step 11; D6, D18, D78), typed in once
+ * it has: from then on the loan, its repayment and the reserve's opening
+ * balance are these, not the Purchase sheet's estimates.
+ */
+export interface Settlement {
+  /** The settlement day, YYYY-MM-DD. */
+  date: string
+  /** The loan's balance at settlement. */
+  loan: number
+  /** The cash kept at settlement: the emergency reserve's opening balance. */
+  cashKept: number
+  /** The loan's annual interest rate, as a fraction: 0.0589 is 5.89%. */
+  rate: number
+  /** The monthly repayment, as the bank sets it. */
+  repayment: number
+}
+
+/**
  * One entry in the emergency reserve's ledger (workbook Reserve rows 21 to 32;
  * step 10, D75). Usually only one of cash in and cash out is set.
  */
@@ -166,4 +184,6 @@ export interface BudgetInputs {
   settings: Settings
   purchase: PurchaseInputs
   reserve: ReserveMovement[]
+  /** Set once settlement has happened (step 11, D18); missing or null before. */
+  settlement?: Settlement | null
 }

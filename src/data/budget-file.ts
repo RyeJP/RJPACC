@@ -2,11 +2,11 @@
 // the engine's inputs, and changing records with their last-changed times kept
 // (design §6, D13).
 import { ledgerOrder } from '../engine/reserve'
-import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs, type ReserveMovement } from '../engine/types'
+import { FREQUENCIES, GROUPS, PLANS, SHARED, type BudgetInputs, type PayFrequency, type PurchaseInputs, type ReserveMovement, type Settlement } from '../engine/types'
 import { ledgerDate, RILEY } from '../workbook/budget-inputs'
 import { bool, date, dateOrNull, each, entries, FileProblem, format, isDate, isMonth, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
 import { normalWords } from './rules'
-import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredMovement, type StoredSettings } from './types'
+import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredMovement, type StoredSettings, type StoredSettlement } from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -62,7 +62,7 @@ export function emptyBudget(today: string, now: string): BudgetFile {
       maxPrice: 0,
       ...appSettings(today),
     },
-    purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE) },
+    purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE), settlement: null },
     reserve: [],
     rules: [],
     months: [],
@@ -87,7 +87,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     lines: inputs.lines.map((l) => ({ ...stamp(l), firstDue: null })),
     accounts: [],
     settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...app },
-    purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase) },
+    purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase), settlement: inputs.settlement ? { ...inputs.settlement, showPage: false } : null },
     reserve: inputs.reserve.map((r) => stamp(dated(r, app.trackingStart))),
     rules: [],
     months: [],
@@ -101,12 +101,14 @@ export const BEFORE_IMPORT_FILE = 'budget.before-import.json'
 /**
  * Nothing an import would replace holds anything yet: no lines, income or
  * reserve entries, and the plan settings and purchase as a new budget has
- * them. Anything else is kept as budget.before-import.json first (D50).
+ * them, with no settlement. Anything else is kept as budget.before-import.json
+ * first (D50).
  */
 export function isEmpty(b: BudgetFile): boolean {
   const { cashBuffer, etfTarget, extraLoanTarget, trackingPlan, reserveMonths, maxPrice } = b.settings
-  const { costs, id: _, changed: __, ...purchase } = b.purchase
+  const { costs, id: _, changed: __, settlement, ...purchase } = b.purchase
   return (
+    settlement === null &&
     b.lines.length === 0 &&
     b.incomes.length === 0 &&
     b.reserve.length === 0 &&
@@ -129,10 +131,11 @@ export interface Imported {
 
 /**
  * Puts a workbook's budget into the file (D50). Replaced: Shared and Riley's
- * incomes and lines, the six plan settings, the purchase and the reserve
- * ledger. Kept: the people, a partner's own incomes and lines, the accounts,
- * and the app's own settings (theme, backup dates, first run, tracking start,
- * reminder days). Every record brought in gets `now`.
+ * incomes and lines, the six plan settings, the purchase's estimates and the
+ * reserve ledger. Kept: the people, a partner's own incomes and lines, the
+ * accounts, the settlement (it's Riley's, not the workbook's: D80), and the
+ * app's own settings (theme, backup dates, first run, tracking start, reminder
+ * days). Every record brought in gets `now`.
  *
  * IDs: a line brought in keeps the ID of the line it replaces with the same
  * group and name, and Riley's income keeps its ID, so whatever points at them
@@ -174,7 +177,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
     incomes,
     lines,
     settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
-    purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase) },
+    purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase), settlement: structuredClone(b.purchase.settlement) },
     reserve: imp.inputs.reserve.map((r) => stamped(dated(r, b.settings.trackingStart), newId())),
     rules: b.rules.filter((r) => !goneRules.includes(r)),
     removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve), ...gone('rules', goneRules)],
@@ -208,7 +211,14 @@ export function toInputs(b: BudgetFile): BudgetInputs {
     purchase: { price: b.purchase.price, rate: b.purchase.rate, termYears: b.purchase.termYears, loanLimit: b.purchase.loanLimit, costs: { ...b.purchase.costs }, gift: b.purchase.gift, savings: b.purchase.savings, cashToKeep: b.purchase.cashToKeep },
     // In date order (D75), as the ledger is shown: the running balance follows it.
     reserve: ledgerOrder(b.reserve).map(({ id, date, what, cashIn, cashOut }) => ({ id, date, what, cashIn, cashOut })),
+    settlement: settlementOf(b),
   }
+}
+
+/** The settlement as the engine takes it, without whether the page is shown; null before settlement. */
+export function settlementOf(b: BudgetFile): Settlement | null {
+  const s = b.purchase.settlement
+  return s ? { date: s.date, loan: s.loan, cashKept: s.cashKept, rate: s.rate, repayment: s.repayment } : null
 }
 
 /** The file's text: JSON, two-space indents, so it's readable in Notepad. */
@@ -308,6 +318,8 @@ function readBudget(o: Obj): BudgetFile {
     gift: numOrNull(p, 'gift', pw),
     savings: numOrNull(p, 'savings', pw),
     cashToKeep: numOrNull(p, 'cashToKeep', pw),
+    // A file from before step 11 has none: settlement hasn't happened (D80).
+    settlement: p.settlement === undefined || p.settlement === null ? null : readSettlement(obj(p.settlement, `${pw} › settlement`), `${pw} › settlement`),
   }
 
   // An entry has a date, a day or a month, and what it was (D75). A file from
@@ -387,6 +399,25 @@ function readBudget(o: Obj): BudgetFile {
         })
 
   return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, reserve, rules, months, removed }
+}
+
+/** The settlement (D78): a day, figures from 0, a rate from 0 to 100%, and whether the Purchase page is shown again. */
+function readSettlement(s: Obj, at: string): StoredSettlement {
+  const atLeast0 = (key: string) => {
+    const v = num(s, key, at)
+    if (v < 0) throw new FileProblem(`${at} › ${key} can't be below zero`)
+    return v
+  }
+  const rate = atLeast0('rate')
+  if (rate > 1) throw new FileProblem(`${at} › rate should be a fraction from 0 to 1 (0.0589 is 5.89%)`)
+  return {
+    date: date(s, 'date', at),
+    loan: atLeast0('loan'),
+    cashKept: atLeast0('cashKept'),
+    rate,
+    repayment: atLeast0('repayment'),
+    showPage: bool(s, 'showPage', at),
+  }
 }
 
 /** A complete month's planned transfers (D76). */

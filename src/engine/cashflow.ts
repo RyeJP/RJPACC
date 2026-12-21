@@ -1,14 +1,15 @@
 // The monthly cash flow and the money order, per plan (workbook Summary rows
 // 5 to 21; 06-spreadsheet-map §1; 05-explainers, "The money order in the
 // spreadsheet"). The household's only: a person's view has totals (D40).
-import { TOLERANCE, type FundingStatus } from './purchase'
+import { TOLERANCE } from './purchase'
 import type { Plan, Settings } from './types'
 
 /** Summary B30: may money go to ETFs and extra repayments yet? */
 export type InvestmentCheck = 'Funding gap' | 'Build reserve' | 'Ready'
 
-export function investmentCheck(status: FundingStatus, reserveRemaining: number): InvestmentCheck {
-  if (status !== 'Funded') return 'Funding gap'
+/** `funded`: the purchase's status is Funded, or settlement has happened (D80). */
+export function investmentCheck(funded: boolean, reserveRemaining: number): InvestmentCheck {
+  if (!funded) return 'Funding gap'
   return reserveRemaining > TOLERANCE ? 'Build reserve' : 'Ready'
 }
 

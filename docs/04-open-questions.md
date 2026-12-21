@@ -60,6 +60,14 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
   Riley (2026-12-18): "Would having a and b make sense?" Claude's proposal, awaiting Riley: yes, as "ours, mine, yours". Every budget line, account and income is marked **Shared**, **Riley** or **the partner**. The household view counts everything (a); each person's view shows their own lines plus the shared ones (b). It costs little now: with only Riley, everything is just Riley's or shared. How shared costs are split between two people (half each, or by income) is left until a partner joins.
   **Resolved (2026-12-18):** both views, an owner on everything, the split decided when a partner joins (D30).
 
+## Step 11 (asked 2026-12-21)
+
+- **Q22. The mortgage before settlement in budget vs actual** (from step 11's review, log §22): each month's planned mortgage is the loan's repayment (the estimate's until settlement, the settlement's after), months before settlement too, so a month tracked before settlement shows the repayment planned and nothing paid. Should months before the settlement's month plan 0 for the mortgage? Claude's proposal, awaiting Riley: yes, 0 before the settlement's month, the repayment from that month on (a month already marked complete keeps its plan, D68). Until settlement has happened it doesn't change anything: there's no date to go by yet.
+
+## Step 15b (to settle when it's planned)
+
+- **Q23. Superannuation: tracking and projections (D81).** What's tracked for each person: balances from the fund's statements only, or contributions (employer, salary sacrifice, your own), fees and returns too, and how often? How far ahead do projections go (to a retirement age?), and on what assumptions (return after fees, contributions, the employer rate, tax inside super), each a setting? Does it get its own page, or sit on Net worth or Investing? And does "projections for years going forward" mean super only, or the household's whole position year by year (net worth, the loan, ETFs and super together)?
+
 ## Later
 
 - **Q11. The empty folder `C:\FJA_Development\DEV_RJPACC`** (where the project was first made): delete it now RJPACC lives in `C:\RJP_Development`? Asked 2026-12-18; once Riley has switched windows.
@@ -179,3 +187,13 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: the row's chip says ETF contribution; Tracking's budget vs actual for that month shows ETF contribution under Left before transfers and Cash left after transfers less it, and it's no longer counted anywhere as spending. A transfer into the emergency reserve stays Not spending: put it in the reserve's ledger instead.
 - [ ] Confirm a month's planned transfers by hand (log §21, D76): in budget vs actual, look at a month where you've put the month's top-up in the ledger · @waiting
     Right looks like: Emergency reserve top-up's plan is what the money order said at the start of that month, so a top-up made as planned reads "on plan" (the workbook would drop the plan once the top-up is typed in). If you'd rather have the workbook's way, say so.
+- [x] Build step 11: the purchase and the settlement switch (07-build-plan.md) · done 2026-12-21
+    Built, tested against the made-up workbook's Purchase sheet, looked at in light and dark, reviewed (log §22, D77–D80).
+- [ ] Try the Purchase page by hand (log §22): run `npm run dev` (restart it if it was already running), open Purchase, and put the workbook's Purchase sheet beside it · @waiting
+    Right looks like: each box holds the sheet's blue cell (the rate as a percentage, 5.89 for 5.89%); Mortgage required, LVR, Monthly repayment, Limit remaining, Total costs, Total available, Deposit applied, Cash after settlement and Funding gap match B6 to B28 to the cent, and the chip is B29's status. Change the approved limit and press Tab: the check says Shortfall and by how much; blank a box: Check inputs, naming it. Put the figures back as they were afterwards.
+- [ ] Try the settlement switch by hand (log §22): in the dev copy, Purchase › Settlement has happened…, enter pretend figures (any date up to today, a loan, the cash kept, a rate), and Save · @waiting
+    Right looks like: the dialog starts from the estimates, and the repayment changes as you change the loan or rate until you type over it. After Save, Money order opens: the investment check's first step reads "Settled · Done: settled on …", the reserve's opening balance is the cash you typed, and Purchase has left the side menu. This month's Mortgage is the repayment you typed.
+- [ ] Try showing the page again and undoing settlement by hand (log §22): in the dev copy, Settings › Data and backups: Show it, then Purchase; back to Settings, Change, alter the repayment and Save; then Settlement hasn't happened, Take it away · @waiting
+    Right looks like: Show it brings Purchase back to the menu, with a warm note at the top saying RJPACC counts with the settlement's figures; Hide it takes it away again. Change opens the dialog on what you recorded. Settlement hasn't happened asks first; afterwards the row says "Not yet", Purchase is back in the menu and Money order is as it was before you settled. Leave it not settled until settlement really happens.
+- [ ] Answer Q22 (04-open-questions.md): plan 0 for the mortgage in months before settlement? · @waiting
+    Right looks like: a yes, a no, or another way; Claude then changes budget vs actual to match (a small fix round).

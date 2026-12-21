@@ -3,13 +3,18 @@
 // budget workbook, ImportWorkbook.tsx) and, in the dev copy only,
 // the Dev copy card. Since step 5, People and Plans and money order
 // (SettingsBudget.tsx). Since step 6, Accounts (SettingsAccounts.tsx) and
-// Tracking starts; since step 7, Sorting rules (SettingsRules.tsx).
+// Tracking starts; since step 7, Sorting rules (SettingsRules.tsx); since
+// step 11, the settlement and the Purchase page in Data and backups (D79).
 import { useEffect, useState } from 'react'
 import { backupDue, daysSinceBackup } from '../data/backup'
 import type { SettingsChange } from '../data/budget-file'
-import type { StoredSettings } from '../data/types'
+import { rateToPercent, type SettlementFields } from '../data/purchase'
+import type { StoredPurchase, StoredSettings } from '../data/types'
+import type { Purchase } from '../engine'
 import { daysAgo, showDate } from './dates'
 import { ImportRow, type ImportProps } from './ImportWorkbook'
+import { money } from './money'
+import { SettlementDialog } from './SettlementDialog'
 import { AccountsCard, type AccountsProps } from './SettingsAccounts'
 import { RulesCard, type RulesProps } from './SettingsRules'
 import { PeopleCard, PlansCard, type PeopleProps } from './SettingsBudget'
@@ -31,6 +36,8 @@ export interface DataProps {
   onBackupDays: (days: number) => void
   /** Importing the budget workbook (step 4); null when budget.json couldn't be read. */
   importing: ImportProps | null
+  /** The settlement and the Purchase page (step 11); null when budget.json couldn't be read. */
+  settlement?: SettlementRowsProps | null
 }
 
 export interface DevProps {
@@ -93,7 +100,7 @@ export function Settings({
 }
 
 /** As the canvas's Settings board draws it: a row each, words on the left, the button on the right. */
-function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupDays, importing }: DataProps) {
+function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupDays, importing, settlement = null }: DataProps) {
   return (
     <section className="card" aria-labelledby="data">
       <h2 id="data">Data and backups</h2>
@@ -121,6 +128,7 @@ function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupD
             <div className="row">
               <BackupDays days={settings.backupDays} onChange={onBackupDays} />
             </div>
+            {settlement && <SettlementRows {...settlement} />}
             {importing && <ImportRow {...importing} />}
           </>
         ) : (
@@ -130,6 +138,111 @@ function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupD
         )}
       </div>
     </section>
+  )
+}
+
+export interface SettlementRowsProps {
+  purchase: StoredPurchase
+  /** The estimates' figures, which the dialog starts from. */
+  estimate: Purchase
+  today: string
+  /** Changes the settlement's figures; returns whether it was made. */
+  onChange: (fields: SettlementFields) => boolean
+  /** "Settlement hasn't happened": back to the estimates. */
+  onUndo: () => void
+  onShowPage: (show: boolean) => void
+  onGoToPurchase: () => void
+}
+
+/**
+ * The settlement and the Purchase page (step 11, D79), as the canvas's Settings
+ * board draws the page's row ("Purchase page · Hidden since settlement · Show
+ * it"). Before settlement, a row saying it hasn't happened, with the way to the
+ * Purchase page, where it's recorded. After it: what was recorded, with Change
+ * and "Settlement hasn't happened" (asking first), and the page shown or hidden.
+ */
+function SettlementRows({ purchase, estimate, today, onChange, onUndo, onShowPage, onGoToPurchase }: SettlementRowsProps) {
+  const [changing, setChanging] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const s = purchase.settlement
+  if (!s) {
+    return (
+      <div className="row">
+        <div className="field">
+          <span className="label">Settlement</span>
+          <span>Not yet: RJPACC counts with the Purchase page's estimates. Record it there once it has happened.</span>
+        </div>
+        <button type="button" className="btn outline" onClick={onGoToPurchase}>
+          Go to Purchase
+        </button>
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="row">
+        <div className="field">
+          <span className="label">Settlement</span>
+          <span>
+            {`Settled ${showDate(s.date)} · loan $${money(s.loan)} at ${rateToPercent(s.rate)}%, $${money(s.repayment)} a month · cash kept $${money(s.cashKept)}`}
+          </span>
+        </div>
+        {!confirming && (
+          <div className="buttons">
+            <button type="button" className="btn outline" onClick={() => setChanging(true)}>
+              Change
+            </button>
+            <button type="button" className="btn outline" onClick={() => setConfirming(true)}>
+              Settlement hasn't happened
+            </button>
+          </div>
+        )}
+        {confirming && (
+          <div className="confirm" role="alert">
+            <p>
+              Take the settlement away? RJPACC goes back to the Purchase page's estimates for the loan, its repayment and the reserve's opening balance, and the page
+              comes back to the menu.
+            </p>
+            <div className="buttons">
+              <button type="button" className="btn outline" autoFocus onClick={() => setConfirming(false)}>
+                Keep it
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                onClick={() => {
+                  setConfirming(false)
+                  onUndo()
+                }}
+              >
+                Take it away
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="row">
+        <div className="field">
+          <span className="label">Purchase page</span>
+          <span>{s.showPage ? 'Shown in the menu, with the estimates' : 'Hidden since settlement'}</span>
+        </div>
+        <button type="button" className="btn outline" onClick={() => onShowPage(!s.showPage)}>
+          {s.showPage ? 'Hide it' : 'Show it'}
+        </button>
+      </div>
+      {changing && (
+        <SettlementDialog
+          settlement={s}
+          purchase={purchase}
+          estimate={estimate}
+          today={today}
+          onSave={(fields) => {
+            if (onChange(fields)) setChanging(false)
+          }}
+          onClose={() => setChanging(false)}
+        />
+      )}
+    </>
   )
 }
 

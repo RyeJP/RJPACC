@@ -41,7 +41,7 @@ export function ThisMonth({ figures, tracking, months, view }: { figures: Budget
         <MoneyOrder figures={figures} />
         <ReserveCard figures={figures} months={months} />
       </div>
-      <p className="sub">Dollars a month. Living costs include the subscriptions; the mortgage is the purchase's repayment.</p>
+      <p className="sub">Dollars a month. Living costs include the subscriptions; the mortgage is the loan's repayment{figures.loan.settled ? ', as recorded at settlement' : ', from the Purchase page'}.</p>
     </>
   )
 }

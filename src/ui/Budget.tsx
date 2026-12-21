@@ -159,7 +159,11 @@ export function Budget({ budget, figures, view, edits }: { budget: BudgetFile; f
         <div className="card-head">
           <div>
             <h2 id="home">{GROUP_NAMES.home}</h2>
-            <p className="sub">Not the loan: the mortgage repayment comes from the purchase (Loan and what-ifs).</p>
+            <p className="sub">
+              {figures.loan.settled
+                ? 'Not the loan: the mortgage repayment is the one recorded at settlement (Settings › Data and backups).'
+                : 'Not the loan: the mortgage repayment comes from the purchase (the Purchase page).'}
+            </p>
           </div>
           <button type="button" className="btn outline" onClick={() => setEditing({ kind: 'line', line: null, group: 'home' })}>
             Add a line

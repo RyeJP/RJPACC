@@ -96,10 +96,10 @@ function monthTitle(): string {
 }
 
 describe('the side menu', () => {
-  it('lists the nine pages in order, This month first', async () => {
+  it('lists the pages in order, This month first, Purchase until settlement', async () => {
     await show()
     expect(menu().map((b) => b.textContent)).toEqual([
-      'This month', 'Budget', 'Tracking', 'Bills', 'Money order', 'Loan and what-ifs', 'Net worth', 'Investing', 'Settings',
+      'This month', 'Budget', 'Tracking', 'Bills', 'Money order', 'Purchase', 'Loan and what-ifs', 'Net worth', 'Investing', 'Settings',
     ])
     // This month's title is the month itself (the canvas's board: "March 2027").
     expect(title()).toBe(monthTitle())

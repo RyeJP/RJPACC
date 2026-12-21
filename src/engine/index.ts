@@ -6,14 +6,14 @@
 import { groupTotals, incomeMonthly, lineAnnual, lineMonthly, perPlan, subscriptions, sum, viewTotals, type GroupTotals, type Subscriptions, type ViewTotals } from './budget'
 import { cashFlow, etfAfterTarget, expenses, investmentCheck, type CashFlow, type Expenses, type InvestmentCheck } from './cashflow'
 import { periods, type Periods } from './frequency'
-import { purchase, type Purchase } from './purchase'
+import { loanInUse, purchase, type Loan, type Purchase } from './purchase'
 import { monthsToTarget, reservePosition, type ReservePosition } from './reserve'
 import { SHARED, type BudgetInputs, type BudgetLine, type PerPlan, type Plan } from './types'
 
 export * from './types'
 export { periods, type Periods } from './frequency'
 export { planAmount, inView, type View, type ViewTotals } from './budget'
-export { pmt } from './purchase'
+export { loanInUse, pmt, purchase, type Loan, type Purchase } from './purchase'
 export { billsCalendar, dueSoon, type Bill, type BillFrequency, type BillsCalendar, type DatedLine } from './bills'
 export {
   compareMonth,
@@ -81,7 +81,10 @@ export interface BudgetFigures {
   subscriptions: Subscriptions
   /** The household's monthly totals per group and plan. */
   groups: GroupTotals
+  /** The Purchase sheet's figures, from the estimates: the Purchase page's, settled or not. */
   purchase: Purchase
+  /** The loan counted with: the settlement's figures once it has happened, the estimates before (step 11, D18). */
+  loan: Loan
   /** Each plan's monthly expenses: living (subscriptions included), mortgage, home, total. */
   expenses: PerPlan<Expenses>
   reserve: Reserve
@@ -99,20 +102,22 @@ export function runBudget(inputs: BudgetInputs): BudgetFigures {
   if (inputs.people.some((p) => p.id === SHARED)) throw new Error(`A person's ID can't be "${SHARED}"`)
   const groups = groupTotals(lines)
   const subs = subscriptions(lines)
-  const loan = purchase(inputs.purchase, settings.maxPrice)
-  const funded = loan.status === 'Funded'
+  const estimate = purchase(inputs.purchase, settings.maxPrice)
+  // The settlement's figures once it has happened, the estimates before (D18).
+  const loan = loanInUse(inputs, estimate)
+  const funded = loan.funded
   const pay = sum(inputs.incomes.map(incomeMonthly))
 
   const planExpenses = perPlan((plan) =>
     expenses(groups.living[plan] + groups.subscriptions[plan], loan.repayment, groups.home[plan]),
   )
   const position = reservePosition(
-    loan.cashAfterSettlement,
+    loan.cashKept,
     inputs.reserve,
     settings.reserveMonths,
     planExpenses.emergency.total,
   )
-  const check = investmentCheck(loan.status, position.remaining)
+  const check = investmentCheck(funded, position.remaining)
   const flows = perPlan((plan) => cashFlow(plan, pay, planExpenses[plan], settings, funded, position.remaining, check))
 
   const reserve: Reserve = {
@@ -136,7 +141,8 @@ export function runBudget(inputs: BudgetInputs): BudgetFigures {
       }),
     subscriptions: subs,
     groups,
-    purchase: loan,
+    purchase: estimate,
+    loan,
     expenses: planExpenses,
     reserve,
     investmentCheck: check,

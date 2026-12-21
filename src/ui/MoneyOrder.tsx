@@ -4,13 +4,14 @@
 // and Reserve sheets). Every figure is the engine's (runBudget).
 //
 // - Investment check: its three steps (no funding gap, build reserve, ready),
-//   the one it's at marked.
+//   the one it's at marked. Once settled (step 11), the first is "Settled",
+//   done whatever the estimates say (D80).
 // - This month, step by step: left before transfers, then the cash buffer, the
 //   emergency reserve, ETFs and the extra loan repayment, then the cash left.
 // - The emergency reserve's card, as This month's, with how its target is
 //   worked out.
 // - The reserve ledger (D75): newest first, with the running balance, the
-//   opening balance (the cash kept at settlement) last. "Add an entry", and
+//   opening balance (the cash kept at settlement, dated once settled) last. "Add an entry", and
 //   each row opens its entry.
 //
 // The money order and the reserve are the household's (D40): this page has
@@ -41,9 +42,11 @@ export interface MoneyOrderProps {
   /** Today, YYYY-MM-DD (the dev copy can pretend): no entry after it. */
   today: string
   edits: MoneyOrderEdits
+  /** Opens the Purchase page, from a funding gap (step 11). */
+  onGoToPurchase?: () => void
 }
 
-export function MoneyOrder({ budget, figures, today, edits }: MoneyOrderProps) {
+export function MoneyOrder({ budget, figures, today, edits, onGoToPurchase }: MoneyOrderProps) {
   // The entry open in its dialog: one of the ledger's, 'new', or none.
   const [open, setOpen] = useState<StoredMovement | 'new' | null>(null)
   const plan = budget.settings.trackingPlan
@@ -55,7 +58,7 @@ export function MoneyOrder({ budget, figures, today, edits }: MoneyOrderProps) {
         </p>
       </div>
       <div className="cards">
-        <CheckCard figures={figures} plan={plan} months={budget.settings.reserveMonths} />
+        <CheckCard figures={figures} plan={plan} months={budget.settings.reserveMonths} onGoToPurchase={onGoToPurchase} />
         <StepByStep figures={figures} plan={plan} moved={topUpIn(budget, today.slice(0, 7))} />
         <ReserveCard figures={figures} months={budget.settings.reserveMonths} explain />
         <Ledger budget={budget} figures={figures} onOpen={setOpen} />
@@ -89,22 +92,26 @@ const CHECK_CHIP: Record<InvestmentCheck, string> = { 'Funding gap': 'warn', 'Bu
 const STEPS: InvestmentCheck[] = ['Funding gap', 'Build reserve', 'Ready']
 
 /** The investment check (Summary B30) as the board's three steps. */
-function CheckCard({ figures, plan, months }: { figures: BudgetFigures; plan: Plan; months: number }) {
+function CheckCard({ figures, plan, months, onGoToPurchase }: { figures: BudgetFigures; plan: Plan; months: number; onGoToPurchase?: () => void }) {
   const check = figures.investmentCheck
   const at = STEPS.indexOf(check)
   const status = figures.purchase.status
   const toTarget = figures.reserve.monthsToTarget[plan]
   const flow = figures.cashFlow[plan]
+  const settledOn = figures.loan.date
   const steps: { title: string; text: string }[] = [
-    at === 0
-      ? {
-          title: 'Funding gap',
-          text:
-            status === 'Check inputs'
-              ? "Some of the purchase's figures are blank, so it can't be checked. Nothing goes to the reserve, ETFs or extra repayments yet."
-              : "The loan, gift and savings don't cover the purchase. Nothing goes to the reserve, ETFs or extra repayments yet.",
-        }
-      : { title: 'No funding gap', text: 'Done: the purchase is funded.' },
+    // Once settled, the purchase has happened: this step is done whatever the estimates say (D80).
+    settledOn
+      ? { title: 'Settled', text: `Done: settled on ${showDate(settledOn)}.` }
+      : at === 0
+        ? {
+            title: 'Funding gap',
+            text:
+              status === 'Check inputs'
+                ? "Some of the purchase's figures are blank or out of range, so it can't be checked. Nothing goes to the reserve, ETFs or extra repayments yet."
+                : "The loan, gift and savings don't cover the purchase. Nothing goes to the reserve, ETFs or extra repayments yet.",
+          }
+        : { title: 'No funding gap', text: 'Done: the purchase is funded.' },
     {
       title: 'Build reserve',
       text:
@@ -153,6 +160,11 @@ function CheckCard({ figures, plan, months }: { figures: BudgetFigures; plan: Pl
                 {i < at && <span className="visually-hidden"> (done)</span>}
               </div>
               <div className="sub">{s.text}</div>
+              {i === 0 && at === 0 && onGoToPurchase && (
+                <button type="button" className="row-link" onClick={onGoToPurchase}>
+                  Open the Purchase page
+                </button>
+              )}
             </div>
           </li>
         ))}
@@ -238,6 +250,17 @@ function inOrOut(e: StoredMovement): string {
   return parts.length === 0 ? money(0) : parts.join(' ')
 }
 
+/**
+ * The opening row's date: the settlement day once recorded (step 11), as the
+ * canvas's board dates it, unless an entry is dated before it (or in its
+ * month): the row stays last, so it says "At settlement" rather than put the
+ * dates out of order.
+ */
+function openingLabel(settled: string | null, budget: BudgetFile): string {
+  if (!settled || budget.reserve.some((e) => e.date < settled)) return 'At settlement'
+  return showDate(settled)
+}
+
 /** The reserve ledger, newest first, the opening balance last (Reserve rows 5 and 21 to 32). */
 function Ledger({ budget, figures, onOpen }: { budget: BudgetFile; figures: BudgetFigures; onOpen: (e: StoredMovement | 'new') => void }) {
   const opening = figures.reserve.opening
@@ -284,7 +307,7 @@ function Ledger({ budget, figures, onOpen }: { budget: BudgetFile; figures: Budg
             ))}
             <tr>
               <th scope="row" className="left muted">
-                At settlement
+                {openingLabel(figures.loan.date, budget)}
               </th>
               <td className="left">
                 Opening balance <span className="chip quiet">cash kept at settlement</span>

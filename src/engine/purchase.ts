@@ -1,6 +1,6 @@
 // The home purchase and its loan (workbook Purchase sheet; design §5; D20).
 import { sum } from './budget'
-import type { PurchaseInputs } from './types'
+import type { BudgetInputs, PurchaseInputs } from './types'
 
 /**
  * The regular payment that pays off `presentValue` over `periods` payments at
@@ -75,5 +75,41 @@ export function purchase(p: PurchaseInputs, maxPrice: number): Purchase {
     cashAfterSettlement,
     fundingGap,
     status,
+  }
+}
+
+/**
+ * The loan RJPACC counts with (step 11, D18): the settlement's figures once
+ * it has happened, the purchase's estimates before. The mortgage in the
+ * budget, the reserve's opening balance, and from later steps the schedule and
+ * net worth, all read this.
+ */
+export interface Loan {
+  settled: boolean
+  /** The settlement day, YYYY-MM-DD; null before settlement. */
+  date: string | null
+  /** The loan's balance at settlement (the estimate's loan before: Purchase B6). */
+  balance: number
+  /** The annual interest rate, as a fraction (a blank estimate counts as 0). */
+  rate: number
+  /** The monthly repayment (the estimate's: Purchase B11). */
+  repayment: number
+  /** The cash kept at settlement (the estimate's cash after settlement: Purchase B27). */
+  cashKept: number
+  /** Whether the money order may go on past its first step: settled, or the estimates funded (D80). */
+  funded: boolean
+}
+
+export function loanInUse(inputs: Pick<BudgetInputs, 'purchase' | 'settlement'>, estimate: Purchase): Loan {
+  const s = inputs.settlement
+  if (s) return { settled: true, date: s.date, balance: s.loan, rate: s.rate, repayment: s.repayment, cashKept: s.cashKept, funded: true }
+  return {
+    settled: false,
+    date: null,
+    balance: estimate.loan,
+    rate: inputs.purchase.rate ?? 0,
+    repayment: estimate.repayment,
+    cashKept: estimate.cashAfterSettlement,
+    funded: estimate.status === 'Funded',
   }
 }

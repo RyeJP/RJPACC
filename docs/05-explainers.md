@@ -42,6 +42,7 @@ What's particular to this project, in plain words.
 - [Why a complete month keeps its plan](#why-a-complete-month-keeps-its-plan)
 - [The bills calendar, and how it reads the Bills sheet](#the-bills-calendar-and-how-it-reads-the-bills-sheet)
 - [The reserve's ledger, and a month's planned transfers](#the-reserves-ledger-and-a-months-planned-transfers)
+- [What settlement changes](#what-settlement-changes)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -350,3 +351,18 @@ An entry's date can be a **day** (15 Mar 2027) or a **whole month** (Mar 2027), 
 **ETF contributions and extra repayments** have no ledger in RJPACC yet, but they leave the everyday account as transfers, so they're two more choices for what a transaction is (D73), beside Mortgage. Budget vs actual adds up what's sorted there, and Cash left after transfers is Left before transfers less the three transfers: what stayed in Everyday.
 
 **A month's planned transfers.** The money order works from how far the reserve is from its target: the top-up is the smaller of what's left above the buffer and what the reserve still needs. The workbook works that out once, from the whole ledger, and every month's plan reads it. So the moment you type in March's top-up, March's plan shrinks by it, and a month that went exactly to plan shows as over. RJPACC instead plans each month from the reserve **as it stood when the month began**: it counts only the entries dated before the month (D76). Typing in March's top-up then leaves March's plan as it was, and it's April's plan that knows the reserve has grown. When a top-up fills the reserve, that month still planned a top-up; the next month plans ETFs and extra repayments instead, as the investment check has turned Ready. The Money order page itself shows the money order from the reserve as it is now, as the workbook's Summary does, with a line saying what's already gone in this month.
+
+## What settlement changes
+
+Before settlement, every figure that depends on the home loan comes from the **estimates** on the Purchase page (the workbook's Purchase sheet): the loan is the price less the deposit, the monthly repayment is worked out from that loan, the rate and the term (Excel's `PMT`, see "How a loan repayment is worked out"), and the cash left after the costs and the deposit becomes the emergency reserve's opening balance. Those are guesses until the day the purchase settles.
+
+"Settlement has happened…" replaces the guesses with what actually happened: the date, the loan's balance, the cash you kept, the rate and the bank's monthly repayment. RJPACC keeps one idea, the **loan in use** (`loanInUse` in `src\engine\purchase.ts`): the settlement's figures once there is one, the estimates before. Everything that needs the loan reads that, never the Purchase page directly:
+
+- the **mortgage** in each plan (so Left before transfers, the money order and the Emergency plan's total, which sets the reserve's target, D19), the Periods card, and budget vs actual's planned mortgage;
+- the **reserve's opening balance**, the first line of its ledger;
+- the **investment check**: its first step asks whether the purchase is funded. Once it has settled, it has been funded, whatever the estimates now say, so that step is done ("Settled") and the reserve, ETFs and extra repayments can go ahead (D80);
+- from later steps, the loan schedule and redraw (12), net worth's first row (14) and the investing comparisons (15).
+
+Why the repayment is asked for and not just worked out: a bank's repayment often differs from the formula by a few dollars (how it counts days, rounding, fees), and budget vs actual compares your real repayments with the planned one, so the bank's figure makes that comparison true. The dialog fills in the worked-out one, and it follows the loan and rate as you change them until you type your own.
+
+The estimates are kept, not thrown away: shown again (Settings › Data and backups › Show it), the page still works as a what-if, but nothing else reads it any more. "Settlement hasn't happened" takes the settlement away and everything goes back to the estimates, which is how you can try the switch and undo it.

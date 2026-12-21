@@ -58,7 +58,8 @@ describe('budget.json', () => {
     const parsed = parseBudget(serialize(fromInputs(inputs, '2027-01-05', T0)))
     if (!parsed.ok) throw new Error(parsed.problem)
     const fromFile = toInputs(parsed.file)
-    expect(fromFile).toEqual(inputs)
+    // The workbook has no settlement (step 11): the file says so as null.
+    expect(fromFile).toEqual({ ...inputs, settlement: null })
     expect(runBudget(fromFile)).toEqual(runBudget(inputs))
   })
 

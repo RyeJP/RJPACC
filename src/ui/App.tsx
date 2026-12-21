@@ -1,5 +1,6 @@
-// The window: the side menu with the nine pages (design §11), and the page
-// chosen. Plain React state, no router: the app has one window and nine pages.
+// The window: the side menu with the pages (design §11), and the page chosen.
+// Plain React state, no router: the app has one window and ten pages, Purchase
+// among them only until settlement (D77).
 //
 // Since step 3 it holds the budget loaded from budget.json (src/data/load.ts)
 // and saves each change by itself (src/data/saver.ts, D46); above every page
@@ -15,6 +16,8 @@
 // it makes, changes and deletes the rules (Tracking's card, Settings). Since
 // step 8 it marks months complete for budget vs actual (D68). Since step 10 it
 // shows Money order, and adds, changes and removes the reserve ledger's entries.
+// Since step 11 it shows Purchase (in the menu until settlement, D77), changes
+// the estimates, and records, changes and takes away the settlement (D78, D79).
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -39,6 +42,7 @@ import {
 } from '../data/budget-file'
 import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleDraft } from '../data/rules'
 import { loadYears, type Loaded, type YearState } from '../data/load'
+import { changePurchase, changeSettlement, purchasePageShown, settle, showPurchasePage, unsettle } from '../data/purchase'
 import { addEntry, changeEntry, removeEntry } from '../data/reserve'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
 import type { Store } from '../data/store'
@@ -65,6 +69,7 @@ import { Bills } from './Bills'
 import { Budget, type BudgetEdits } from './Budget'
 import { MoneyOrder, type MoneyOrderEdits } from './MoneyOrder'
 import { PAGES, type PageId } from './pages'
+import { Purchase, type PurchaseEdits } from './Purchase'
 import { Settings } from './Settings'
 import { ING_ORANGE } from './SettingsAccounts'
 import { HOUSEHOLD, viewOf, ViewSwitch, type ViewId } from './Switch'
@@ -447,6 +452,17 @@ export function App({
     onSaveEntry: (id, fields) => update((b, now) => (id ? changeEntry(b, id, fields, today, now) : addEntry(b, fields, today, now))),
     onRemoveEntry: (id) => void update((b, now) => removeEntry(b, id, now)),
   }
+  // Purchase (step 11): the estimates, and recording the settlement (D18, D78),
+  // after which the page leaves the menu (D77) and Money order shows what changed.
+  const purchaseEdits: PurchaseEdits = {
+    onChange: (change) => void update((b, now) => changePurchase(b, change, now)),
+    onSettle: (fields) => {
+      if (!update((b, now) => settle(b, fields, today, now))) return false
+      setCurrent('money-order')
+      return true
+    },
+    onGoToSettings: () => setCurrent('settings'),
+  }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -462,7 +478,7 @@ export function App({
           <div className="brand-mark" aria-hidden="true" />
           <div className="brand-name">RJPACC</div>
         </div>
-        {PAGES.map((p) => (
+        {PAGES.filter((p) => p.id !== 'purchase' || purchasePageShown(budget)).map((p) => (
           <button
             key={p.id}
             type="button"
@@ -564,7 +580,7 @@ export function App({
           <h1>{title}</h1>
           {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
-        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order') && figures?.ok === false ? (
+        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase') && figures?.ok === false ? (
           <div className="cards">
             <section className="card">
               <p className="sub">
@@ -576,7 +592,9 @@ export function App({
         ) : shows('month') && figures?.ok ? (
           <ThisMonth figures={figures.figures} tracking={budget!.settings.trackingPlan} months={budget!.settings.reserveMonths} view={view} />
         ) : shows('money-order') && figures?.ok ? (
-          <MoneyOrder budget={budget!} figures={figures.figures} today={today} edits={moneyOrderEdits} />
+          <MoneyOrder budget={budget!} figures={figures.figures} today={today} edits={moneyOrderEdits} onGoToPurchase={() => setCurrent('purchase')} />
+        ) : page.id === 'purchase' && budget && figures?.ok ? (
+          <Purchase budget={budget} figures={figures.figures} today={today} edits={purchaseEdits} />
         ) : page.id === 'budget' && budget && figures?.ok ? (
           <Budget budget={budget} figures={figures.figures} view={view} edits={edits} />
         ) : page.id === 'tracking' && budget ? (
@@ -596,6 +614,18 @@ export function App({
               onBackedUp: backedUp,
               onBackupDays: backupDays,
               importing: budget ? { empty: isEmpty(budget), onImport: importBudget } : null,
+              settlement:
+                budget && figures?.ok
+                  ? {
+                      purchase: budget.purchase,
+                      estimate: figures.figures.purchase,
+                      today,
+                      onChange: (fields) => update((b, now) => changeSettlement(b, fields, today, now)),
+                      onUndo: () => void update((b, now) => unsettle(b, now)),
+                      onShowPage: (show) => void update((b, now) => showPurchasePage(b, show, now)),
+                      onGoToPurchase: () => setCurrent('purchase'),
+                    }
+                  : null,
             }}
             dev={store.dev ? { pretend, onPretend: choosePretend } : null}
           />

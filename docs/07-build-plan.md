@@ -20,11 +20,12 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 8 | Budget vs actual; built 2026-12-21 (D66–D69) | 2 |
 | 9 | Bills calendar; built 2026-12-21 (D70–D72) | 2 |
 | 10 | Emergency reserve and money order screens; built 2026-12-21 (D73–D76) | 3 |
-| 11 | Purchase and the settlement switch | 4 |
+| 11 | Purchase and the settlement switch; built 2026-12-21 (D77–D80) | 4 |
 | 12 | Loan schedule and redraw | 4 |
 | 13 | Interest rates and strata levies | 4 |
 | 14 | Net worth | 5 |
 | 15 | ETF projections | 6 |
+| 15b | Superannuation: tracking and projections; added 2026-12-21 (D81) | 5, 6 |
 | 16 | Installer and first release | n/a |
 
 ## Step 0a: The look (high)
@@ -117,6 +118,7 @@ The reserve ledger (cash in and out, running balance), target, months covered, m
 The Purchase page (maximum price a setting, D20); "Settlement has happened" asking for the actual loan and cash kept, then hiding the page (D6, D18).
 - **Tested:** the funding checks against the made-up workbook; after the switch, the loan, the reserve's opening balance and net worth use the actual figures.
 - **Riley tries:** the switch in the dev copy, and showing the page again.
+- **Built 2026-12-21** (log §22): `src\ui\Purchase.tsx`, `SettlementDialog.tsx`, `src\data\purchase.ts`, the engine's loan in use (`loanInUse`), and changes to Settings, Money order and `budget.json`. The page is its own menu item until settlement (D77); the settlement dialog asks for the date, loan, cash kept, rate and repayment, starting from the estimates (D78); Settings changes or takes away the settlement and shows the page again, still editable, with a note (D79); once settled the funding step is done, the import keeps the settlement, the format number stays 1 (D80). The page's figures match the made-up workbook's Purchase sheet as Excel stored them.
 
 ## Step 12: Loan schedule and redraw (high)
 
@@ -141,6 +143,12 @@ The settlement row (or the actual figures after the switch), month-end balances,
 Projections at 5, 10, 20 and 30 years; ETFs first versus loan first. Investing's inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Investing sheet.
 - **Riley tries:** their own return and contribution assumptions.
+
+## Step 15b: Superannuation: tracking and projections (high)
+
+Added 2026-12-21 at Riley's request (D81, log §22): "We also need to add tracking for superannuation and projections for years going forward." The workbook has no super sheet beyond NetWorth's month-end super balance, so this step starts with a short discovery of its own when it's planned (Q23): what's tracked for each person (D24, D27), whether balances from the fund's statements, contributions (employer, salary sacrifice, your own), fees and returns; how far ahead the projections go and on what assumptions (return, contributions, fees, tax inside super), with Riley's own figures as settings; where it lives (its own page, or on Net worth or Investing); and whether "projections for years going forward" covers super only or the household's whole position year by year (net worth, the loan, ETFs and super together).
+- **Tested:** the projection maths on made-up figures, worked by hand (there's no workbook sheet to match), and the tracking's editing logic.
+- **Riley tries:** enters a super statement for each person, and checks a projection against the fund's own calculator.
 
 ## Step 16: Installer and first release (medium)
 
