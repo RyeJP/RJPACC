@@ -99,8 +99,10 @@ export function beforeSettlement(b: BudgetFile, month: string): boolean {
  * or the budget as it is now. A month marked before step 10 kept no transfers:
  * it's compared with the budget's as they are now (D76).
  *
- * A month before the settlement's month plans no mortgage and no extra
- * repayment: there was no loan yet (D82). Applied here, as the plan is read,
+ * A month before the settlement's month plans no mortgage (D82) and no
+ * transfers, the reserve top-up and ETFs included (D83): there was no loan
+ * yet, the reserve only opens at settlement, and what was left went toward
+ * the purchase. Applied here, as the plan is read,
  * so it reaches months marked complete before settlement was recorded (their
  * kept plan stays as it was, and comes back if the settlement is taken away);
  * until settlement is recorded there's no date to go by, so every month plans
@@ -111,7 +113,7 @@ export function planFor(b: BudgetFile, month: string): MonthPlan {
   const kept = closed && { plan: closed.plan, pay: closed.pay, mortgage: closed.mortgage, lines: closed.lines, transfers: closed.transfers ?? transfersFor(b, month) }
   const plan = kept || todaysPlan(b, month)
   if (!beforeSettlement(b, month)) return plan
-  return { ...plan, mortgage: 0, transfers: plan.transfers && { ...plan.transfers, extraRepayment: 0 } }
+  return { ...plan, mortgage: 0, transfers: { reserveTopUp: 0, etf: 0, extraRepayment: 0 } }
 }
 
 /** A month's plan against what happened, in a view. */

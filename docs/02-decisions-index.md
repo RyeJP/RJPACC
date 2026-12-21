@@ -88,6 +88,7 @@
 | D80 | Claude's proposals, agreed with the plan: once settled, the investment check's first step is "Settled", done… | [§22](02-discovery-log.md) |
 | D81 | Superannuation joins the first version: tracking each person's super (D24, D27) and projecting it for the… | [§22](02-discovery-log.md) |
 | D82 | In budget vs actual, a month before the settlement's month plans no mortgage and no extra repayment: there… | [§23](02-discovery-log.md) |
+| D83 | In budget vs actual, a month before the settlement's month plans no transfers at all: no reserve top-up, no… | [§24](02-discovery-log.md) |
 
 ## Log sections
 
@@ -116,3 +117,4 @@
 | 21 | Step 10, the emergency reserve and money order screens | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 22 | Step 11, the purchase and the settlement switch | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 23 | Step 11 fix round, the mortgage before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
+| 24 | Step 11 fix round, no transfers before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |

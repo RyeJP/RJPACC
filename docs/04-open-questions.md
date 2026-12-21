@@ -66,6 +66,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
   **Resolved (2026-12-21):** Riley: "Yes to Q22, plan $0 before settlement" (D82, log §23). Months marked complete before settlement get it too (the review's point; their kept plan is unchanged underneath); Riley to confirm.
 
 - **Q24. The reserve top-up and ETFs before settlement** (from the fix round's review, log §23): a month before settlement now plans no mortgage and no extra repayment, but its planned reserve top-up and ETF contribution are still the money order's, worked out as if the repayment went out. Before settlement there's no loan, and the reserve only opens at settlement. Should those months plan no transfers at all (what's left saved toward the purchase), keep the money order's, or something else? Awaiting Riley; nothing changes until answered.
+  **Resolved (2026-12-21):** Riley: "no transfers before settlement" (D83, log §24).
 
 ## Step 15b (to settle when it's planned)
 
@@ -200,7 +201,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: Show it brings Purchase back to the menu, with a warm note at the top saying RJPACC counts with the settlement's figures; Hide it takes it away again. Change opens the dialog on what you recorded. Settlement hasn't happened asks first; afterwards the row says "Not yet", Purchase is back in the menu and Money order is as it was before you settled. Leave it not settled until settlement really happens.
 - [x] Answer Q22 (04-open-questions.md): plan 0 for the mortgage in months before settlement? · done 2026-12-21
     Yes (D82, log §23); built in step 11's fix round.
-- [ ] Confirm D82 for months already complete (log §23): months marked complete before settlement also plan no mortgage once settlement is recorded · @waiting
-    Right looks like: a yes, or "keep what they kept" (then those months show the repayment planned until reopened and marked complete again).
-- [ ] Answer Q24 (04-open-questions.md): the reserve top-up and ETFs in months before settlement · @waiting
-    Right looks like: a choice; Claude then changes budget vs actual to match.
+- [x] Confirm D82 for months already complete (log §23): months marked complete before settlement also plan no mortgage once settlement is recorded · done 2026-12-21
+    Yes (log §24).
+- [x] Answer Q24 (04-open-questions.md): the reserve top-up and ETFs in months before settlement · done 2026-12-21
+    No transfers before settlement (D83, log §24).

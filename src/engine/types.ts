@@ -171,7 +171,8 @@ export interface MonthPlan {
   /**
    * The money order's planned transfers (step 10, D76). A month marked
    * complete before step 10 kept none: it's compared with the budget's
-   * transfers as they are now (src/data/actuals.ts, planFor).
+   * transfers as they are now (src/data/actuals.ts, planFor). A month before
+   * settlement's month plans none (D83, planFor).
    */
   transfers?: PlannedTransfers
 }

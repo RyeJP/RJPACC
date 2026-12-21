@@ -7,7 +7,7 @@
 // figure is made up. The Purchase sheet's own figures are tested against Excel
 // in engine-workbook.test.ts.
 import { describe, expect, it } from 'vitest'
-import { beforeSettlement, closeMonth, planFor } from '../src/data/actuals'
+import { beforeSettlement, closeMonth, planFor, transfersFor } from '../src/data/actuals'
 import { emptyBudget, importInto, isEmpty, parseBudget, serialize, toInputs } from '../src/data/budget-file'
 import {
   changePurchase,
@@ -134,12 +134,15 @@ describe('the loan counted with (D18)', () => {
     expect(beforeSettlement(b, '2027-01')).toBe(false)
     // Settled 14 Feb 2027: January plans 0; February, the settlement's month, and later plan the repayment.
     expect(['2026-12', '2027-01', '2027-02', '2027-03'].map((m) => planFor(s, m).mortgage)).toEqual([0, 0, 1877.95, 1877.95])
-    // The rest of the month's plan is as it was.
+    // The month's pay and lines are as they were.
     const jan = planFor(s, '2027-01')
-    expect({ ...jan, mortgage: 1877.95 }).toEqual(planFor({ ...s, purchase: { ...s.purchase, settlement: { ...s.purchase.settlement!, date: '2026-12-01' } } }, '2027-01'))
+    const earlier = planFor({ ...s, purchase: { ...s.purchase, settlement: { ...s.purchase.settlement!, date: '2026-12-01' } } }, '2027-01')
+    expect({ plan: jan.plan, pay: jan.pay, lines: jan.lines }).toEqual({ plan: earlier.plan, pay: earlier.pay, lines: earlier.lines })
+    expect(earlier.transfers!.reserveTopUp).toBeGreaterThan(0)
+    expect(jan.transfers).toEqual({ reserveTopUp: 0, etf: 0, extraRepayment: 0 })
   })
 
-  it('reaches months marked complete before settlement was recorded, and no extra repayment is planned before it (D82)', () => {
+  it('reaches months marked complete before settlement was recorded, and no transfers are planned before it (D82, D83)', () => {
     const b = budget()
     const estimate = figures(b).purchase.repayment
     // January marked complete in January, before settlement could be recorded; it kept the estimate's repayment and an extra repayment.
@@ -149,7 +152,10 @@ describe('the loan counted with (D18)', () => {
     expect(planFor(withExtra, '2027-01').mortgage).toBe(estimate)
     const s = settle(withExtra, SETTLED, TODAY, T1)
     expect(planFor(s, '2027-01').mortgage).toBe(0)
-    expect(planFor(s, '2027-01').transfers).toEqual({ reserveTopUp: 100, etf: 50, extraRepayment: 0 })
+    expect(planFor(s, '2027-01').transfers).toEqual({ reserveTopUp: 0, etf: 0, extraRepayment: 0 })
+    // The settlement's month and later plan the money order's transfers as before.
+    expect(planFor(s, '2027-02').transfers).toEqual(transfersFor(s, '2027-02'))
+    expect(transfersFor(s, '2027-02').reserveTopUp).toBeGreaterThan(0)
     expect(planFor(s, '2027-01').lines).toEqual(jan.lines)
     // What January kept is unchanged underneath: taking the settlement away gives it back.
     expect(s.months).toEqual(withExtra.months)
