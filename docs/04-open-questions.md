@@ -70,7 +70,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
 
 ## Step 12 (asked 2026-12-22)
 
-- **Q25. The settlement's own month** (from step 12, log §25): budget vs actual plans the full repayment in the settlement's month (D82), while the loan schedule's first repayment is the month after settlement (D84), as a bank's usually is. Should budget vs actual's first planned repayment move to the month after settlement too, so the two agree? Claude's proposal, awaiting Riley: yes. Nothing changes until answered.
+- **Q25. The settlement's own month** (from step 12, log §25): budget vs actual plans the full repayment in the settlement's month (D82), while the loan schedule's first repayment is the month after settlement (D84), as a bank's usually is. Should budget vs actual's first planned repayment move to the month after settlement too, so the two agree? Claude's proposal: yes. **Answered 2026-12-22:** yes; and that month plans no extra repayment either, its reserve top-up and ETFs as the money order says (D88, log §26).
 
 ## Step 15b (to settle when it's planned)
 
@@ -221,5 +221,7 @@ Never deleted: a settled question is marked **Resolved (date):** with the decisi
     Right looks like: a line under the chart gives both balances at the month pointed at (Left and Right move a year, Up and Down a month); the solid line ends at a dot labelled "Paid off …"; the table's last balances reach 0 in the payoff year, and Every month lists each month with its interest, repayment, extra and redraw.
 - [ ] Try the loan after settlement by hand, if settlement is recorded in the dev copy (log §25, D84) · @waiting
     Right looks like: the title line says "settled …"; the repayment card says "the bank's" with the repayment you recorded; Loan balance says "after N repayments, as scheduled", counting each from the settlement's day of the month; Redraw in and Look at are months to pick, the first repayment being the month after settlement. Typing A later balance shows "as at" for its month, and Months left's hint then says what's left of the term.
-- [ ] Answer Q25 (04-open-questions.md): budget vs actual's first planned repayment in the settlement's month or the month after? · @waiting
-    Claude's proposal: the month after settlement, so it agrees with the loan schedule.
+- [x] Answer Q25 (04-open-questions.md): budget vs actual's first planned repayment in the settlement's month or the month after? · done 2026-12-22
+    The month after settlement, no extra repayment in the settlement's month either (D88, log §26).
+- [ ] Try the settlement's month in budget vs actual by hand (log §26), if settlement is recorded in the dev copy: open Tracking on the settlement's month, then the month after · @waiting
+    Right looks like: in the settlement's month, Mortgage and Extra repayment plan 0 (if Extra repayment shows at all), the reserve top-up and ETFs plan what Money order says, and Cash left after transfers plans more by the repayment; the month after plans the repayment. Months before the settlement's plan no mortgage and no transfers, as before.

@@ -95,6 +95,16 @@ export function beforeSettlement(b: BudgetFile, month: string): boolean {
 }
 
 /**
+ * Whether a month (YYYY-MM) has no loan repayment due: the settlement's month
+ * and before, since the first repayment is the month after settlement, as the
+ * loan schedule's is (D88, D84); false until settlement is recorded.
+ */
+export function beforeFirstRepayment(b: BudgetFile, month: string): boolean {
+  const s = b.purchase.settlement
+  return s !== null && month <= s.date.slice(0, 7)
+}
+
+/**
  * What a month is compared with: the plan it kept when marked complete (D68),
  * or the budget as it is now. A month marked before step 10 kept no transfers:
  * it's compared with the budget's as they are now (D76).
@@ -102,7 +112,10 @@ export function beforeSettlement(b: BudgetFile, month: string): boolean {
  * A month before the settlement's month plans no mortgage (D82) and no
  * transfers, the reserve top-up and ETFs included (D83): there was no loan
  * yet, the reserve only opens at settlement, and what was left went toward
- * the purchase. Applied here, as the plan is read,
+ * the purchase. The settlement's own month plans no mortgage either, since
+ * the first repayment is the month after (D88), nor an extra repayment; its
+ * reserve top-up and ETFs are the money order's, and what wasn't repaid shows
+ * as cash left after transfers. Applied here, as the plan is read,
  * so it reaches months marked complete before settlement was recorded (their
  * kept plan stays as it was, and comes back if the settlement is taken away);
  * until settlement is recorded there's no date to go by, so every month plans
@@ -112,8 +125,11 @@ export function planFor(b: BudgetFile, month: string): MonthPlan {
   const closed = closedMonth(b, month)
   const kept = closed && { plan: closed.plan, pay: closed.pay, mortgage: closed.mortgage, lines: closed.lines, transfers: closed.transfers ?? transfersFor(b, month) }
   const plan = kept || todaysPlan(b, month)
-  if (!beforeSettlement(b, month)) return plan
-  return { ...plan, mortgage: 0, transfers: { reserveTopUp: 0, etf: 0, extraRepayment: 0 } }
+  if (beforeSettlement(b, month)) return { ...plan, mortgage: 0, transfers: { reserveTopUp: 0, etf: 0, extraRepayment: 0 } }
+  // The settlement's month: no repayment and no extra repayment, as the schedule's month 1 is the next (D88).
+  // The reserve top-up and ETFs stay the money order's; what wasn't repaid shows as cash left after transfers.
+  if (beforeFirstRepayment(b, month)) return { ...plan, mortgage: 0, transfers: plan.transfers && { ...plan.transfers, extraRepayment: 0 } }
+  return plan
 }
 
 /** A month's plan against what happened, in a view. */

@@ -164,7 +164,7 @@ export interface MonthPlan {
   plan: Plan
   /** Each income's plan, by its ID. */
   pay: Record<string, PlannedPay>
-  /** The planned loan repayment (Purchase B11, or the settlement's): the household's (D40). 0 before settlement's month (D82, planFor). */
+  /** The planned loan repayment (Purchase B11, or the settlement's): the household's (D40). 0 up to and including settlement's month: the first repayment is the month after (D82, D88, planFor). */
   mortgage: number
   /** Each budget line's plan, by its ID, in the budget's order. */
   lines: Record<string, PlannedLine>
@@ -172,7 +172,8 @@ export interface MonthPlan {
    * The money order's planned transfers (step 10, D76). A month marked
    * complete before step 10 kept none: it's compared with the budget's
    * transfers as they are now (src/data/actuals.ts, planFor). A month before
-   * settlement's month plans none (D83, planFor).
+   * settlement's month plans none (D83), and the settlement's month no extra
+   * repayment (D88, planFor).
    */
   transfers?: PlannedTransfers
 }

@@ -7,8 +7,9 @@
 //   a first due month: in full in its due months, 0 in the others (D67). Pay is
 //   its monthly average; the mortgage is the loan in use's repayment (Actuals
 //   B5, B6; the settlement's once recorded, D18). A month before settlement's
-//   month plans none, and no transfers (D82, D83): src/data/actuals.ts's planFor sees to that, as it
-//   knows the month's year; monthPlan alone doesn't.
+//   month plans none, and no transfers (D82, D83); the settlement's month plans
+//   no repayment and no extra repayment (D88): src/data/actuals.ts's planFor
+//   sees to that, as it knows the month's year; monthPlan alone doesn't.
 // - Rows as the Actuals sheet's 5 to 37: pay, irregular income (never planned,
 //   D26), the mortgage (the household's only, D40), each living line, the
 //   subscriptions together (row 22), each home line, Not sorted (as "Unplanned

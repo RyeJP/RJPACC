@@ -93,6 +93,7 @@
 | D85 | The Loan and what-ifs page is the board's, with the rest of the Redraw sheet around it: the four figures (the… | [§25](02-discovery-log.md) |
 | D86 | The Ready made-up workbook also sets Redraw's three overrides (a later balance, a lender's minimum and months… | [§25](02-discovery-log.md) |
 | D87 | Claude's proposals, agreed with the plan: once settled, the schedule starts from the settlement's loan and… | [§25](02-discovery-log.md) |
+| D88 | In budget vs actual, the first planned repayment is the month after settlement, as the loan schedule's month… | [§26](02-discovery-log.md) |
 
 ## Log sections
 
@@ -123,3 +124,4 @@
 | 23 | Step 11 fix round, the mortgage before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 24 | Step 11 fix round, no transfers before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 25 | Step 12, the loan schedule and redraw | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 26 | Step 12 fix round, the settlement's own month | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

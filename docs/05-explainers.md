@@ -368,6 +368,8 @@ Why the repayment is asked for and not just worked out: a bank's repayment often
 
 **Months before settlement** (D82, D83). Tracking starts before the loan does, so in budget vs actual a month before the settlement's month plans no mortgage and no transfers (no reserve top-up, ETFs or extra repayment): there was nothing to repay, the reserve only opens at settlement, and what was left went toward the purchase. This is worked out each time a month's plan is read, not stored, so it also corrects months you marked complete before you could record the settlement (a settlement can't be dated in the future). What those months kept stays as it was underneath; if the settlement is taken away, they plan the repayment again.
 
+**The settlement's own month** (D88). A bank's first repayment usually falls a month after settlement, and the loan schedule counts it that way (month 1 is the month after). So budget vs actual plans no repayment and no extra repayment in the settlement's month either; its reserve top-up and ETFs are still the money order's, so the repayment you didn't make shows as planned cash left after transfers, which is where that money really stays.
+
 The estimates are kept, not thrown away: shown again (Settings › Data and backups › Show it), the page still works as a what-if, but nothing else reads it any more. "Settlement hasn't happened" takes the settlement away and everything goes back to the estimates, which is how you can try the switch and undo it.
 
 ## The loan schedule and the redraw what-if
