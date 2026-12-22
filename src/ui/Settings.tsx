@@ -38,6 +38,8 @@ export interface DataProps {
   importing: ImportProps | null
   /** The settlement and the Purchase page (step 11); null when budget.json couldn't be read. */
   settlement?: SettlementRowsProps | null
+  /** The ING exports folder (step 18, D126): its path, a problem reading or making it, and Open folder. */
+  exports?: { folder: string; problem: string | null; onOpen: () => void }
 }
 
 export interface DevProps {
@@ -113,6 +115,7 @@ function DataCard({
   onBackupDays,
   importing,
   settlement = null,
+  exports,
   devCopy,
 }: DataProps & { devCopy: boolean }) {
   return (
@@ -128,6 +131,22 @@ function DataCard({
             Open folder
           </button>
         </div>
+        {exports && (
+          <div className="row">
+            <div className="field">
+              <span className="label">ING exports folder</span>
+              <span className="path mono">{exports.folder}</span>
+              {exports.problem ? (
+                <span className="problem">RJPACC can't use this folder: {exports.problem}.</span>
+              ) : (
+                <span className="sub">Save ING's CSV exports here: RJPACC offers each one, and moves it to the Imported folder once its rows are in.</span>
+              )}
+            </div>
+            <button type="button" className="btn outline" onClick={exports.onOpen}>
+              Open folder
+            </button>
+          </div>
+        )}
         {settings ? (
           <>
             <div className="row">

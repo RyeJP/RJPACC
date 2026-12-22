@@ -75,6 +75,8 @@ import {
 import type { BudgetFile, TransactionsFile } from '../data/types'
 import { runBudget, type BudgetFigures } from '../engine'
 import { BackupBanner } from './BackupBanner'
+import { ExportBanner } from './ExportBanner'
+import type { ExportOutcome, OfferedExport } from './ImportIng'
 import { Bills } from './Bills'
 import { Budget, type BudgetEdits } from './Budget'
 import { Loan, type LoanEdits } from './Loan'
@@ -134,6 +136,12 @@ export function App({
   const [onDisk, setOnDisk] = useState<number[] | null>(listedYears ?? null)
   // The words passed over on Tracking's "New rule?" card (Skip), until RJPACC closes.
   const [skipped, setSkipped] = useState<string[]>([])
+  // The ING exports folder (step 18, D121–D126): the exports waiting there, those
+  // passed over with Not now (until RJPACC closes), and the one being previewed.
+  const exportsFolder = useExports(store)
+  const [exportsNotNow, setExportsNotNow] = useState<string[]>([])
+  const [offered, setOffered] = useState<OfferedExport | null>(null)
+  const offers = useRef(0)
   useToday()
 
   const today = pretend ?? localDate()
@@ -521,6 +529,45 @@ export function App({
     onSaveBalance: (id, fields) => update((b, now) => (id ? changeSuperBalance(b, id, fields, today, now) : addSuperBalance(b, fields, today, now))),
     onRemoveBalance: (id) => void update((b, now) => removeSuperBalance(b, id, now)),
   }
+  // The ING exports folder (step 18): Import reads the oldest waiting and opens its preview on Tracking;
+  // once its rows are in, or there's nothing new in it, it's moved into Imported (D124).
+  const newExports = exportsFolder.waiting.filter((n) => !exportsNotNow.includes(n))
+  // A name passed over is forgotten once it's gone from the folder, so a new file saved under it later is offered.
+  useEffect(() => {
+    setExportsNotNow((was) => {
+      const still = was.filter((n) => exportsFolder.waiting.includes(n))
+      return still.length === was.length ? was : still
+    })
+  }, [exportsFolder.waiting])
+  const importExport = async () => {
+    const name = newExports[0]
+    if (!name) return
+    try {
+      const text = await store.exports.read(name)
+      setOffered({ name, text, n: ++offers.current })
+      setCurrent('tracking')
+    } catch (e) {
+      setNotice(`RJPACC couldn't read ${name} from the ING exports folder: ${String(e instanceof Error ? e.message : e)}.`)
+      exportsFolder.refresh()
+    }
+  }
+  const offeredDone = (outcome: ExportOutcome) => {
+    const name = offered?.name
+    setOffered(null)
+    if (!name || outcome === 'closed') return
+    if (outcome === 'unreadable') {
+      // Set aside, so it doesn't stand in front of the exports after it (D125).
+      setExportsNotNow((n) => [...n, name])
+      setNotice(`${name} in the ING exports folder isn't an ING export, so RJPACC won't offer it again until it next opens: move or delete it in the folder.`)
+      return
+    }
+    const what = outcome === 'imported' ? `${name}'s rows are in` : `Everything in ${name} was in RJPACC already`
+    store.exports
+      .fileAway(name)
+      .catch((e) => setNotice(`${what}, but it couldn't be moved to the Imported folder: ${String(e instanceof Error ? e.message : e)}. Move or delete it in the folder.`))
+      .finally(exportsFolder.refresh)
+  }
+  const openExportsFolder = () => void store.exports.open().catch((e) => setNotice(String(e instanceof Error ? e.message : e)))
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -627,6 +674,15 @@ export function App({
             onNotNow={() => setNotNow(true)}
           />
         )}
+        {budget && offered === null && newExports.length > 0 && (
+          <ExportBanner
+            names={newExports}
+            folder={store.exports.folder}
+            onImport={() => void importExport()}
+            onOpenFolder={openExportsFolder}
+            onNotNow={() => setExportsNotNow((n) => [...n, ...newExports])}
+          />
+        )}
         {figures?.ok === false && (
           <section className="banner" role="alert">
             <div className="banner-text">
@@ -665,7 +721,17 @@ export function App({
         ) : page.id === 'budget' && budget && figures?.ok ? (
           <Budget budget={budget} figures={figures.figures} view={view} edits={edits} />
         ) : page.id === 'tracking' && budget ? (
-          <Tracking budget={budget} years={openYears} today={today} view={view} skipped={skipped} edits={trackingEdits} />
+          <Tracking
+            budget={budget}
+            years={openYears}
+            today={today}
+            view={view}
+            skipped={skipped}
+            edits={trackingEdits}
+            offered={offered}
+            onOfferedDone={offeredDone}
+            onOpenExportsFolder={openExportsFolder}
+          />
         ) : page.id === 'bills' && budget ? (
           <Bills budget={budget} view={view} today={today} edits={edits} onGoToBudget={() => setCurrent('budget')} />
         ) : page.id === 'settings' ? (
@@ -681,6 +747,7 @@ export function App({
               onBackedUp: backedUp,
               onBackupDays: backupDays,
               importing: budget ? { empty: isEmpty(budget), onImport: importBudget } : null,
+              exports: { folder: store.exports.folder, problem: exportsFolder.problem, onOpen: openExportsFolder },
               settlement:
                 budget && figures?.ok
                   ? {
@@ -744,6 +811,42 @@ function useToday(): void {
       document.removeEventListener('visibilitychange', again)
     }
   }, [])
+}
+
+/**
+ * The exports waiting in the ING exports folder (step 18, D123): listed when
+ * RJPACC opens, whenever its window comes back into view (a file saved from
+ * the browser shows when you switch back), and after one is moved. A folder
+ * that can't be read or made gives none, with the problem for Settings.
+ */
+function useExports(store: Store): { waiting: string[]; problem: string | null; refresh: () => void } {
+  const [waiting, setWaiting] = useState<string[]>([])
+  const [problem, setProblem] = useState<string | null>(null)
+  const refresh = useMemo(
+    () => () =>
+      void store.exports.list().then(
+        (names) => {
+          setWaiting((was) => (was.length === names.length && was.every((n, i) => n === names[i]) ? was : names))
+          setProblem(null)
+        },
+        (e) => {
+          setWaiting([])
+          setProblem(String(e instanceof Error ? e.message : e))
+        },
+      ),
+    [store],
+  )
+  useEffect(() => {
+    refresh()
+    const again = () => document.visibilityState === 'visible' && refresh()
+    window.addEventListener('focus', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      window.removeEventListener('focus', again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [refresh])
+  return { waiting, problem, refresh }
 }
 
 /** No change to the years: a rule's change, after which the sorting is worked out again. */

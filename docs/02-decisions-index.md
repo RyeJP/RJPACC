@@ -126,6 +126,12 @@
 | D118 | The maths, month by month from the schedule's start: interest = rate ÷ 12 × max(0, what's owed − the offset… | [§34](02-discovery-log.md) |
 | D119 | "What if I add to the offset?": one box, Add each month (from next month; month 2 before settlement), blank… | [§34](02-discovery-log.md) |
 | D120 | Elsewhere: Money order's reserve card says it's kept in the offset account. Net worth doesn't change (the… | [§34](02-discovery-log.md) |
+| D121 | ING exports can be saved in a drop folder, `C:\RJP_Documents\ING exports`: on Windows' own drive (RJPACC asks… | [§36](02-discovery-log.md) |
+| D122 | An export waiting is a `.csv` directly in the folder: not one in Imported or another folder inside it, not an… | [§36](02-discovery-log.md) |
+| D123 | RJPACC looks in the folder when it opens and whenever its window comes back into view. Waiting exports show a… | [§36](02-discovery-log.md) |
+| D124 | An export moves into `Imported` once its rows are saved, or when there's nothing new in it (the preview's… | [§36](02-discovery-log.md) |
+| D125 | A file in the folder that isn't an ING export stays where it is: its preview says so, with Open folder in… | [§36](02-discovery-log.md) |
+| D126 | Settings › Data and backups has an "ING exports folder" row: the path, what to save there, and Open folder;… | [§36](02-discovery-log.md) |
 
 ## Log sections
 
@@ -166,3 +172,4 @@
 | 33 | Fix round: the second scroll bar | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 34 | Step 17, the offset account | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 35 | Release 1.1.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 36 | Step 18, ING exports from a folder | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

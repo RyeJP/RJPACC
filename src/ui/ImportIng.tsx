@@ -9,7 +9,12 @@
 //
 // Since step 7 the preview says how many the sorting rules and the fee pairs
 // will sort (D62, D64), and shows the rows as they'll be sorted.
-import { useMemo, useRef, useState } from 'react'
+//
+// Since step 18 (D123, D124) a file can also come from the ING exports folder
+// (C:\RJP_Documents\ING exports), offered by the banner: the same preview,
+// and the file is moved into the folder's Imported once its rows are in, or
+// when there's nothing new in it ("Move to Imported").
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { planImport, readIngExport, type IngRead } from '../data/ing-csv'
 import { sortNew } from '../data/rules'
 import { PAIR, type Account, type BudgetFile, type Transaction } from '../data/types'
@@ -31,15 +36,46 @@ export interface ImportIngProps {
   onImport: (added: Transaction[]) => Promise<boolean>
   /** Says what was added, under the table; `newest` is the latest date added, so Tracking can show its month. */
   onDone: (message: string, newest: string | null) => void
+  /** A file from the ING exports folder to preview (step 18); a new `n` opens it again. */
+  offered?: OfferedExport | null
+  /** The offered file is done with (ExportOutcome). */
+  onOfferedDone?: (outcome: ExportOutcome) => void
+  /** Opens the ING exports folder, for a file there that isn't an export. */
+  onOpenExportsFolder?: () => void
+}
+
+/**
+ * What became of a file offered from the folder: its rows imported and saved;
+ * nothing new in it ("Move to Imported"); not an ING export (closed with the
+ * problem showing); or the preview closed, or its rows not saved, so it stays.
+ */
+export type ExportOutcome = 'imported' | 'nothing-new' | 'unreadable' | 'closed'
+
+/** A file from the ING exports folder: its name and text; `n` tells one offer from the next. */
+export interface OfferedExport {
+  name: string
+  text: string
+  n: number
 }
 
 /** The file chosen, read; `n` counts the files chosen, so each gets a dialog of its own. */
-type Shown = { name: string; read: IngRead; n: number }
+type Shown = { name: string; read: IngRead; n: number; fromFolder: boolean }
 
-export function ImportIng({ accounts, existing, budget, trackingStart, onAddAccount, onImport, onDone }: ImportIngProps) {
+export function ImportIng({ accounts, existing, budget, trackingStart, onAddAccount, onImport, onDone, offered = null, onOfferedDone, onOpenExportsFolder }: ImportIngProps) {
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState<Shown | null>(null)
   const count = useRef(0)
+
+  // A file offered from the folder opens its preview.
+  const offeredN = offered?.n
+  useEffect(() => {
+    if (offered) setShown({ name: offered.name, read: readIngExport(offered.text), n: ++count.current, fromFolder: true })
+    // Only a new offer (its `n`) opens it again, not each draw.
+  }, [offeredN])
+  const finish = (outcome: ExportOutcome) => {
+    if (shown?.fromFolder) onOfferedDone?.(outcome === 'closed' && !shown.read.ok ? 'unreadable' : outcome)
+    setShown(null)
+  }
 
   const choose = () => {
     if (!input.current) return
@@ -52,10 +88,10 @@ export function ImportIng({ accounts, existing, budget, trackingStart, onAddAcco
     try {
       text = await file.text()
     } catch (e) {
-      setShown({ name: file.name, read: { ok: false, problem: `RJPACC couldn't read this file (${String(e instanceof Error ? e.message : e)})` }, n: ++count.current })
+      setShown({ name: file.name, read: { ok: false, problem: `RJPACC couldn't read this file (${String(e instanceof Error ? e.message : e)})` }, n: ++count.current, fromFolder: false })
       return
     }
-    setShown({ name: file.name, read: readIngExport(text), n: ++count.current })
+    setShown({ name: file.name, read: readIngExport(text), n: ++count.current, fromFolder: false })
   }
 
   return (
@@ -83,12 +119,15 @@ export function ImportIng({ accounts, existing, budget, trackingStart, onAddAcco
           trackingStart={trackingStart}
           onAddAccount={onAddAccount}
           onImport={onImport}
-          onDone={(message, newest) => {
-            setShown(null)
+          onDone={(message, newest, saved) => {
+            // Rows not saved yet stay in memory only: the file stays in the folder, to be offered again.
+            finish(saved ? 'imported' : 'closed')
             onDone(message, newest)
           }}
           onChooseAgain={choose}
-          onClose={() => setShown(null)}
+          onNothingNew={() => finish('nothing-new')}
+          onOpenFolder={onOpenExportsFolder}
+          onClose={() => finish('closed')}
         />
       )}
     </>
@@ -105,8 +144,12 @@ function ImportDialog({
   onImport,
   onDone,
   onChooseAgain,
+  onNothingNew,
+  onOpenFolder,
   onClose,
 }: {
+  onNothingNew: () => void
+  onOpenFolder?: () => void
   shown: Shown
   accounts: Account[]
   existing: Transaction[]
@@ -114,7 +157,7 @@ function ImportDialog({
   trackingStart: string
   onAddAccount: () => void
   onImport: (added: Transaction[]) => Promise<boolean>
-  onDone: (message: string, newest: string | null) => void
+  onDone: (message: string, newest: string | null, saved: boolean) => void
   onChooseAgain: () => void
   onClose: () => void
 }) {
@@ -146,7 +189,7 @@ function ImportDialog({
     try {
       const saved = await onImport(plan.toAdd)
       const what = `Added ${n} ${n === 1 ? 'transaction' : 'transactions'} from ${name} into ${account.name}`
-      onDone(saved ? `${what}.` : `${what}, but they're not saved yet: see the message at the top.`, plan.toAdd.at(-1)?.date ?? null)
+      onDone(saved ? `${what}.` : `${what}, but they're not saved yet: see the message at the top.`, plan.toAdd.at(-1)?.date ?? null, saved)
     } catch (e) {
       setFailed(`Nothing was added: ${String(e instanceof Error ? e.message : e)}.`)
       setBusy(false)
@@ -160,21 +203,42 @@ function ImportDialog({
       wide
       foot={
         <>
-          <p className="sub">{!plan ? 'Nothing has changed.' : n === 0 ? 'Everything in this file is in RJPACC already.' : 'Nothing is added until you press Add.'}</p>
+          <p className="sub">
+            {!plan
+              ? shown.fromFolder && !read.ok
+                ? 'Nothing has changed; the file stays in the ING exports folder.'
+                : 'Nothing has changed.'
+              : n === 0
+                ? 'Everything in this file is in RJPACC already.'
+                : 'Nothing is added until you press Add.'}
+          </p>
           <div className="buttons">
             <button type="button" className="btn outline" onClick={onClose} disabled={busy}>
               Cancel
             </button>
             {!read.ok ? (
-              <button type="button" className="btn main" onClick={onChooseAgain}>
-                Choose another file
-              </button>
+              shown.fromFolder ? (
+                onOpenFolder && (
+                  <button type="button" className="btn main" onClick={onOpenFolder}>
+                    Open folder
+                  </button>
+                )
+              ) : (
+                <button type="button" className="btn main" onClick={onChooseAgain}>
+                  Choose another file
+                </button>
+              )
             ) : (
-              plan && (
+              plan &&
+              (shown.fromFolder && n === 0 ? (
+                <button type="button" className="btn main" onClick={onNothingNew}>
+                  Move to Imported
+                </button>
+              ) : (
                 <button type="button" className="btn main" onClick={() => void add()} disabled={busy || n === 0}>
                   {n === 0 ? 'Nothing new to add' : `Add ${n} ${n === 1 ? 'transaction' : 'transactions'}`}
                 </button>
-              )
+              ))
             )}
           </div>
         </>

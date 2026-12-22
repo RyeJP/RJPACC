@@ -28,6 +28,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 15b | Superannuation: tracking and projections; added 2026-12-21 (D81), built 2026-12-22 (D104–D110) | 5, 6 |
 | 16 | Installer and first release; built 2026-12-22 (D111–D113), release 1.0.0 | n/a |
 | 17 | The offset account; added and built 2026-12-22 (D115–D120) | 4 |
+| 18 | ING exports from a folder; added and built 2026-12-22 (D121–D126) | 2 |
 
 ## Step 0a: The look (high)
 
@@ -168,6 +169,13 @@ Added 2026-12-22 after release 1.0.0, at Riley's request (log §34): "The loan b
 - **Tested:** with no offset, exactly the Schedule's columns B to D in both made-up workbooks; months with an offset worked by hand; the offset on a day from typed balances, the reserve and the plan; the balances' checks; the screens.
 - **Riley tries:** the switch; the offset before settlement and its what-if; after settlement, typed balances and the interest against the lender's statement.
 - **Built 2026-12-22** (log §34): `src\engine\offset.ts`, `src\data\offset.ts`, `src\ui\LoanOffset.tsx`, `OffsetChart.tsx`, `OffsetBalanceDialog.tsx`, and changes to the Loan page, its chart, Settings and Money order. The loan's kind a setting (D115); balances typed (D116); the offset on a day (D117); the maths and the page (D118); the what-if (D119); elsewhere (D120). Released as 1.1.0.
+
+## Step 18: ING exports from a folder (medium)
+
+Added 2026-12-22 at Riley's request (log §36): "make the ING import quicker, create a folder "RJP_Documents" In C drive. That way if it's installed on another PC it still works."
+- **Tested:** the folder's names, listing and moving in Rust; the banner, Import, Move to Imported, a file that isn't an export, rows not saved, Not now and coming back to the window on screen (happy-dom); the whole round in the real window, a debug build with the folder in Claude's scratchpad.
+- **Riley tries:** saving an export in the folder, importing it from the banner, and a repeated export.
+- **Built 2026-12-22** (log §36): `src-tauri\src\exports.rs`, `src\ui\ExportBanner.tsx`, and changes to the store, the import dialog, Tracking, App and Settings. The folder (D121); what counts (D122); the banner (D123); filing away (D124); names only, and a file that isn't an export (D125); Settings (D126). Released as 1.2.0.
 
 ## After the first version
 

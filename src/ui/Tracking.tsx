@@ -18,7 +18,7 @@ import { RowButton } from './Budget'
 import { BudgetVsActual } from './BudgetVsActual'
 import { addMonths, dayMonth, monthName, showDate } from './dates'
 import { Dialog } from './Dialog'
-import { ImportIng } from './ImportIng'
+import { ImportIng, type ExportOutcome, type OfferedExport } from './ImportIng'
 import { centsText } from './money'
 import { NewRule } from './NewRule'
 import { WhatChip } from './WhatChip'
@@ -56,6 +56,9 @@ export function Tracking({
   view,
   skipped = [],
   edits,
+  offered = null,
+  onOfferedDone,
+  onOpenExportsFolder,
 }: {
   budget: BudgetFile
   years: Years
@@ -64,6 +67,10 @@ export function Tracking({
   /** The words passed over on the "New rule?" card (normalWords). */
   skipped?: string[]
   edits: TrackingEdits
+  /** A file from the ING exports folder to preview (step 18): the banner's Import. */
+  offered?: OfferedExport | null
+  onOfferedDone?: (outcome: ExportOutcome) => void
+  onOpenExportsFolder?: () => void
 }) {
   const start = budget.settings.trackingStart
   const kept = allTransactions(years)
@@ -126,6 +133,9 @@ export function Tracking({
               if (newest && newest >= start) setMonth(monthOf(newest))
               say(message)
             }}
+            offered={offered}
+            onOfferedDone={onOfferedDone}
+            onOpenExportsFolder={onOpenExportsFolder}
           />
         </div>
       </div>

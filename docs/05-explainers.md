@@ -49,6 +49,7 @@ What's particular to this project, in plain words.
 - [ETF projections, and ETFs first or loan first](#etf-projections-and-etfs-first-or-loan-first)
 - [Super: the guarantee, the contributions tax, and today's dollars](#super-the-guarantee-the-contributions-tax-and-todays-dollars)
 - [How an offset saves interest](#how-an-offset-saves-interest)
+- [The ING exports folder](#the-ing-exports-folder)
 - [Installing RJPACC, and its versions](#installing-rjpacc-and-its-versions)
 <!-- /contents -->
 
@@ -470,6 +471,27 @@ Added 2026-12-22 for step 17 (log §34).
 **How RJPACC works it out** (D118). Month by month, as the spreadsheet's schedule: each month's interest on what's owed less the offset at the month's start, then the repayment. Months gone by use the offset as you recorded it: your typed balances, or before the first one the reserve's ledger (the reserve is part of the offset). Months to come keep today's offset, plus whatever "What if I add to the offset?" adds. Your bank works interest out *daily* on each day's balance and charges it monthly, so a balance that rises mid-month saves a bit more than RJPACC counts, and one that dips saves a bit less. That's why the page calls it an estimate, and the bank's statement is the true figure. Comparing the two now and then is a good check (a to-do once the loan settles).
 
 **Typing balances.** RJPACC can't read a Macquarie export (it reads ING's), so you type the offset's balance from the bank's app now and then, as with super. Each one is counted from its day until the next. Monthly is plenty: the closer together they are, the closer the estimate.
+
+## The ING exports folder
+
+Added 2026-12-22 for step 18 (log §36).
+
+**What it's for.** Instead of finding each export in a file chooser, save it in `C:\RJP_Documents\ING exports`. RJPACC looks there when it opens, and again whenever you switch back to its window, so the usual routine is: download the export from ING's website into that folder, click back to RJPACC, press **Import** on the blue card, check the preview, press **Add**. Once the rows are saved, RJPACC moves the file into `ING exports\Imported`, so the folder itself only ever holds what's new.
+
+**Why `C:\RJP_Documents`.** It's on Windows' own drive (RJPACC asks Windows which that is; it's C: on almost every PC), outside any one user's folders and outside OneDrive, so the same installer finds it on another PC. RJPACC makes the folder the first time it looks, so there's nothing to set up. Your budget itself stays in `Documents\RJPACC`, where your USB backups point; only exports go in this folder.
+
+**Getting the browser to save there.** Browsers save to Downloads unless told otherwise. Two ways, in Edge or Chrome:
+1. *Ask each time:* Settings › Downloads › turn on "Ask me what to do with each download" (Edge) or "Ask where to save each file before downloading" (Chrome). Each download then asks where; pick `C:\RJP_Documents\ING exports` once and the browser remembers it next time.
+2. *Always there:* Settings › Downloads › Location › Change, and choose the folder. Simplest, but then everything you download goes there; RJPACC only offers `.csv` files, but other downloads would pile up beside them.
+Or leave the browser alone and drag the file from Downloads into the folder (Settings › Data and backups › Open folder beside "ING exports folder" opens it).
+
+**What it ignores.** Only `.csv` files directly in the folder count. Not files in `Imported` or any other folder inside it, not a file still downloading (browsers write an empty placeholder first), not hidden files, and not the `~$…` file Excel leaves beside a CSV it has open. A `.csv` that isn't an ING export (one from another bank, say) is left where it is: RJPACC says so once and stops offering it until it next opens, so it never stands in front of the ones after it.
+
+**Nothing new in it.** Downloading an overlapping or repeated export is harmless (D31): the preview says everything's already in, and **Move to Imported** clears it from the folder.
+
+**Undo.** Tracking's "Undo this import" takes the rows back out but leaves the file in `Imported`. To import it again, move it back into `ING exports` (or pick it with Import ING CSV).
+
+**The dev copy** watches its own folder, `C:\RJP_Documents\ING exports (dev copy)`, so trying something in the dev copy never takes the installed RJPACC's files.
 
 ## Installing RJPACC, and its versions
 

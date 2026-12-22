@@ -20,11 +20,32 @@ export interface Store {
   years(): Promise<number[]>
   /** Opens the folder in Explorer. */
   openFolder(): Promise<void>
+  /** The ING exports folder (step 18). */
+  exports: ExportsFolder
 }
 
-/** The app's store: the data folder, through the Rust side. */
+/**
+ * The ING exports folder (step 18, D121–D126): C:\RJP_Documents\ING exports
+ * in the app (src-tauri/src/exports.rs), where an export saved is offered,
+ * and moved into its Imported folder once its rows are in. Exports are named
+ * by their plain file names only.
+ */
+export interface ExportsFolder {
+  /** Its full path, shown in Settings and the banner. */
+  folder: string
+  /** The exports waiting there, oldest first. */
+  list(): Promise<string[]>
+  /** An export's text. */
+  read(name: string): Promise<string>
+  /** Moves an export into Imported; resolves to its name there. */
+  fileAway(name: string): Promise<string>
+  /** Opens the folder in Explorer. */
+  open(): Promise<void>
+}
+
+/** The app's store: the data folder and the exports folder, through the Rust side. */
 export async function appStore(): Promise<Store> {
-  const [folder, dev] = await Promise.all([invoke<string>('data_folder'), invoke<boolean>('is_dev_copy')])
+  const [folder, dev, exportsFolder] = await Promise.all([invoke<string>('data_folder'), invoke<boolean>('is_dev_copy'), invoke<string>('exports_folder')])
   return {
     folder,
     dev,
@@ -32,11 +53,56 @@ export async function appStore(): Promise<Store> {
     write: (name, text) => invoke<void>('write_file', { name, text }),
     years: () => invoke<number[]>('transaction_years'),
     openFolder: () => invoke<void>('open_folder'),
+    exports: {
+      folder: exportsFolder,
+      list: () => invoke<string[]>('list_exports'),
+      read: (name) => invoke<string>('read_export', { name }),
+      fileAway: (name) => invoke<string>('file_export', { name }),
+      open: () => invoke<void>('open_exports_folder'),
+    },
   }
+}
+
+/** The exports folder in memory: for a plain browser and the tests. `waiting` is the folder, oldest first; `imported` its Imported folder. */
+export interface MemoryExports extends ExportsFolder {
+  waiting: Map<string, string>
+  imported: Map<string, string>
+  opened: number
+}
+
+export function memoryExports(files: Record<string, string> = {}, folder = '(browser preview: no real exports folder)'): MemoryExports {
+  const exp: MemoryExports = {
+    folder,
+    waiting: new Map(Object.entries(files)),
+    imported: new Map(),
+    opened: 0,
+    async list() {
+      return [...exp.waiting.keys()]
+    },
+    async read(name) {
+      const text = exp.waiting.get(name)
+      if (text === undefined) throw new Error(`${name} isn't in the ING exports folder`)
+      return text
+    },
+    async fileAway(name) {
+      const text = await exp.read(name)
+      const stem = name.slice(0, -4)
+      let target = name
+      for (let n = 2; exp.imported.has(target); n++) target = `${stem} (${n})${name.slice(-4)}`
+      exp.waiting.delete(name)
+      exp.imported.set(target, text)
+      return target
+    },
+    async open() {
+      exp.opened++
+    },
+  }
+  return exp
 }
 
 export interface MemoryStore extends Store {
   files: Map<string, string>
+  exports: MemoryExports
   /** Makes the next write fail with this message (the tests' stand-in for a full disk). */
   failNextWrite(message: string): void
   /** How many times the folder was opened. */
@@ -52,6 +118,7 @@ export function memoryStore(files: Record<string, string> = {}, folder = '(brows
     folder,
     dev: true,
     files: new Map(Object.entries(files)),
+    exports: memoryExports(),
     opened: 0,
     writes: [],
     failNextWrite(message) {
