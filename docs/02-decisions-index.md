@@ -165,3 +165,4 @@
 | 32 | Fix round: boxes from the left, no "…" | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 33 | Fix round: the second scroll bar | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 34 | Step 17, the offset account | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 35 | Release 1.1.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
