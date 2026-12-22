@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Importing the workbook on screen (step 4; D49–D51): Settings › Data and
-// backups › Import workbook…, the preview, Import, replacing a budget that
+// backups › Import workbook, the preview, Import, replacing a budget that
 // isn't empty (the old one kept as budget.before-import.json), Cancel, a file
 // that isn't the workbook, and This month's hint while the budget is empty.
 // The made-up workbook stands in for Riley's; files are kept in memory.
@@ -86,7 +86,7 @@ describe('This month, while the budget is empty', () => {
     expect(host.textContent).toContain('Start by importing your workbook')
     await click(button('Go to Settings'))
     expect(host.querySelector('h1')?.textContent).toBe('Settings')
-    expect(button('Import workbook…')).toBeTruthy()
+    expect(button('Import workbook')).toBeTruthy()
   })
 
   it("doesn't once there's a budget", async () => {

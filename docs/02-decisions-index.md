@@ -119,6 +119,7 @@
 | D111 | The first release is 1.0.0. Versions go major.minor.patch: a fix to something already there goes up the last… | [§31](02-discovery-log.md) |
 | D112 | The installed RJPACC starts empty, in its own `Documents\RJPACC`: Riley imports the real workbook and the ING… | [§31](02-discovery-log.md) |
 | D113 | Claude's proposals, agreed with the plan: Settings › Data and backups ends with which RJPACC this is, "RJPACC… | [§31](02-discovery-log.md) |
+| D114 | Every box reads from the left, amounts included (they had read from the right since step 5), also the boxes… | [§32](02-discovery-log.md) |
 
 ## Log sections
 
@@ -155,3 +156,4 @@
 | 29 | Step 15, ETF projections | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 30 | Step 15b, superannuation | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 31 | Step 16, the installer and release 1.0.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 32 | Fix round: boxes from the left, no "…" | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

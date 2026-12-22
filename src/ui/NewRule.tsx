@@ -2,7 +2,7 @@
 // draws it: a tinted card above the transactions, offering a rule from the
 // newest Not sorted one shown. Its words start as the description's merchant
 // part (D65), and can be changed; what it sorts as starts as what was last
-// chosen by hand for descriptions starting so, or Choose…. Make the rule sorts
+// chosen by hand for descriptions starting so, or Choose. Make the rule sorts
 // this one and every other Not sorted match (D62); Skip passes over the words
 // until RJPACC closes.
 import { useState } from 'react'
@@ -25,7 +25,7 @@ export interface NewRuleProps {
   onMade: (message: string) => void
 }
 
-/** The select box's value for what was last chosen by hand, or "" for Choose…. */
+/** The select box's value for what was last chosen by hand, or "" for Choose. */
 function startingWhat(years: Years, words: string): string {
   const last = lastHandChoice(allTransactions(years), words)
   if (!last) return ''

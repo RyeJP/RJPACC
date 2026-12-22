@@ -407,7 +407,8 @@ h1 {
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 16px; }
 .form .wide { grid-column: 1 / -1; }
 .form .input, .figure-grid .input { align-self: stretch; width: 100%; }
-.input.amount { text-align: right; font-variant-numeric: tabular-nums; }
+/* Amounts start at the left like every other box (Riley, 2026-12-22); digits keep one width. */
+.input.amount { text-align: left; font-variant-numeric: tabular-nums; }
 .input::placeholder { color: var(--muted); }
 select.input { cursor: pointer; }
 .confirm { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }

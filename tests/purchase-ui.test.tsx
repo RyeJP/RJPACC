@@ -2,7 +2,7 @@
 // The Purchase page and the settlement switch (step 11; D6, D18, D20,
 // D77–D80), on the made-up workbook's budget: the page shows the Purchase
 // sheet's figures as Excel stored them; changing an estimate moves the check;
-// "Settlement has happened…" asks for what happened, starting from the
+// "Settlement has happened" asks for what happened, starting from the
 // estimates, and the page leaves the menu; Money order then shows the
 // settlement; Settings shows the page again, hides it, changes the settlement
 // and takes it away. Files are kept in memory; "today" is the dev copy's
@@ -199,7 +199,7 @@ describe('Settlement has happened (D18, D78)', () => {
     const b = madeUp()
     const est = runBudget(toInputs(b)).purchase
     await show(b)
-    await click(button('Settlement has happened…'))
+    await click(button('Settlement has happened'))
     expect(dialog()!.querySelector('h2')!.textContent).toBe('Settlement has happened')
     expect(field('settlement-date').value).toBe(TODAY)
     expect(field('settlement-loan').value).toBe(amountText(Math.round(est.loan * 100) / 100))
@@ -221,7 +221,7 @@ describe('Settlement has happened (D18, D78)', () => {
 
   it('says what is wrong by its box, and saves nothing', async () => {
     await show()
-    await click(button('Settlement has happened…'))
+    await click(button('Settlement has happened'))
     type(field('settlement-date'), '2027-05-11')
     await click(button('Save', dialog()!))
     expect(text(field('settlement-date').parentElement!)).toContain('Not after today: record settlement once it has happened.')
@@ -243,7 +243,7 @@ describe('Settlement has happened (D18, D78)', () => {
 
   it('Save records it; the page leaves the menu, and Money order shows the settlement', async () => {
     await show()
-    await click(button('Settlement has happened…'))
+    await click(button('Settlement has happened'))
     type(field('settlement-date'), SETTLED.date)
     type(field('settlement-loan'), '455000')
     type(field('settlement-cash'), '12500.50')
@@ -272,7 +272,7 @@ describe('Settlement has happened (D18, D78)', () => {
   it('opened again on a rate from the workbook, Save keeps it exactly', async () => {
     const b = madeUp()
     await show({ ...b, purchase: { ...b.purchase, rate: 7 / 120 } })
-    await click(button('Settlement has happened…'))
+    await click(button('Settlement has happened'))
     await click(button('Save', dialog()!))
     expect(saved().purchase.settlement!.rate).toBe(7 / 120)
   })
@@ -304,7 +304,7 @@ describe('Settings › Data and backups (D79)', () => {
 
     await click(button('Purchase', host.querySelector('nav')!))
     expect(text(host.querySelector('.note')!)).toContain('Settled on 14 Feb 2027. RJPACC now counts with the settlement')
-    expect(hasButton('Settlement has happened…')).toBe(false)
+    expect(hasButton('Settlement has happened')).toBe(false)
     type(field('purchase-price'), '540000')
     await leave(field('purchase-price'))
     expect(saved().purchase.price).toBe(540000)

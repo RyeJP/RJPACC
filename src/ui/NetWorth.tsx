@@ -280,7 +280,7 @@ function NetWorthOffer({ onBringIn, onDecline }: { onBringIn: (n: NetWorthInputs
       </div>
       <div className="buttons">
         <button type="button" className="btn main" onClick={choose}>
-          Choose the workbook…
+          Choose the workbook
         </button>
         <button type="button" className="btn outline" onClick={onDecline}>
           No thanks

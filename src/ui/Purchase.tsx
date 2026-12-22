@@ -5,7 +5,7 @@
 // the engine's (runBudget's purchase, tested against Excel); a blank box stays
 // blank, and makes the check say "Check inputs", as the workbook's does.
 //
-// "Settlement has happened…" records what actually happened
+// "Settlement has happened" records what actually happened
 // (SettlementDialog.tsx); the page then leaves the side menu (D77). Shown
 // again from Settings, it keeps working as a what-if, with a note that RJPACC
 // counts with the settlement's figures (D79).
@@ -87,7 +87,7 @@ export function Purchase({ budget, figures, today, edits }: PurchaseProps) {
         <p className="sub">The home purchase, as the spreadsheet's Purchase sheet: change any figure and the checks follow.</p>
         {!settled && (
           <button type="button" className="btn main" onClick={() => setSettling(true)}>
-            Settlement has happened…
+            Settlement has happened
           </button>
         )}
       </div>

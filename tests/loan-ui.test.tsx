@@ -133,7 +133,7 @@ describe('Loan and what-ifs, before settlement', () => {
     expect(look).toContain(`Debt at the end of month ${wb.input('Redraw!B14')} $${money(wb.figure('Redraw!B23'))}`)
     expect(look).toContain(`Redraw left then $${money(wb.figure('Redraw!B24'))}`)
     // Imported with the workbook: no offer.
-    expect(hasButton('Choose the workbook…')).toBe(false)
+    expect(hasButton('Choose the workbook')).toBe(false)
   })
 
   it('the Ready workbook: a later balance, the lender\'s minimum and months left (D86)', async () => {
@@ -282,7 +282,7 @@ describe("the workbook's Redraw figures, offered once (D49)", () => {
     expect(dialog()).toBeNull()
     expect(saved().loan).toMatchObject({ monthsLeft: 276, lenderMinimum: 3015, offered: true })
     expect(field('loan-months').value).toBe('276')
-    expect(hasButton('Choose the workbook…')).toBe(false)
+    expect(hasButton('Choose the workbook')).toBe(false)
   })
 
   it('a file that isn\'t the workbook is refused, and nothing changes', async () => {
@@ -299,7 +299,7 @@ describe("the workbook's Redraw figures, offered once (D49)", () => {
   it('"No thanks" answers it for good', async () => {
     await show(beforeStep12())
     await click(button('No thanks'))
-    expect(hasButton('Choose the workbook…')).toBe(false)
+    expect(hasButton('Choose the workbook')).toBe(false)
     expect(saved().loan.offered).toBe(true)
   })
 })

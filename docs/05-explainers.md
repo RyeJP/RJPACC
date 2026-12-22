@@ -362,7 +362,7 @@ An entry's date can be a **day** (15 Mar 2027) or a **whole month** (Mar 2027), 
 
 Before settlement, every figure that depends on the home loan comes from the **estimates** on the Purchase page (the workbook's Purchase sheet): the loan is the price less the deposit, the monthly repayment is worked out from that loan, the rate and the term (Excel's `PMT`, see "How a loan repayment is worked out"), and the cash left after the costs and the deposit becomes the emergency reserve's opening balance. Those are guesses until the day the purchase settles.
 
-"Settlement has happened…" replaces the guesses with what actually happened: the date, the loan's balance, the cash you kept, the rate and the bank's monthly repayment. RJPACC keeps one idea, the **loan in use** (`loanInUse` in `src\engine\purchase.ts`): the settlement's figures once there is one, the estimates before. Everything that needs the loan reads that, never the Purchase page directly:
+"Settlement has happened" replaces the guesses with what actually happened: the date, the loan's balance, the cash you kept, the rate and the bank's monthly repayment. RJPACC keeps one idea, the **loan in use** (`loanInUse` in `src\engine\purchase.ts`): the settlement's figures once there is one, the estimates before. Everything that needs the loan reads that, never the Purchase page directly:
 
 - the **mortgage** in each plan (so Left before transfers, the money order and the Emergency plan's total, which sets the reserve's target, D19), the Periods card, and budget vs actual's planned mortgage;
 - the **reserve's opening balance**, the first line of its ledger;

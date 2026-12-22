@@ -291,7 +291,7 @@ function AccountField({ accounts, value, onChange }: { accounts: Account[]; valu
  * What it is: Not sorted, a budget line (by group), Pay, Irregular income,
  * Mortgage (D66), ETF contribution and Extra repayment (D73), Not spending
  * (design §4). For a rule (step 7) there's no Not sorted: until one
- * is chosen, the value is "" and the box reads Choose….
+ * is chosen, the value is "" and the box reads Choose.
  */
 export function WhatField({
   value,
@@ -320,7 +320,7 @@ export function WhatField({
         {forRule ? (
           value === '' && (
             <option value="" disabled>
-              Choose…
+              Choose
             </option>
           )
         ) : (

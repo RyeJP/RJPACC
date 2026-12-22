@@ -65,7 +65,7 @@ export function ImportRow({ empty, onImport }: ImportProps) {
         )}
       </div>
       <button type="button" className="btn outline" onClick={choose}>
-        Import workbook…
+        Import workbook
       </button>
       <input
         ref={input}
