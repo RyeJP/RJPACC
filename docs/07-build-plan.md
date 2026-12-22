@@ -26,7 +26,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 14 | Net worth; built 2026-12-22 (D94–D99) | 5 |
 | 15 | ETF projections; built 2026-12-22 (D100–D103) | 6 |
 | 15b | Superannuation: tracking and projections; added 2026-12-21 (D81), built 2026-12-22 (D104–D110) | 5, 6 |
-| 16 | Installer and first release | n/a |
+| 16 | Installer and first release; built 2026-12-22 (D111–D113), release 1.0.0 | n/a |
 
 ## Step 0a: The look (high)
 
@@ -159,6 +159,7 @@ Added 2026-12-21 at Riley's request (D81, log §22): "We also need to add tracki
 
 Built with the `fja-release` skill: version, checks, the installer, recorded. Riley installs it, imports the real workbook and an ING export into the real data folder, and runs it alongside the spreadsheet until satisfied (D14).
 - **Riley tries:** installing, the first real import, the first USB backup.
+- **Built 2026-12-22** (log §31): release 1.0.0 (D111), `src-tauri\target\release\bundle\nsis\RJPACC_1.0.0_x64-setup.exe`, tagged `v1.0.0`. The installed RJPACC starts empty in `Documents\RJPACC`, the dev copy keeping its own figures (D112); Settings shows the version, and `tests\version.test.ts` keeps the three files' versions equal (D113).
 
 ## After the first version
 

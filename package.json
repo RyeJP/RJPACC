@@ -1,6 +1,6 @@
 {
   "name": "rjpacc",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "RJPACC: Riley's household budget and planning app.",
   "type": "module",

@@ -48,6 +48,7 @@ What's particular to this project, in plain words.
 - [Net worth and equity, and a chart that doesn't start at 0](#net-worth-and-equity-and-a-chart-that-doesnt-start-at-0)
 - [ETF projections, and ETFs first or loan first](#etf-projections-and-etfs-first-or-loan-first)
 - [Super: the guarantee, the contributions tax, and today's dollars](#super-the-guarantee-the-contributions-tax-and-todays-dollars)
+- [Installing RJPACC, and its versions](#installing-rjpacc-and-its-versions)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -452,3 +453,27 @@ Added 2026-12-22 for step 15b (log §30).
 **What isn't counted.** The *concessional cap* is a yearly limit on the employer's contributions and salary sacrifice together; amounts over it are taxed at your own rate. *Division 293* is an extra 15% on concessional contributions when income is high. Neither is in the projection, nor is drawing super down after you retire. They're on the list for later (`04-open-questions.md`).
 
 **Net worth's Super box.** Net worth keeps one Super figure for the household, as the spreadsheet did. When you add a month-end, it starts from the people's newest balances on the Super page added up, so you type each statement once. It does this only when that's newer than the row before and covers everyone who has super balances; otherwise it starts from the row before, like the other boxes.
+
+## Installing RJPACC, and its versions
+
+Added 2026-12-22 for step 16 (log §31).
+
+**What the installer is.** `npm run build` does three things: Vite bundles the screens into `dist\`; Rust compiles the shell in its *release* form (optimised, and without the debugging switches, so it can only ever use `Documents\RJPACC`, never the dev copy's folder or a test folder, D43); then **NSIS**, a long-standing free tool for making Windows setup programs, wraps the two into one file, `RJPACC_1.0.0_x64-setup.exe` ("x64" is the kind of processor it's for). It's 2 MB because it doesn't carry a browser: the window is drawn by WebView2, which is part of Windows 11.
+
+**What installing does.** It's set to install for your Windows user only, so it needs no administrator: the program goes in your own `AppData\Local\RJPACC` folder (`%LOCALAPPDATA%`, where per-user programs live) rather than `C:\Program Files`, and it adds RJPACC to the Start menu and to Settings › Apps › Installed apps, where it shows as version 1.0.0. Your data isn't in either place: RJPACC makes `Documents\RJPACC` the first time it opens.
+
+**SmartScreen.** Windows trusts a program more when it's *code-signed*: stamped with a certificate a company pays for each year, which proves who made it. RJPACC isn't (nor is FJAMNG), since it's only for you. So the first time, Windows may say it "protected your PC": click **More info**, then **Run anyway**. That's expected for your own unsigned program; it isn't a sign of anything wrong with it.
+
+**The two RJPACCs.** The installed one (blue icon, "RJPACC", `Documents\RJPACC`) and the dev copy (`npm run dev`; orange icon, "RJPACC (dev copy)", `Documents\RJPACC (dev copy)`) have different identifiers, so Windows keeps everything of theirs apart, and both can be open at once. Settings › Data and backups ends with which one you're looking at. Your real budget lives in the installed one from 1.0.0 on (D112); the dev copy's figures are for trying things.
+
+**A new version.** Close RJPACC, run the new setup file, and it replaces the program; `Documents\RJPACC` isn't touched, so everything's still there when it opens. A newer RJPACC reads an older one's files; the format number (D47) is how a file from a *newer* RJPACC is refused rather than misread, if you ever went back.
+
+**Uninstalling** (Settings › Apps) removes the program. Its tick box "Delete the application data" also removes the window's own storage in `AppData` (named after the identifier, `com.ryejp.rjpacc`), but never `Documents\RJPACC`: that folder is yours, and only you delete it.
+
+**Version numbers** (D111) are three numbers, *major.minor.patch*. A fix to something already there goes up the last (1.0.0 → 1.0.1); something new the middle one (1.0.1 → 1.1.0); the first stays 1 until something changes how RJPACC fundamentally works (the phone version and sync might). Each release is *tagged* in git (`v1.0.0`): a named bookmark on that commit, so the exact code of any version can be found later.
+
+**Making the next one yourself**, if you'd like to: change `"version"` in `package.json`, `src-tauri\tauri.conf.json` and `version =` in `src-tauri\Cargo.toml` to the same new number (the tests fail if they differ, which is the point); run `npm test`; then `npm run build`, and the new setup file is in `src-tauri\target\release\bundle\nsis\`. The project's `CLAUDE.md` § Release has the whole list, including recording it here.
+
+| Version | Date | What's in it |
+|---|---|---|
+| 1.0.0 | 2026-12-22 | The first version (D14): the budget and its three plans, tracking with ING import and sorting rules, budget vs actual, the bills calendar, the reserve and money order, the purchase and settlement, the loan and its what-ifs, net worth, ETF projections and super (steps 0b–16, D34–D113). |

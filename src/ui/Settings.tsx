@@ -93,14 +93,28 @@ export function Settings({
       {budget && <PlansCard settings={budget.settings} hidden={budget.hidden} onChange={budget.onPlans} />}
       {budget && <AccountsCard {...budget.accounts} />}
       {budget && <RulesCard {...budget.rules} />}
-      <DataCard {...data} />
+      <DataCard {...data} devCopy={dev != null} />
       {dev && <DevCard {...dev} today={data.today} />}
     </div>
   )
 }
 
-/** As the canvas's Settings board draws it: a row each, words on the left, the button on the right. */
-function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupDays, importing, settlement = null }: DataProps) {
+/**
+ * As the canvas's Settings board draws it: a row each, words on the left, the
+ * button on the right; then which RJPACC this is: its version, and whether
+ * it's the dev copy (D113).
+ */
+function DataCard({
+  folder,
+  settings,
+  today,
+  onOpenFolder,
+  onBackedUp,
+  onBackupDays,
+  importing,
+  settlement = null,
+  devCopy,
+}: DataProps & { devCopy: boolean }) {
   return (
     <section className="card" aria-labelledby="data">
       <h2 id="data">Data and backups</h2>
@@ -137,6 +151,10 @@ function DataCard({ folder, settings, today, onOpenFolder, onBackedUp, onBackupD
           </div>
         )}
       </div>
+      <p className="sub version">
+        RJPACC {__APP_VERSION__}
+        {devCopy && ' (dev copy)'}
+      </p>
     </section>
   )
 }

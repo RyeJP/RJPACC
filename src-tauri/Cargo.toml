@@ -1,9 +1,10 @@
 # The RJPACC desktop app (Tauri 2, design §1). The Rust side does what a web
-# page can't: for now, only the window; reading and writing the data files
-# comes in step 3.
+# page can't: the window, and reading and writing the data files in their
+# folder (src/files.rs). The version is the same as package.json's and
+# tauri.conf.json's (tests/version.test.ts).
 [package]
 name = "rjpacc"
-version = "0.0.1"
+version = "1.0.0"
 description = "RJPACC: Riley's household budget and planning app"
 edition = "2021"
 

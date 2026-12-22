@@ -305,6 +305,12 @@ describe('the dev copy card', () => {
     await act(async () => root.render(<App start="settings" store={store} loaded={loaded} saveDelay={0} />))
     expect(host.querySelector('#pretend')).toBeNull()
     expect(host.textContent).not.toContain('Dev copy')
+    expect(host.querySelector('.version')?.textContent).toBe(`RJPACC ${__APP_VERSION__}`)
+  })
+
+  it('Data and backups ends with the version, marked as the dev copy (D113)', async () => {
+    await show({ start: 'settings', budget: emptyBudget('2027-01-01', T0) })
+    expect(host.querySelector('.version')?.textContent).toBe(`RJPACC ${__APP_VERSION__} (dev copy)`)
   })
 })
 
