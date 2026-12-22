@@ -44,6 +44,7 @@ What's particular to this project, in plain words.
 - [The reserve's ledger, and a month's planned transfers](#the-reserves-ledger-and-a-months-planned-transfers)
 - [What settlement changes](#what-settlement-changes)
 - [The loan schedule and the redraw what-if](#the-loan-schedule-and-the-redraw-what-if)
+- [The rate and levy what-ifs](#the-rate-and-levy-what-ifs)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -386,3 +387,17 @@ It runs **two copies of the loan side by side**: *as scheduled* (only the repaym
 **The starting point.** Each blank box in Starting point is worked out from the loan in use (see "What settlement changes"): the loan, the term's months, and the repayment that pays it off over them (Excel's `PMT`). Fill one in to start from your lender's figures instead: a balance from a later statement, the months it has left, the lender's minimum repayment, the redraw it says is available. These only change the what-if; the budget's planned repayment stays the loan in use's.
 
 **Dates.** The workbook counts months by number (month 1 is the first repayment). Before settlement RJPACC does too, since there's no date yet. Once settled, month 1 is the month after settlement, so every month has a date (D84), and a later balance carries the month it was as at. "Redraw in" and "Look at" are kept as month numbers underneath, like the workbook's, but when month 1 moves (you type a later balance, or correct the settlement's date), RJPACC moves the numbers too, so each stays on the calendar month you picked.
+
+## The rate and levy what-ifs
+
+Added 2026-12-22 for step 13 (log §27). Both ask one question: **if this happened, what would each plan have left each month?** "Left" is the budget's *left before transfers* (pay less living costs, the mortgage and home costs), before the cash buffer, reserve, ETFs or extra repayments take their share. Nothing here changes the budget.
+
+**A rate change.** A home loan's repayment is set so the loan is paid off over the months left at its rate (Excel's `PMT`, see "How a loan repayment is worked out"). When the rate moves, a bank re-works the repayment the same way: what's owed now, over the months still to go, at the new rate. So once settled, RJPACC works it on the balance as scheduled today and the months left (D89). It takes the difference between the repayment at the new rate and at today's, both on that balance, and adds it to the bank's own repayment, the one the budget pays. Working out only the difference matters: the bank's repayment is often a few dollars off the textbook figure (rounded up, or set on a slightly different balance), and adding the change to it keeps "No change" exactly today's budget. Before settlement there's no balance yet, so it's the workbook's way: the purchase's loan over the whole term.
+
+A point is one percentage point of the rate: +1 on 5.89% is 6.89%, not 5.89% × 1.01. A rate can't go below 0, so a big enough cut stops there, and at 0% the loan is simply split evenly over the months.
+
+**Cash kept at settlement.** Before buying, whatever cash you keep back isn't in the deposit, so the loan is bigger by the same amount. The table shows the loan, its repayment and each plan's surplus for each amount kept, and says when the loan would be over the approved limit or you'd be keeping more than the gift and savings leave after costs. Once settled it's history, so it's hidden (D90).
+
+**A special levy.** A strata scheme can raise a special levy for big repairs, shared between the lots. The what-if takes your lot's share, takes off what's saved for levies by the time it's due (saved so far, plus the chosen line's monthly amount each month until then, in the plan you're tracking), and splits the rest over the instalment months, interest-free. That monthly instalment comes off each plan's surplus. It holds the due date as a month (D92), so the months of saving count down by themselves as time passes, where the workbook's "months until due" had to be changed by hand.
+
+**The colours.** Red is short each month: that plan wouldn't cover its bills. Shaded is above 0 but under the cash buffer you keep in the account, so the money order would have nothing to put into the reserve, ETFs or extra repayments that month.

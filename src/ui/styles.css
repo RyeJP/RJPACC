@@ -473,6 +473,13 @@ select.input { cursor: pointer; }
 .good-text, .bad-text { flex: 0 0 9.5em; text-align: right; font-weight: 600; }
 .good-text { color: var(--good); }
 .bad-text { color: var(--bad); }
+/* The rate and levy what-ifs (step 13): a surplus under the cash buffer, as the Rates sheet's note's amber. */
+.table td.below-buffer, .below-buffer.key { background: var(--warn-bg); color: var(--warn-ink); }
+.below-buffer.key { padding: 1px 6px; border-radius: 6px; }
+.table.plain.what-if th, .table.plain.what-if td { padding: 10px 10px; }
+.table.what-if th[scope='row'] { width: 7em; }
+.table.what-if .input.in-table { width: 6.5em; padding-top: 6px; padding-bottom: 6px; }
+.table.what-if td.left.bad-text { white-space: normal; min-width: 12em; }
 
 /* Bills (step 9), as the Bills board. A card heading in the small muted label style. */
 .card h2.label-head { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--muted); }

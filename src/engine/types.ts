@@ -190,6 +190,48 @@ export interface BudgetInputs {
   settlement?: Settlement | null
   /** The Redraw sheet's inputs (step 12); missing is all blank. */
   loanWhatIf?: LoanWhatIf
+  /** The Rates and Levies sheets' inputs (step 13); missing is all blank. */
+  whatIfs?: WhatIfs
+}
+
+/** The rate changes typed in (Rates A5 to A7 and A9 to A12; A8, no change, is fixed). */
+export const RATE_ROWS = 7
+/** The cash-kept amounts (Rates A17 to A21). */
+export const CASH_ROWS = 5
+/** The levy amounts (Levies A11 to A16). */
+export const LEVY_ROWS = 6
+
+/**
+ * The Rates and Levies sheets' inputs (step 13; log §27). Every box may be
+ * blank (null). The tables' rows are kept in the workbook's order.
+ */
+export interface WhatIfs {
+  /** Rate changes, as fractions of the rate: 0.01 is one percentage point; −0.5 to 0.5, as the workbook allows. Exactly RATE_ROWS. */
+  rateChanges: (number | null)[]
+  /** Cash kept at settlement, from 0. Exactly CASH_ROWS. */
+  cashKept: (number | null)[]
+  levy: LevyWhatIf
+}
+
+/** The Levies sheet's inputs (B4 to B6 and A11 to A16), with the line saved into each month. */
+export interface LevyWhatIf {
+  /** Saved for levies so far (B4). */
+  saved: number | null
+  /** The month the first instalment is due, YYYY-MM (the workbook's B5 counts months to it). */
+  dueMonth: string | null
+  /** How many monthly instalments, 1 to 120 (B6). */
+  instalments: number | null
+  /** The budget line the levy savings go into each month (the workbook's Spending row 33); null if none. */
+  line: string | null
+  /** The levy amounts to try. Exactly LEVY_ROWS. */
+  amounts: (number | null)[]
+}
+
+/** Every box blank. */
+export const NO_WHAT_IFS: WhatIfs = {
+  rateChanges: Array<null>(RATE_ROWS).fill(null),
+  cashKept: Array<null>(CASH_ROWS).fill(null),
+  levy: { saved: null, dueMonth: null, instalments: null, line: null, amounts: Array<null>(LEVY_ROWS).fill(null) },
 }
 
 /**

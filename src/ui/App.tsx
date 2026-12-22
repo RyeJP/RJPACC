@@ -44,6 +44,7 @@ import {
 import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleDraft } from '../data/rules'
 import { loadYears, type Loaded, type YearState } from '../data/load'
 import { bringInRedraw, changeLoanWhatIf, declineLoanOffer } from '../data/loan'
+import { bringInWhatIfs, changeWhatIf, declineWhatIfsOffer } from '../data/whatifs'
 import { changePurchase, changeSettlement, purchasePageShown, settle, showPurchasePage, unsettle } from '../data/purchase'
 import { addEntry, changeEntry, removeEntry } from '../data/reserve'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
@@ -331,7 +332,8 @@ export function App({
     const current = latest.current
     if (!current) throw new Error("budget.json can't be read")
     const now = new Date().toISOString()
-    const next = importInto(current, imp, now)
+    // Today's month, for the levy's due month (the workbook counts months until due, step 13).
+    const next = importInto(current, imp, now, today)
     const gone = current.lines.filter((l) => !next.lines.some((n) => n.id === l.id)).map((l) => l.id)
     const why = gone.length > 0 ? transactionsProblem() : null
     if (why) throw new Error(`it replaces lines, and ${why}`)
@@ -466,11 +468,17 @@ export function App({
     },
     onGoToSettings: () => setCurrent('settings'),
   }
-  // Loan and what-ifs (step 12): the what-if's boxes, and the workbook's Redraw figures, offered once (D49).
+  // Loan and what-ifs (step 12): the what-if's boxes, and the workbook's Redraw figures, offered once (D49);
+  // since step 13, the rate and levy what-ifs, and the Rates and Levies sheets' figures, offered the same way.
   const loanEdits: LoanEdits = {
     onChange: (change) => void update((b, now) => changeLoanWhatIf(b, change, today, now)),
     onBringIn: (w) => void update((b, now) => bringInRedraw(b, w, now)),
     onDecline: () => void update((b, now) => declineLoanOffer(b, now)),
+    whatIfs: {
+      onChange: (box, value) => void update((b, now) => changeWhatIf(b, box, value, today, now)),
+      onBringIn: (read) => void update((b, now) => bringInWhatIfs(b, read, today, now)),
+      onDecline: () => void update((b, now) => declineWhatIfsOffer(b, now)),
+    },
   }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')

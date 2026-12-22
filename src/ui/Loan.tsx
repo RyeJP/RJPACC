@@ -3,26 +3,31 @@
 // Redraw results and the balance chart, and "Starting point" with the Redraw
 // sheet's other boxes. The figures are the engine's (src/engine/loan.ts,
 // tested against the Schedule and Redraw sheets); the boxes are saved when
-// left, a blank kept blank, as the Purchase page's are. Rates and levies join
-// the page in step 13.
+// left, a blank kept blank, as the Purchase page's are. Since step 13 the
+// workbook's Rates and Levies sheets follow, as their own cards
+// (RatesLevies.tsx).
 //
 // Once settled, everything has a date: month 1 is the first repayment, the
 // month after settlement (D84), and "Redraw in" and "Look at" are months to
 // pick. Before settlement they're month numbers, as the workbook's.
 //
 // While every box is blank, the page offers once to bring in the Redraw
-// sheet's figures from the workbook (D49).
-import { useEffect, useRef, useState } from 'react'
+// sheet's figures from the workbook (D49), and the Rates and Levies sheets'
+// the same way.
+import { useRef, useState } from 'react'
 import { loanProblem, offersRedraw, type LoanChange, type LoanField } from '../data/loan'
 import { rateToPercent } from '../data/purchase'
 import type { BudgetFile } from '../data/types'
+import { offersWhatIfs } from '../data/whatifs'
 import { scheduledToday, scheduleMonth, scheduleMonthNumber, type BudgetFigures, type LoanSchedule } from '../engine'
 import type { LoanWhatIf } from '../engine/types'
 import { redrawFromWorkbook, type RedrawRead } from '../workbook/import'
 import { showDate } from './dates'
 import { Dialog } from './Dialog'
+import { Box, Figure, MonthPicker } from './LoanBoxes'
 import { duration, hasExtras, LoanChart, monthYear, whenText } from './LoanChart'
-import { amountText, dollars, money, parseAmount } from './money'
+import { dollars, money } from './money'
+import { RatesLevies, WhatIfsOffer, type WhatIfEdits } from './RatesLevies'
 
 export interface LoanEdits {
   /** Changes some of the what-if's boxes (checked first, loanProblem). */
@@ -31,6 +36,8 @@ export interface LoanEdits {
   onBringIn: (w: LoanWhatIf) => void
   /** "No thanks" to the offer. */
   onDecline: () => void
+  /** The rate and levy what-ifs (step 13). */
+  whatIfs: WhatIfEdits
 }
 
 export interface LoanProps {
@@ -62,6 +69,7 @@ export function Loan({ budget, figures, today, edits }: LoanProps) {
         </p>
       </div>
       {offersRedraw(budget) && <RedrawOffer onBringIn={edits.onBringIn} onDecline={edits.onDecline} />}
+      {offersWhatIfs(budget) && <WhatIfsOffer onBringIn={edits.whatIfs.onBringIn} onDecline={edits.whatIfs.onDecline} />}
       <div className="cards">
         <Stats schedule={s} today={today} settled={settled !== null} />
 
@@ -160,6 +168,8 @@ export function Loan({ budget, figures, today, edits }: LoanProps) {
             <p className="sub">Months are counted from the first repayment, month 1. Once settlement is recorded, they're shown as dates.</p>
           )}
         </section>
+
+        <RatesLevies budget={budget} figures={figures} today={today} edits={edits.whatIfs} />
       </div>
       <p className="sub">Interest is worked out monthly at the loan's rate, as the spreadsheet does. Check redraw access and fees with your lender.</p>
     </>
@@ -286,18 +296,6 @@ function Inspect({ schedule: s, asked }: { schedule: LoanSchedule; asked: number
   )
 }
 
-function Figure({ name, value, note, strong = false }: { name: string; value: string; note?: string; strong?: boolean }) {
-  return (
-    <div>
-      <dt>
-        {strong ? <b>{name}</b> : name}
-        {note && <span className="muted"> · {note}</span>}
-      </dt>
-      <dd>{strong ? <b>{value}</b> : value}</dd>
-    </div>
-  )
-}
-
 function monthsHint(s: LoanSchedule): string {
   if (s.start.monthsFrom === 'typed') return 'worked out from the loan'
   const n = Math.floor(s.start.months)
@@ -307,75 +305,6 @@ function monthsHint(s: LoanSchedule): string {
 function paymentHint(s: LoanSchedule): string {
   if (s.start.paymentFrom === 'lender') return 'worked out from the balance and months left'
   return s.start.paymentFrom === 'bank' ? `the bank's repayment, $${money(s.start.payment)}` : `worked out, $${money(s.start.payment)}`
-}
-
-/**
- * A box saved when you leave it or press Enter, not on every key, as the
- * Purchase page's are. Blank stays blank (null). An amount in dollars, or a
- * whole number of months.
- */
-function Box({
-  id,
-  label,
-  value,
-  kind = 'amount',
-  hint,
-  problemOf,
-  onChange,
-}: {
-  id: string
-  label: string
-  value: number | null
-  kind?: 'amount' | 'months'
-  hint?: string
-  problemOf: (v: number | null) => string | null
-  onChange: (v: number | null) => void
-}) {
-  const shown = amountText(value)
-  const [text, setText] = useState(shown)
-  useEffect(() => setText(shown), [shown])
-  const read = readBox(text, kind)
-  const problem = !read.ok ? read.problem : problemOf(read.value)
-  const commit = () => {
-    if (!read.ok || problem || text === shown) return
-    if (read.value !== value) onChange(read.value)
-  }
-  return (
-    <div className="field">
-      <label className="label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="input amount"
-        inputMode={kind === 'months' ? 'numeric' : 'decimal'}
-        value={text}
-        aria-invalid={problem !== null}
-        aria-describedby={problem ? `${id}-problem` : hint ? `${id}-hint` : undefined}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === 'Enter' && commit()}
-      />
-      {problem ? (
-        <span id={`${id}-problem`} className="problem">
-          {problem}.
-        </span>
-      ) : (
-        hint && (
-          <span id={`${id}-hint`} className="sub">
-            {hint}
-          </span>
-        )
-      )}
-    </div>
-  )
-}
-
-function readBox(text: string, kind: 'amount' | 'months'): { ok: true; value: number | null } | { ok: false; problem: string } {
-  if (kind === 'amount') return parseAmount(text)
-  const t = text.trim()
-  if (t === '') return { ok: true, value: null }
-  return /^\d+$/.test(t) ? { ok: true, value: Number(t) } : { ok: false, problem: 'A whole number of months, like 240' }
 }
 
 /**
@@ -457,75 +386,6 @@ function AsAt({
       problemOf={problemOf}
       onChange={onChange}
     />
-  )
-}
-
-/** A month box (the window's own month chooser): saved as soon as a whole month is chosen, or cleared. */
-function MonthPicker({
-  id,
-  label,
-  value,
-  min,
-  max,
-  hint,
-  problemOf,
-  onChange,
-}: {
-  id: string
-  label: string
-  value: string | null
-  min: string
-  max: string
-  hint?: string
-  problemOf: (m: string | null) => string | null
-  onChange: (m: string | null) => void
-}) {
-  const [text, setText] = useState(value ?? '')
-  // A month typed only partly: the window's month box reports it as blank, so it's held, never saved as a blank.
-  const [partial, setPartial] = useState(false)
-  useEffect(() => setText(value ?? ''), [value])
-  const chosen = text === '' ? null : text
-  const problem = partial ? 'A whole month: its name and year' : chosen !== null && !/^\d{4}-\d{2}$/.test(chosen) ? 'A month, like 2028-06' : problemOf(chosen)
-  // Saved when the box is left or Enter is pressed, as the other boxes are.
-  const commit = (box: HTMLInputElement) => {
-    if (box.validity.badInput) return setPartial(true)
-    setPartial(false)
-    const m = box.value === '' ? null : box.value
-    if ((m === null || /^\d{4}-\d{2}$/.test(m)) && !problemOf(m) && m !== value) onChange(m)
-  }
-  return (
-    <div className="field">
-      <label className="label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="input"
-        type="month"
-        min={min}
-        max={max}
-        value={text}
-        aria-invalid={problem !== null}
-        aria-describedby={problem ? `${id}-problem` : hint ? `${id}-hint` : undefined}
-        onChange={(e) => {
-          setText(e.target.value)
-          setPartial(false)
-        }}
-        onBlur={(e) => commit(e.currentTarget)}
-        onKeyDown={(e) => e.key === 'Enter' && commit(e.currentTarget)}
-      />
-      {problem ? (
-        <span id={`${id}-problem`} className="problem">
-          {problem}.
-        </span>
-      ) : (
-        hint && (
-          <span id={`${id}-hint`} className="sub">
-            {hint}
-          </span>
-        )
-      )}
-    </div>
   )
 }
 

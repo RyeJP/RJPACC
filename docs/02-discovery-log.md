@@ -2,249 +2,7 @@
 
 Dated sections, newest last. Riley's words are quoted exactly; decisions are numbered **D1.**, **D2.**… Look a decision up in `02-decisions-index.md` first.
 
-## §1: Kickoff, where it lives, and the first answers (2026-12-18)
-
-Riley's request: "I want to develop an accounting app using this budget spreadsheet: "C:\Users\RILEY\Downloads\Homeowner_Budget_Complete.xlsx". I want it to be very user friendly so that I can track and plan my budgeting. Can you come up with a plan on how to create this?"
-
-Claude read all 15 sheets of the workbook (from a copy in its temporary folder; the workbook isn't in the repo) and mapped how they work: `06-spreadsheet-map.md`. Claude then gave a first outline (calculation engine first, then budget screens, tracking, planning tools, import, packaging) and asked the first batch.
-
-### Where it lives
-
-The folder was first made as `C:\FJA_Development\DEV_RJPACC\RJPACC`, but this is a personal project, and the FJA rules keep that folder for FJA tools named `FJA` plus three letters. Claude offered (a) an exception there, or (b) a workspace of its own, as Oathware Studio has. Riley: "Option b makes the most sense, I just don't want to lose any buildup of skills and planning that we've set up in FJA_Development." On the folder `C:\RJP_Development\DEV_RJPACC\RJPACC`: "That sounds good."
-
-**D1. RJPACC lives in its own workspace, `C:\RJP_Development\DEV_RJPACC\RJPACC`, with shared notes in `C:\RJP_Development\RJP_DOCS`, not under `C:\FJA_Development`.**
-
-Claude checked what was tied to the FJA folder: the FJA rules file loads only under `C:\FJA_Development`; the commit check and session-start hooks acted only there; the `fja-*` skills are available everywhere but name FJA paths; the shared tools take a folder argument and work anywhere. Claude proposed: (2) move Riley's everywhere preferences and the laptop's traps to a user-level rules file, (3) a workspace `CLAUDE.md` that reuses the FJA way of working and skills with RJP paths, (4) extend the hooks to the new folder. Riley: "Ok to do steps 2-4."
-
-**D2. Keep the FJA way of working: Riley's preferences and the laptop's traps move to `C:\Users\RILEY\.claude\CLAUDE.md` (read in every folder); `C:\RJP_Development\CLAUDE.md` reuses the FJA process and the `fja-*` skills with RJP paths; the commit-check and session-start hooks cover `C:\RJP_Development` too.**
-
-Done the same day: the user-level file written and the FJA `CLAUDE.md` trimmed to point at it; the hooks extended, with tests, in `FJA_DOCS` (commit `9e1e368`). In this workspace the commit check also asks before any new bank-style file (`.csv`, `.ofx`, `.qif`) outside `tests\`.
-
-On GitHub, a private repo under the personal account: "Yes"
-
-**D3. The repo is private, `RyeJP/RJPACC`, pushed as RyeJP (the repo address includes the username), never as the FJA account.**
-
-### Platform
-
-Riley: "I would like both, but start with PC."
-
-**D4. PC first; a phone version later. The PC version is built so a phone version can follow.** How the phone and PC would share data is an open question (Q5).
-
-### Getting actual spending in
-
-Options were (a) type each purchase, (b) import the bank's CSV export, (c) monthly totals as the Actuals sheet does now. Riley: "a and b options." Bank: "ING."
-
-**D5. Actual spending comes in two ways: typed in purchase by purchase, and imported from ING's CSV exports. Not monthly totals.**
-
-### The home purchase
-
-Settlement hasn't happened. Riley: "Settlement has not happened yet, but keep it as a tool for now. Give an option to say settlement has happened so it can be removed/hidden."
-
-**D6. The Purchase tool stays, with a "settlement has happened" switch that hides it once Riley sets it.** What the switch does to the figures that read from Purchase (the loan, the opening reserve) is an open question (Q7).
-
-### What comes first
-
-Claude offered the parts in this order, top first: the monthly budget with its three plans; tracking actual spending and bills; the reserve → ETF → extra repayment order; the loan, redraw, rates and levy what-ifs; net worth; ETF projections. Riley: "Yes, seems like a good order if you agree."
-
-Claude agrees: everything else reads from the budget, so it comes first; tracking is what Riley will use every week; the reserve → ETF → extra repayment order needs both of those; the what-ifs, net worth and ETF projections each stand alone and can follow in any order.
-
-**D7. The first version is built in this order: (1) the monthly budget with its three plans (Normal, Frugal, Emergency); (2) tracking actual spending and bills; (3) the reserve → ETF → extra repayment order; (4) the loan, redraw, rates and levy what-ifs; (5) net worth; (6) ETF projections.**
-
-**Superseded status (2026-12-18):** Discovery §1 done: D1–D7 logged, workspace and repo skeleton set up. Waiting on Riley to create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), to reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and to answer the second batch (`04-open-questions.md` Q1–Q5).
-
-## §2: Kind of app, data, matching the spreadsheet, the ING import (2026-12-18)
-
-Batch 2 (Q1–Q5 in `04-open-questions.md`).
-
-### Kind of app (Q1)
-
-Options were (a) an installed app with a window of its own, like FJAMNG, or (b) a page in the browser run by a small program on the PC. Claude leaned to (a), built with web technology like Riley's other apps, since its screens are web pages inside a window and can later become the phone version. Riley: "a"
-
-**D8. RJPACC is an installed PC app with a window of its own, built with web technology (its screens are web pages inside the window), so the same screens can later make the phone version (D4).**
-
-Claude checked the Tauri docs (Context7): Tauri 2, which FJAMNG uses with React and Vite, also builds Android and iOS apps from the same project (`tauri android init`, `tauri ios init`). Claude proposes the same stack as FJAMNG; Riley to confirm (Q12).
-
-### Where the data lives (Q2)
-
-Riley: "On the PC, I will back up onto a USB myself."
-
-**D9. The data lives on the PC only (no cloud). Riley backs it up to a USB drive by hand, so the app keeps all its data in one place that's easy to find and copy.** Whether the app should help (a "back up now" button, a reminder) is Q13.
-
-### Matching the spreadsheet (Q3)
-
-Claude recommended the app reproduce the workbook's numbers exactly, proven by tests on a made-up copy, and import the current workbook once so nothing is retyped. Riley: "Yes"
-
-**D10. The app's maths reproduces the workbook's numbers exactly; tests prove it against a made-up copy of the workbook (never Riley's real one). The app imports Riley's current workbook once (costs, plans, settings, purchase figures), so nothing is retyped.**
-
-### Sorting imported transactions (Q4)
-
-Riley, on sorting imported ING transactions into the spreadsheet's cost list by rules Riley confirms (e.g. "WOOLWORTHS" → Groceries, remembered for next time): "Yes". On which ING accounts: "Orange everyday, though could change in future"
-
-**D11. Imported transactions are sorted into the budget's cost lines by rules Riley confirms; a confirmed rule is remembered and applied to later imports.**
-
-**D12. The first account imported is ING Orange Everyday. Accounts may change later, so the app doesn't assume a single account: each imported transaction records which account it came from.**
-
-### Phone and PC sharing data (Q5)
-
-Claude suggested deciding later, but keeping the data in a form that makes syncing easy. Riley: "As you said."
-
-**D13. How the phone and PC share data is decided once the PC version works. Until then the data is kept in a form that makes syncing easy later.**
-
-**Superseded status (2026-12-18):** Discovery §2 done: D8–D13 logged (installed app, data on the PC with USB backups, the workbook's numbers matched and imported once, ING Orange Everyday with remembered sorting rules, phone sync later). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, and answer batch 3 (`04-open-questions.md` Q6, Q8, Q9, Q12, Q14).
-
-## §3: The first version's scope, years, users, the stack (2026-12-18)
-
-Batch 3 (Q6, Q8, Q9, Q12, Q14 in `04-open-questions.md`).
-
-On what must work before Riley stops using the spreadsheet (Q6), Riley: "Everything would be good for the first version."
-
-**D14. The first version has all six parts of D7: the budget and plans, tracking, the money order, the loan what-ifs, net worth and ETF projections. They're still built in the D7 order, one step at a time; the spreadsheet stays in use until the last is done.**
-
-On carrying on across years, with any past year viewable (Q8), Riley: "Yes."
-
-**D15. The app carries on from year to year, with any past year viewable; no new copy at each year end.**
-
-On who uses it (Q9), Riley: "Just me, potentially a partner in future."
-
-**D16. RJPACC is built for one person, Riley. A partner may use it later.** Whether anything should allow for that now (e.g. more than one income) is Q15.
-
-On the stack (Q12), Riley: "Yes."
-
-**D17. The stack is FJAMNG's: Tauri 2 (window and installer), React (screens), Vite (build), Vitest (tests).** Versions are chosen when the build starts, with their docs checked then (user-level rules § Tools).
-
-On the ING CSV layout (Q14), Riley asked: "How do I get the csv version? I have a PDF". Claude looked it up. ING's online banking page says transaction history can be viewed and exported from an account in online banking; a third-party guide (a file-converter site, so unconfirmed) gives the route: in a desktop browser, open the account's transaction history, set the date range, use the export icon and pick CSV (OFX and QIF also offered), with dates as DD/MM/YYYY. Q14 stays open until Riley has an export. Sources: https://www.ing.com.au/online-banking.html and https://ledgerbridge-2ja.pages.dev/convert/ing-australia (both 2026-12-18).
-
-**Superseded status (2026-12-18):** Discovery §3 done: D14–D17 logged (all six parts in v1, built in order; carries on across years; one user, a partner maybe later; FJAMNG's stack). Waiting on Riley: create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes), reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`, export an Orange Everyday CSV and paste its heading line plus one made-up line (Q14), and answer batch 4 (Q7, Q10, Q13, Q15). Then discovery closes: vision, design and build plan.
-
-## §4: Settlement, the spreadsheet's details, backups, a second person, ING's headings (2026-12-18)
-
-Batch 4 (Q7, Q10, Q13, Q15) and Q14.
-
-### ING's CSV (Q14)
-
-Riley exported an Orange Everyday CSV and gave its heading line: "Headings: Date,Description,Credit,Debit,Balance". No sample transaction line yet, so two details are still open (Q14): how a debit is written (a negative number or a positive one) and the date format (a third-party guide says DD/MM/YYYY; log §3).
-
-### Settlement (Q7)
-
-Claude suggested that once the "settlement has happened" switch is set, the app asks for the actual loan balance and the actual cash kept, and uses those from then on instead of the purchase estimates (for the loan, the reserve's opening balance and net worth). Riley: "Correct."
-
-**D18. Setting "settlement has happened" (D6) asks Riley for the actual loan balance and the actual cash kept at settlement; from then on the loan, the emergency reserve's opening balance and net worth use those, not the purchase estimates.**
-
-### The spreadsheet's details (Q10)
-
-On the reserve target including the mortgage repayment (the target is N months of Emergency-plan spending), Riley: "Yes"
-
-**D19. The emergency reserve target stays as in the workbook: N months of the Emergency plan's total monthly spending, including the mortgage repayment.**
-
-On the maximum price written into the purchase check's formula becoming a setting, Riley: "Yes"
-
-**D20. The maximum purchase price is a setting Riley can change, not a fixed number in the check.**
-
-On bills with patterns the workbook can't enter (quarterly starting after March, every two months), Riley: "No"
-
-**D21. Bill frequencies stay as in the workbook (weekly, fortnightly, monthly, quarterly, annual; quarterly bills start in Jan, Feb or Mar); no other patterns are needed.**
-
-On room for irregular income (overtime, a tax refund, a bonus), Riley: "Yes"
-
-**D22. Besides regular net pay, the app has room for irregular income (overtime, tax refunds, bonuses).** How it counts in the plan is Q17.
-
-### Backups (Q13)
-
-Claude offered a "Back up now" button that copies the data to a folder Riley picks, a reminder after (say) 30 days without a backup, or neither. Riley: "A reminder."
-
-**D23. The app reminds Riley to back up when it's been a while since the last backup; Riley copies the data to USB by hand (D9).** How the app knows a backup happened, and after how long it reminds, is Q16.
-
-### A second person (Q15)
-
-Claude asked whether the first version should already allow more than one income, or keep one net-pay figure until a partner joins. Riley: "Include additional person."
-
-**D24. The first version allows a second person: income is entered per person (Riley, and optionally one more), not as one net-pay figure.** Whether a second person touches anything beyond income is Q18.
-
-**Superseded status (2026-12-18):** Discovery §4 done: D18–D24 logged. Waiting on Riley: batch 5, four small follow-ups (`04-open-questions.md` Q14 rest, Q16, Q17, Q18); create the empty private GitHub repo `RyeJP/RJPACC` (then Claude pushes); reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. Then discovery closes: vision, design and build plan.
-
-## §5: The ING file's format, the backup reminder, irregular income, the second person (2026-12-18)
-
-Batch 5 (Q14 rest, Q16, Q17, Q18).
-
-### The ING CSV's format (Q14)
-
-Riley, on the request for one made-up line: "I'm confused what you're asking. Here is the link to the CSV: "C:\Users\RILEY\Downloads\Transactions.csv"". Claude copied it to its scratchpad and read its **format only**, with a script that reported patterns (digits as 9, letters masked), never transaction values; the copy was then deleted. Nothing from it is in the repo. Findings, for the importer and its made-up test file:
-
-- UTF-8 without a byte-order mark; LF line endings; headings `Date,Description,Credit,Debit,Balance`; always five fields.
-- **Date** `DD/MM/YYYY`; rows **newest first**.
-- **Credit** positive (`1234.56`), **Debit** negative (`-45.20`): exactly one of the two on every row, the other blank. No thousands separators, no `$`, always two decimals. **Balance** two decimals and can be negative.
-- **Description** quoted only when it contains a comma (standard CSV quoting), so a real CSV reader is needed, not a split on commas. Card purchases read *merchant* ` - Visa Purchase - Receipt `*number*` In `*place*` Date `*day month year*` Card `*masked number*: the merchant comes first (what sorting rules match on), and the purchase date inside can differ from the row's date. There are also ING's own lines: international transaction fees and their rebates, internal transfers, salary.
-- The export Riley took covers 2021 to 2026 (about 9 300 rows). How much history to import is Q19.
-
-**Resolved, Q14:** the format above.
-
-### The backup reminder (Q16)
-
-Claude suggested an "I've backed it up" button that restarts the count, and a reminder after 30 days. Riley: "As you've suggested for both."
-
-**D25. The backup reminder appears when 30 days have passed since Riley last confirmed a backup; it has an "I've backed it up" button that records the date and restarts the count.**
-
-### Irregular income (Q17)
-
-Riley: "Only once it's received, I cant plan for irregularity."
-
-**D26. Irregular income is never planned in the budget; it counts only once received, in tracking (an ING credit, or typed in).**
-
-### The second person (Q18)
-
-Riley: "Also spending and accounts"
-
-**D27. The second person (D24) has their own income, spending and accounts too, not just income.** How their spending sits against the budget (one household budget, or one each) is Q21.
-
-### Housekeeping
-
-Riley: "Repo has been created." Claude's push failed: its shell can't show the GitHub sign-in prompt, so Riley runs the first push in a VS Code terminal (git then remembers the RyeJP sign-in). Riley: "We can reopen the project in the folder once disco is done." and on the empty `C:\FJA_Development\DEV_RJPACC`: "You can delete once the switch is made at wrap up."
-
-**Superseded status (2026-12-18):** Discovery §5 done: D25–D27 logged, Q14 resolved (ING format). Waiting on Riley: the first push of the repo (one command, in a VS Code terminal) and the last small batch (`04-open-questions.md` Q19–Q21). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
-
-## §6: History, money that isn't spending, budgets for two (2026-12-18)
-
-Batch 6 (Q19–Q21).
-
-On how much ING history to import (the export covers 2021–2026; Claude suggested all of it), Riley: "Start from Jan 2027."
-
-**D28. Tracking starts on 1 January 2027. The importer skips transactions dated before then, so an export reaching further back can still be imported whole.**
-
-On transfers between Riley's own accounts, and international fees with their matching rebates, being shown but left out of budget vs actual, Riley: "Sure."
-
-**D29. Money that isn't spending (transfers between the household's own accounts, and international transaction fees with their matching rebates) is shown in tracking but left out of budget vs actual.**
-
-On the second person's spending, Claude offered (a) one household budget that both people's spending counts against, each transaction marked as whose it is, or (b) a budget each, suggesting (a). Riley: "Would having a and b make sense?" Claude's answer and proposal are in Q21, awaiting Riley.
-
-**Superseded status (2026-12-18):** Discovery §6: D28–D29 logged. Waiting on Riley: Q21 (Claude's proposal for having both a household budget and one each), and the first push of the repo (one command in a VS Code terminal; Claude's second try also failed for want of the RyeJP sign-in). Then discovery closes: vision, design and build plan; at wrap-up Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`.
-
-## §7: Both budgets; discovery closes (2026-12-18)
-
-Claude's proposal for Q21 ("ours, mine, yours"): every budget line, account and income is marked Shared, Riley or the partner; a household view counts everything, and each person's view shows their own lines plus the shared ones; how shared costs are split is left until a partner joins. Riley: "Yes, go with both views and write the plan"
-
-**D30. Every budget line, account and income has an owner: Shared, Riley, or the partner. The household view counts everything; each person's view shows that person's lines plus the shared ones. How shared costs are split between two people (half each, by income…) is decided when a partner joins.**
-
-With Q21 settled, nothing in `04-open-questions.md` is open. Claude wrote `01-vision.md`, `03-design.md` and the proposed build plan, `07-build-plan.md` (steps 0–16), from D1–D30.
-
-Three choices in the design are Claude's proposals, not yet Riley's decisions, and are flagged there for Riley to confirm with the plan: re-imported ING rows are recognised and skipped (design §4); the data lives in `Documents\RJPACC` as a few JSON files (design §6); the workbook's numbers are checked against a made-up copy that Excel itself recalculates (design §9).
-
-**Superseded status (2026-12-18):** Discovery complete (D1–D30). Build plan proposed in `07-build-plan.md`, waiting on Riley to agree it (and the three proposals in design §4, §6 and §9). Also waiting on Riley: the first push of the repo (one command in a VS Code terminal, signing in as RyeJP). Then wrap-up: Riley reopens VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC` and Claude deletes the empty `C:\FJA_Development\DEV_RJPACC`; the next session starts step 0.
-
-## §8: The build plan agreed (2026-12-18)
-
-Riley: "Agreed with the build plan and proposals."
-
-**D31. The build plan (`07-build-plan.md`, steps 0–16) is agreed, with Claude's three design proposals: re-imported ING rows already imported are recognised and skipped (design §4); the data lives in `Documents\RJPACC` as JSON files, saved safely, every record with an ID and last-changed time (design §6); the maths is tested against a made-up copy of the workbook recalculated by Excel, to within half a cent (design §9).**
-
-Riley asked whether the push command runs in the old folder or the new one: either, since `git -C <folder>` acts on that folder whatever the terminal's in. Riley's push then failed: "remote: Invalid username or token. Password authentication is not supported for Git operations." Cause: `gh auth setup-git` (2026-11-30) makes git ask the GitHub CLI for every github.com sign-in, and the CLI is signed in only as rphillisFJA, so git fell back to a password prompt, which GitHub refuses. Fix: this repo's own config sends github.com sign-ins to Git Credential Manager (browser sign-in, remembered per username); FJA repos are unchanged. Recorded in the user-level rules § Tools and `C:\RJP_Development\CLAUDE.md`. The Oathware repos probably have the same problem.
-
-**Superseded status (2026-12-18):** Build plan agreed (D31); nothing built yet. Next: step 0 (app skeleton), in a fresh session opened on `C:\RJP_Development\DEV_RJPACC\RJPACC`, starting with the `fja-step` plan. Waiting on Riley: the first push to GitHub (`git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main` in a VS Code terminal, signing in as RyeJP). At wrap-up, Claude deletes the empty `C:\FJA_Development\DEV_RJPACC` once Riley has switched windows.
-
-**Superseded status (2026-12-18):** Build plan agreed (D31); nothing built yet. Next: step 0 (app skeleton), in a fresh session opened on `C:\RJP_Development\DEV_RJPACC\RJPACC`, starting with the `fja-step` plan. Waiting on Riley: the first push to GitHub, now that this repo uses Git Credential Manager (run `git -C C:\RJP_Development\DEV_RJPACC\RJPACC push -u origin main` in a VS Code terminal; a browser sign-in opens: sign in as RyeJP). At wrap-up, Claude deletes the empty `C:\FJA_Development\DEV_RJPACC` once Riley has switched windows.
-
-Riley: "It pushed, wrap up". The repo is on GitHub (`RyeJP/RJPACC`, everything pushed). The empty `C:\FJA_Development\DEV_RJPACC` couldn't be deleted at wrap-up, since this session ran inside it; it's the next session's first job (a to-do).
-
-**Superseded status (2026-12-18):** Discovery done and the build plan agreed: D1–D31 in §1–§8; vision, design and plan in `01-vision.md`, `03-design.md`, `07-build-plan.md`; workspace `C:\RJP_Development` set up, hooks extended, repo pushed. Nothing built yet. **Waiting on Riley:** reopen VS Code on `C:\RJP_Development\DEV_RJPACC\RJPACC`. **Next:** first delete the empty `C:\FJA_Development\DEV_RJPACC` (look first that it's empty); then step 0, the app skeleton (`07-build-plan.md` § Step 0), planned in plan mode with the `fja-step` skill, effort medium.
+*Earlier sections: [part 1](02-discovery-log-part1.md) (§1–§8, 2026-12-18). Every decision, from every part, is listed in [02-decisions-index.md](02-decisions-index.md).*
 
 ## §9: Step 0a, the look (2026-12-18)
 
@@ -774,3 +532,36 @@ The review (`/code-review`) then pointed out that the settlement's month still p
 Built: `planFor` and `beforeFirstRepayment` (`src\data\actuals.ts`); the comments on the planned mortgage and transfers. Checked: the type check; 616 tests: settled mid-February, January and February plan no mortgage and March the repayment; February plans the money order's top-up and ETFs and no extra repayment; a settlement on the 31st of January, its first repayment February's; February marked complete before settling keeps its top-up and ETFs, plans no repayment or extra, and gets the repayment back when the settlement is taken away. No screen changed, so nothing new to look at: budget vs actual shows the plan it's given. The review's other points (the docs, stale comments, the complete month's test) are done here.
 
 **Status (2026-12-22):** Step 12 built (log §25, D84–D87) and its fix round (log §26, D88): Loan and what-ifs shows the loan's balance today, rate, repayment and payoff date; "What if I pay extra?" with an extra each month and one redraw, how much sooner it's paid off and the interest saved, and a chart of the balance (or the schedule as a table); the debt and redraw at a month chosen; and the Redraw sheet's starting point. Once settled it counts from the settlement, with dates from the month after; budget vs actual's first planned repayment is that month too. The whole import brings in the Redraw sheet, and the page offers it once. Every Schedule and Redraw figure matches Excel in both made-up workbooks. 616 tests and 8 Rust tests. **Waiting on Riley:** try step 12 and the settlement's month by hand in the dev copy, and look over the remade Ready workbook (to-dos in `04-open-questions.md`); still open, step 11's, 10's, 9's, 8's and 7's tries, step 3's and step 0b's, and B's pages on the canvas. **Next:** step 13, interest rates and strata levies (`07-build-plan.md` § Step 13), planned in plan mode, effort medium.
+
+## §27: Step 13, interest rates and strata levies (2026-12-22)
+
+Riley: "Plan step 13: interest rates and strata levies". Planning it, Claude read the made-up workbook's Rates and Levies sheets (their formulas, input checks and colour rules) and asked four things the build plan and the sheets didn't settle:
+
+- What a rate change is worked out on once the loan has settled, since the workbook always uses the purchase's loan over the full term. Riley: "Today's balance, months left (Recommended)".
+- When the Rates sheet's second table, cash kept at settlement, shows. Riley: "Before settlement only (Recommended)".
+- How RJPACC knows which budget line saves for levies, since the Levies sheet reads Spending row 33 by its place. Riley: "Chosen on the page (Recommended)".
+- How the levy's "months until due" is held, since a count goes stale as time passes. Riley: "A due month (Recommended)".
+
+**D89. Once settled, a rate change is worked out on what's owed as scheduled today (the Loan page's first figure) over the months left, as a bank re-works a repayment when the rate moves: the difference between the repayment at the new rate and at today's, on that balance and months, is added to the bank's repayment (D78), so "no change" is exactly today's budget. Before settlement it's exactly the workbook: the purchase's loan over its full term. If the schedule is paid off by today, or has no term (D87), the card says so instead of figures.**
+
+**D90. The cash-kept table (the Rates sheet's second) shows before settlement only, and again while the Purchase page is shown again (D79), from the purchase's estimates; once settled it's hidden, its amounts kept.**
+
+**D91. The levy's savings line is chosen on the page ("Saving for levies on"), from the budget's living and home lines; the import sets it to the line brought in from the row Levies B7's formula reads (Spending row 33 in the template). If that line is removed (or isn't in the budget), there's none: nothing is saved each month, and the page says so.**
+
+**D92. The levy's first instalment is due in a month (YYYY-MM), not a count: the months of saving before it are counted from this month, 0 once it's here or past. The import, and the page's offer, turn the workbook's months until due into the month that many months from this month. A due month is from this month to 10 years ahead; one already saved stays as it is after it passes.**
+
+**D93. Claude's proposals, agreed with the plan: saved so far is typed in (the levy fund's balance is the bank's figure, as D87's redraw available); the tables' first column is a box per row, saved when left, the workbook's rows in its order with its fixed row 8 as "No change", a blank row showing dashes; rate changes are typed in percentage points ("+1.5", "−0.25"), −50 to +50 as the workbook's checks allow, and kept as fractions; a surplus below 0 is red and one below the cash buffer shaded, as the Rates sheet's note says (the workbook colours only red), and a cash-kept row whose loan is over the approved limit, or that keeps more cash than the gift and savings leave, says so; the three plans side by side, the household's (D40); budget.json gains `whatIfs`, a file from before step 13 reading as all blank and not offered, so the format number stays 1; the whole workbook import brings Rates and Levies in too (replacing them, D50), and the Loan page offers them once (D49) for a budget imported earlier; a workbook cell its own checks wouldn't take is listed and left blank, and Rates A8 stays "No change".**
+
+Riley agreed the plan, and Claude built it:
+
+- **The engine:** `src\engine\whatifs.ts` (new): the rate table's base (D89), the rate, cash-kept and levy tables, the months until a due month, the levy line's monthly amount; `whatIfFigures` puts them together from the budget's figures and today (the engine's `runBudget` doesn't know today, so the page calls it).
+- **The data:** `budget.json` gains `whatIfs` (the seven rate changes, five cash amounts, and the levy's saved so far, due month, instalments, line and six amounts, with whether the page has offered the workbook's), read and checked; `src\data\whatifs.ts` (new): each box's checks, changing one, declining and taking the offer; removing the levy line clears it. The workbook reader reads Rates and Levies (`readWhatIfs`), the import's layout check has their seven labels, `importInto` makes the due month and finds the line, and `whatIfsFromWorkbook` reads them alone for the offer.
+- **The screens:** `src\ui\RatesLevies.tsx` (new): the cards "If the rate changes", "If we kept different cash at settlement" and "A special levy", after Starting point on Loan and what-ifs, and the offer; the page's boxes moved to `src\ui\LoanBoxes.tsx` to be shared, with a box for percentage points. The import's preview says Rates and Levies come in.
+
+Checked: the type check; 667 tests (623 before). **Against Excel:** every Rates figure (B5 to F12, B17 to F21) and Levies figure (B7, B8, B11 to F16) matches Excel's stored results to a millionth of a dollar in both made-up workbooks. By hand: a rate floored at 0 and a 0% loan, no loan term (0, as Excel's IFERROR gives), blank rows; once settled, the balance today and months left, "no change" exactly the bank's repayment, +1 point the bank's plus the difference, before the first repayment, paid off, no term; cash kept over the limit and more than there is, a blank limit; the levy's months until due (a month past or this one is 0), the line's tracking-plan amount, a levy the savings cover, no line or one gone, blank instalments as one payment. The data's checks and refusals, a file from before step 13, the import bringing both sheets in (the due month from the import's month, the line by its place) and replacing them, the offer once (the line by its name), odd workbook cells, a B7 formula with `$` signs. On screen (happy-dom): the tables' figures as Excel's, boxes saved when left, refusals, the colours, no line chosen, the settled card and the cash-kept card gone and back, the offer brought in and declined.
+
+Looked at: in Edge on a spare port with the made-up workbook imported (files kept in memory), in light and dark: the three cards before settlement, a refused rate change, the rate card once settled (294 months left, "No change" the bank's repayment), and the window at its narrowest (900 px). No canvas board covers these, so they follow the Loan board's cards. Fixed from looking: at 900 px the tables scrolled sideways (the boxes and padding are now narrower, and they fit); the key's "Shaded:" had a gap before its colon. Riley's dev copy wasn't running; port 5180 and its data untouched (the check used port 5199).
+
+The review (`/code-review`) found five points: four fixed (a subscription as the levy line in a file read back is now none, as the page offers only living and home lines; Levies B7's formula is found with `$` signs or a quoted sheet name; `importInto`'s default day is this PC's, not UTC's; Rates A8 is listed only when it's a number other than 0). The fifth, that once settled "what's owed today" follows Starting point's later balance and months left when they're typed, is as intended: they're the lender's own figures (D89), now said in the code.
+
+**Status (2026-12-22):** Step 13 built (log §27, D89–D93): Loan and what-ifs adds "If the rate changes" (each plan's monthly surplus at other rates; once settled, on what's owed today over the months left), "If we kept different cash at settlement" (before settlement), and "A special levy" (what's saved by its due month from the line chosen, the rest in instalments, each plan's surplus), shaded below the cash buffer and red when short. The whole import brings in the Rates and Levies sheets, and the page offers them once. Every Rates and Levies figure matches Excel in both made-up workbooks. 667 tests and 8 Rust tests. **Waiting on Riley:** try step 13 by hand in the dev copy (to-dos in `04-open-questions.md`); still open, step 12's and the settlement's month, step 11's, 10's, 9's, 8's and 7's tries, step 3's and step 0b's, and B's pages on the canvas. **Next:** step 14, net worth (`07-build-plan.md` § Step 14), planned in plan mode, effort medium.

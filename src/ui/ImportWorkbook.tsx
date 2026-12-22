@@ -253,8 +253,9 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
       )}
 
       <p className="sub">
-        Also brought in: the Redraw sheet's what-if, for Loan and what-ifs. Not brought in now: Rates and Levies (step 13), NetWorth (step 14) and Investing
-        (step 15) come in their own steps, through this same import. Actuals isn't imported: tracking starts from transactions on 1 January 2027.
+        Also brought in: the Redraw, Rates and Levies sheets' what-ifs, for Loan and what-ifs (the levy's months until due become the month it falls in,
+        counted from this month). Not brought in now: NetWorth (step 14) and Investing (step 15) come in their own steps, through this same import. Actuals
+        isn't imported: tracking starts from transactions on 1 January 2027.
       </p>
 
       {!empty && (

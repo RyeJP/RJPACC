@@ -8,7 +8,7 @@
 // formula typed into an input cell counts as its result, and a cost line
 // without a known frequency counts as nothing. Each such cell is listed in
 // `problems` (by cell, never its contents) for step 4's preview to show.
-import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type LoanWhatIf, type Plan, type PurchaseInputs, type ReserveMovement } from '../engine/types'
+import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type LoanWhatIf, type Plan, type PurchaseInputs, type ReserveMovement, type WhatIfs } from '../engine/types'
 import { isDate, isMonth } from '../data/check'
 import { cellAt, isExcelError, type Workbook } from './xlsx'
 
@@ -27,6 +27,8 @@ export const RILEY = { id: 'riley', name: 'Riley' }
 
 export interface ReadBudget {
   inputs: BudgetInputs
+  /** Levies B5, the months until the levy's due, as the workbook counts them (inputs.whatIfs has no due month: the import works it out). */
+  levyMonthsUntilDue: number | null
   /** Cells read differently from how they look, each with what was done ("Purchase!B17: text, counted as blank"). */
   problems: string[]
 }
@@ -99,7 +101,62 @@ export function readBudget(wb: Workbook): ReadBudget {
     reserve,
     loanWhatIf: readRedraw(read, problems),
   }
-  return { inputs, problems }
+  const { whatIfs, levyMonthsUntilDue } = readWhatIfs(wb, read, new Set(lines.map((l) => l.id)), problems)
+  inputs.whatIfs = whatIfs
+  return { inputs, levyMonthsUntilDue, problems }
+}
+
+/** Rates' rate changes (A8, no change, is fixed), its cash-kept rows, and the Levies sheet's levy rows. */
+const RATE_CELLS = ['A5', 'A6', 'A7', 'A9', 'A10', 'A11', 'A12']
+const CASH_CELLS = ['A17', 'A18', 'A19', 'A20', 'A21']
+const LEVY_CELLS = ['A11', 'A12', 'A13', 'A14', 'A15', 'A16']
+
+/**
+ * The Rates and Levies sheets' inputs (step 13). A blank stays blank. A value
+ * the workbook's own checks wouldn't take (a rate change outside −0.5 to 0.5,
+ * an amount below 0, months that aren't whole, 0 to 120 until due or 1 to
+ * 120 instalments) is listed and left blank. The months until due come back
+ * as the workbook's count: the import turns them into a month. The levy line
+ * is the Spending row Levies B7's formula reads (INDEX(Spending!F33:H33, …)),
+ * by the reader's line ID ("Spending!33").
+ */
+function readWhatIfs(wb: Workbook, read: Reader, lineIds: Set<string>, problems: string[]): { whatIfs: WhatIfs; levyMonthsUntilDue: number | null } {
+  const within = (ref: string, ok: (v: number) => boolean, what: string): number | null => {
+    const v = read.number(ref)
+    if (v === null || ok(v)) return v
+    problems.push(`${ref}: ${what}; left blank`)
+    return null
+  }
+  const amount = (ref: string) => within(ref, (v) => v >= 0, 'below 0')
+  const months = (ref: string, from: number) =>
+    within(ref, (v) => Number.isInteger(v) && v >= from && v <= 120, `not a whole number of months from ${from} to 120`)
+
+  // RJPACC keeps the middle row at no change, as the template has it.
+  const middle = cellAt(wb, 'Rates!A8')?.value
+  if (typeof middle === 'number' && middle !== 0) problems.push('Rates!A8: not 0; RJPACC keeps this row as no change')
+
+  // As the template has it, INDEX(Spending!F33:H33,1,Summary!B29); $ signs and a quoted sheet name are the same cells.
+  const formula = (cellAt(wb, 'Levies!B7')?.formula ?? '').replace(/\$/g, '').replace(/'Spending'!/g, 'Spending!').replace(/\s/g, '')
+  const row = /^INDEX\(Spending!F(\d+):H\1,/.exec(formula)
+  let line: string | null = null
+  if (!row) problems.push("Levies!B7: not the template's formula, so RJPACC can't tell which line saves for levies; none chosen")
+  else if (!lineIds.has(`Spending!${row[1]}`)) problems.push(`Levies!B7: Spending row ${row[1]} has no budget line; none chosen`)
+  else line = `Spending!${row[1]}`
+
+  return {
+    whatIfs: {
+      rateChanges: RATE_CELLS.map((a) => within(`Rates!${a}`, (v) => v >= -0.5 && v <= 0.5, 'not a change from −0.5 to 0.5 (−50 to +50 points)')),
+      cashKept: CASH_CELLS.map((a) => amount(`Rates!${a}`)),
+      levy: {
+        saved: amount('Levies!B4'),
+        dueMonth: null,
+        instalments: months('Levies!B6', 1),
+        line,
+        amounts: LEVY_CELLS.map((a) => amount(`Levies!${a}`)),
+      },
+    },
+    levyMonthsUntilDue: months('Levies!B5', 0),
+  }
 }
 
 /** The schedule's length (Schedule rows 5 to 364): a month number is 1 to this. */

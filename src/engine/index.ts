@@ -46,6 +46,19 @@ export {
   type ScheduleRow,
   type ScheduleStart,
 } from './loan'
+export {
+  levyTable,
+  monthsUntil,
+  rateBase,
+  rateTable,
+  whatIfFigures,
+  type CashKeptRow,
+  type LevyFigures,
+  type LevyRow,
+  type RateBase,
+  type RateRow,
+  type WhatIfFigures,
+} from './whatifs'
 export type { InvestmentCheck } from './cashflow'
 export type { FundingStatus } from './purchase'
 

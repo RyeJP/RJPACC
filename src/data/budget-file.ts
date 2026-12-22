@@ -1,12 +1,49 @@
 // budget.json: making a new one, reading one back (checked), turning it into
 // the engine's inputs, and changing records with their last-changed times kept
 // (design §6, D13).
+import { addMonth } from '../engine/loan'
 import { ledgerOrder } from '../engine/reserve'
-import { FREQUENCIES, GROUPS, NO_LOAN_WHAT_IF, PLANS, SHARED, type BudgetInputs, type LoanWhatIf, type PayFrequency, type PurchaseInputs, type ReserveMovement, type Settlement } from '../engine/types'
+import {
+  CASH_ROWS,
+  FREQUENCIES,
+  GROUPS,
+  LEVY_ROWS,
+  NO_LOAN_WHAT_IF,
+  NO_WHAT_IFS,
+  PLANS,
+  RATE_ROWS,
+  SHARED,
+  type BudgetInputs,
+  type LoanWhatIf,
+  type PayFrequency,
+  type PurchaseInputs,
+  type ReserveMovement,
+  type Settlement,
+  type WhatIfs,
+} from '../engine/types'
 import { ledgerDate, RILEY } from '../workbook/budget-inputs'
-import { bool, date, dateOrNull, each, entries, FileProblem, format, isDate, isMonth, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
+import { bool, date, dateOrNull, each, entries, FileProblem, format, isDate, isMonth, list, num, numOrNull, obj, oneOf, parseWith, stamps, str, uniqueIds, whole, type Obj, type Parsed } from './check'
 import { normalWords } from './rules'
-import { ACCOUNT_KINDS, FORMAT, LISTS, RULE_KINDS, THEMES, type Account, type BudgetFile, type ClosedMonth, type ListKey, type Removed, type Rule, type StoredLine, type StoredLoan, type StoredMovement, type StoredSettings, type StoredSettlement } from './types'
+import { localDate } from './today'
+import {
+  ACCOUNT_KINDS,
+  FORMAT,
+  LISTS,
+  RULE_KINDS,
+  THEMES,
+  type Account,
+  type BudgetFile,
+  type ClosedMonth,
+  type ListKey,
+  type Removed,
+  type Rule,
+  type StoredLine,
+  type StoredLoan,
+  type StoredMovement,
+  type StoredSettings,
+  type StoredSettlement,
+  type StoredWhatIfs,
+} from './types'
 
 export const BUDGET_FILE = 'budget.json'
 
@@ -64,11 +101,35 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     },
     purchase: { id: 'purchase', changed: now, ...structuredClone(NO_PURCHASE), settlement: null },
     loan: storedLoan(NO_LOAN_WHAT_IF, now, false),
+    whatIfs: storedWhatIfs(NO_WHAT_IFS, now, false),
     reserve: [],
     rules: [],
     months: [],
     removed: [],
   }
+}
+
+/** The rate and levy what-ifs as budget.json keeps them: ID and time first, then the boxes, then whether the page has offered the workbook's. */
+export function storedWhatIfs(w: WhatIfs, now: string, offered: boolean, id = 'whatIfs'): StoredWhatIfs {
+  const { saved, dueMonth, instalments, line, amounts } = w.levy
+  return { id, changed: now, rateChanges: [...w.rateChanges], cashKept: [...w.cashKept], levy: { saved, dueMonth, instalments, line, amounts: [...amounts] }, offered }
+}
+
+/** The rate and levy what-ifs as the engine takes them, without their stamps or the offer. */
+export function whatIfsOf(b: BudgetFile): WhatIfs {
+  const { rateChanges, cashKept, levy } = b.whatIfs
+  return { rateChanges, cashKept, levy }
+}
+
+/** Whether every what-if box is blank. */
+export function whatIfsBlank(w: WhatIfs): boolean {
+  const { amounts, ...levy } = w.levy
+  return [...w.rateChanges, ...w.cashKept, ...amounts, ...Object.values(levy)].every((v) => v === null)
+}
+
+/** The levy's due month from the workbook's count of months until due, counted from this month (Levies B5). */
+export function dueMonthFrom(monthsUntilDue: number | null, today: string): string | null {
+  return monthsUntilDue === null ? null : addMonth(today.slice(0, 7), monthsUntilDue)
 }
 
 /**
@@ -102,6 +163,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     settings: { id: 'settings', changed: now, ...structuredClone(inputs.settings), ...app },
     purchase: { id: 'purchase', changed: now, ...structuredClone(inputs.purchase), settlement: inputs.settlement ? { ...inputs.settlement, showPage: false } : null },
     loan: storedLoan(inputs.loanWhatIf ?? NO_LOAN_WHAT_IF, now, false),
+    whatIfs: storedWhatIfs(inputs.whatIfs ?? NO_WHAT_IFS, now, false),
     reserve: inputs.reserve.map((r) => stamp(dated(r, app.trackingStart))),
     rules: [],
     months: [],
@@ -132,7 +194,8 @@ export function isEmpty(b: BudgetFile): boolean {
     trackingPlan === 'normal' &&
     reserveMonths === 0 &&
     maxPrice === 0 &&
-    [...Object.values(purchase), ...Object.values(costs), ...Object.values(loanWhatIfOf(b))].every((v) => v === null)
+    [...Object.values(purchase), ...Object.values(costs), ...Object.values(loanWhatIfOf(b))].every((v) => v === null) &&
+    whatIfsBlank(whatIfsOf(b))
   )
 }
 
@@ -141,6 +204,8 @@ export interface Imported {
   inputs: BudgetInputs
   /** First due months by the reader's line IDs ("Spending!14"). */
   firstDue: Record<string, number>
+  /** Levies B5, the months until the levy's due; none (or missing) leaves the due month blank. */
+  levyMonthsUntilDue?: number | null
 }
 
 /**
@@ -161,8 +226,13 @@ export interface Imported {
  * The lines, income and reserve entries it replaces without keeping their ID
  * go on the removed list (D52), as removing them by hand would; so do the
  * sorting rules for those lines (D65). The other rules stay.
+ *
+ * The rate and levy what-ifs come in too (step 13), replacing what's there:
+ * the levy line is the line brought in from the workbook's levy row, and the
+ * due month is the workbook's months until due counted from `today`'s month
+ * (YYYY-MM-DD; by default, `now`'s day on this PC's calendar, not UTC's).
  */
-export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFile {
+export function importInto(b: BudgetFile, imp: Imported, now: string, today = localDate(new Date(now))): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
   const reuse = <T extends { id: string }>(old: T[], same: (o: T) => boolean): string => {
     const match = old.find(same)
@@ -186,6 +256,13 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
   ]
   const gone = (list: ListKey, records: { id: string }[]): Removed[] => records.map(({ id }) => ({ id, list, changed: now }))
   const goneRules = rulesFor(b, oldLines.map((l) => l.id))
+  // The workbook's lines are first in `lines`, in the reader's order: its levy row's line by the same place.
+  const w = imp.inputs.whatIfs ?? NO_WHAT_IFS
+  const levyAt = imp.inputs.lines.findIndex((l) => l.id === w.levy.line)
+  const whatIfs: WhatIfs = {
+    ...w,
+    levy: { ...w.levy, line: levyAt === -1 ? null : lines[levyAt].id, dueMonth: dueMonthFrom(imp.levyMonthsUntilDue ?? null, today) },
+  }
   return {
     ...b,
     people,
@@ -194,6 +271,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string): BudgetFil
     settings: { ...b.settings, ...structuredClone(imp.inputs.settings), changed: now },
     purchase: { id: b.purchase.id, changed: now, ...structuredClone(imp.inputs.purchase), settlement: structuredClone(b.purchase.settlement) },
     loan: storedLoan(imp.inputs.loanWhatIf ?? NO_LOAN_WHAT_IF, now, true, b.loan.id),
+    whatIfs: storedWhatIfs(whatIfs, now, true, b.whatIfs.id),
     reserve: imp.inputs.reserve.map((r) => stamped(dated(r, b.settings.trackingStart), newId())),
     rules: b.rules.filter((r) => !goneRules.includes(r)),
     removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve), ...gone('rules', goneRules)],
@@ -208,12 +286,19 @@ export function rulesFor(b: BudgetFile, lines: string[]): Rule[] {
 /**
  * Removes a budget line, and the sorting rules that sort to it (D65), each on
  * the removed list. App sends the line's transactions back to Not sorted first
- * (unsortLine), as removing a line has done since step 6.
+ * (unsortLine), as removing a line has done since step 6. If it's the line
+ * saving for levies (step 13), the levy what-if has none after.
  */
 export function removeLine(b: BudgetFile, id: string, now: string): BudgetFile {
   const withoutLine = removeRecord(b, 'lines', id, now)
   const going = rulesFor(b, [id])
-  return { ...withoutLine, rules: b.rules.filter((r) => !going.includes(r)), removed: [...withoutLine.removed, ...going.map((r) => ({ id: r.id, list: 'rules' as const, changed: now }))] }
+  const whatIfs = b.whatIfs.levy.line === id ? { ...b.whatIfs, levy: { ...b.whatIfs.levy, line: null }, changed: now } : b.whatIfs
+  return {
+    ...withoutLine,
+    whatIfs,
+    rules: b.rules.filter((r) => !going.includes(r)),
+    removed: [...withoutLine.removed, ...going.map((r) => ({ id: r.id, list: 'rules' as const, changed: now }))],
+  }
 }
 
 /** What the engine works from (src/engine), taken from the file: its fields without the IDs' stamps or the app's own settings. */
@@ -229,6 +314,7 @@ export function toInputs(b: BudgetFile): BudgetInputs {
     reserve: ledgerOrder(b.reserve).map(({ id, date, what, cashIn, cashOut }) => ({ id, date, what, cashIn, cashOut })),
     settlement: settlementOf(b),
     loanWhatIf: loanWhatIfOf(b),
+    whatIfs: whatIfsOf(b),
   }
 }
 
@@ -342,6 +428,10 @@ function readBudget(o: Obj): BudgetFile {
   // A file from before step 12 has no loan what-if: every box blank, not yet offered.
   const loan = o.loan === undefined ? storedLoan(NO_LOAN_WHAT_IF, purchase.changed, false) : readLoan(obj(o.loan, `${w} › loan`), `${w} › loan`)
 
+  // A file from before step 13 has no rate or levy what-ifs: every box blank, not yet offered.
+  const whatIfs =
+    o.whatIfs === undefined ? storedWhatIfs(NO_WHAT_IFS, purchase.changed, false) : readWhatIfs(obj(o.whatIfs, `${w} › whatIfs`), `${w} › whatIfs`, lines)
+
   // An entry has a date, a day or a month, and what it was (D75). A file from
   // before step 10 has the workbook's label instead: read as the import reads
   // it, a label that's neither kept as what it was, at tracking start's month.
@@ -418,7 +508,52 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, reserve, rules, months, removed }
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, whatIfs, reserve, rules, months, removed }
+}
+
+/**
+ * The rate and levy what-ifs (step 13): each box blank (null) or a figure: a
+ * rate change from −0.5 to 0.5 (−50 to +50 points, the workbook's range),
+ * amounts from 0, instalments whole from 1 to 120, the due month a month, and
+ * the levy line one of the budget's (one that's gone reads as none).
+ * Each list exactly as long as the workbook's table.
+ */
+function readWhatIfs(r: Obj, at: string, lines: StoredLine[]): StoredWhatIfs {
+  const row = (key: string, where: string, o: Obj, length: number, ok: (v: number) => boolean, what: string): (number | null)[] => {
+    const values = list(o, key, where)
+    if (values.length !== length) throw new FileProblem(`${where} › ${key} should have ${length} entries`)
+    return values.map((v, i) => {
+      if (v === null) return null
+      if (typeof v !== 'number' || !Number.isFinite(v) || !ok(v)) throw new FileProblem(`${where} › ${key}[${i}] should be ${what}, or null`)
+      return v
+    })
+  }
+  const l = obj(r.levy, `${at} › levy`)
+  const lw = `${at} › levy`
+  const amount = (key: string) => {
+    if (l[key] === null) return null
+    const v = num(l, key, lw)
+    if (v < 0) throw new FileProblem(`${lw} › ${key} can't be below zero`)
+    return v
+  }
+  if (l.dueMonth !== null && !isMonth(l.dueMonth)) throw new FileProblem(`${lw} › dueMonth should be a month (YYYY-MM)`)
+  // A line that's no longer in the budget reads as none, as removing it leaves it (removeLine): it's only a
+  // what-if. So does a subscription, which the page doesn't offer (levyLines in whatifs.ts).
+  const named = l.line === null ? null : str(l, 'line', lw)
+  const line = named !== null && lines.some((x) => x.id === named && x.group !== 'subscriptions') ? named : null
+  const w: WhatIfs = {
+    rateChanges: row('rateChanges', at, r, RATE_ROWS, (v) => v >= -0.5 && v <= 0.5, 'a change from -0.5 to 0.5'),
+    cashKept: row('cashKept', at, r, CASH_ROWS, (v) => v >= 0, 'an amount from 0'),
+    levy: {
+      saved: amount('saved'),
+      dueMonth: l.dueMonth as string | null,
+      instalments: l.instalments === null ? null : whole(l, 'instalments', lw, 1, 120),
+      line,
+      amounts: row('amounts', lw, l, LEVY_ROWS, (v) => v >= 0, 'an amount from 0'),
+    },
+  }
+  const { id, changed } = stamps(r, at)
+  return storedWhatIfs(w, changed, bool(r, 'offered', at), id)
 }
 
 /** The settlement (D78): a day, figures from 0, a rate from 0 to 100%, and whether the Purchase page is shown again. */

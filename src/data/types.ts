@@ -8,7 +8,7 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, LoanWhatIf, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement } from '../engine/types'
+import type { BudgetLine, Income, LoanWhatIf, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement, WhatIfs } from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -93,6 +93,16 @@ export interface StoredLoan extends LoanWhatIf, Stamped {
 }
 
 /**
+ * The rate and levy what-ifs (the workbook's Rates and Levies sheets; step 13,
+ * log §27), and whether the Loan page has offered to bring them in from the
+ * workbook: once (D49), as the loan's. A file from before step 13 has none:
+ * read as every box blank, not yet offered.
+ */
+export interface StoredWhatIfs extends WhatIfs, Stamped {
+  offered: boolean
+}
+
+/**
  * What a sorting rule can sort a transaction as: anything but Not sorted
  * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
  * since step 10, D73).
@@ -149,6 +159,8 @@ export interface BudgetFile {
   purchase: StoredPurchase
   /** The loan's what-if (step 12). */
   loan: StoredLoan
+  /** The rate and levy what-ifs (step 13). */
+  whatIfs: StoredWhatIfs
   /** The emergency reserve's ledger, in order. */
   reserve: StoredMovement[]
   /** The sorting rules (step 7), in the order they were made. A file from before step 7 has none: read as empty. */

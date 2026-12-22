@@ -15,10 +15,11 @@
 //    file, if it has any (05-explainers, "Stored results").
 //
 // Redraw's inputs come in since step 12, here and on the Loan page's offer
-// (redrawFromWorkbook, D49). Rates, Levies, NetWorth and Investing come in
-// their own steps, 13 to 15, through this same import; Actuals never does.
+// (redrawFromWorkbook, D49); Rates and Levies since step 13, the same way
+// (whatIfsFromWorkbook). NetWorth and Investing come in their own steps, 14
+// and 15, through this same import; Actuals never does.
 import { runBudget, type BudgetFigures } from '../engine'
-import { NO_LOAN_WHAT_IF, PLANS, type BudgetInputs, type LoanWhatIf, type Plan } from '../engine/types'
+import { NO_LOAN_WHAT_IF, NO_WHAT_IFS, PLANS, type BudgetInputs, type Group, type LoanWhatIf, type Plan, type WhatIfs } from '../engine/types'
 import type { CashFlow } from '../engine/cashflow'
 import { readBudget } from './budget-inputs'
 import { cellAt, isExcelError, readWorkbook, type Workbook } from './xlsx'
@@ -28,6 +29,8 @@ export interface WorkbookImport {
   inputs: BudgetInputs
   /** Each line's first due month (1 to 12) from the Bills sheet, by the line's ID as the reader gives it ("Spending!14"). */
   firstDue: Record<string, number>
+  /** Levies B5: the months until the levy's due, as the workbook counts them; the import makes it a month (budget-file.ts, importInto). */
+  levyMonthsUntilDue: number | null
   /** Cells read differently from how they look, by cell, never their contents (D42). */
   problems: string[]
   /** The engine's figures from these inputs: what the preview shows. */
@@ -95,10 +98,17 @@ export const LAYOUT: Record<string, string> = {
   'Redraw!A13': 'Requested redraw',
   'Redraw!A14': 'Inspection month',
   'Redraw!A15': 'Term override in months',
+  'Rates!A4': 'Rate change',
+  'Rates!A16': 'Cash retained',
+  'Levies!A4': 'Saved so far',
+  'Levies!A5': 'Months until due',
+  'Levies!A6': 'Instalment months',
+  'Levies!A7': 'Monthly provision',
+  'Levies!A10': 'Levy for your lot',
 }
 
 /** The sheets the import reads. */
-const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills', 'Redraw']
+const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills', 'Redraw', 'Rates', 'Levies']
 
 /** The Bills sheet's rows: each copies one Spending or Subscriptions row (its column A formula says which). */
 const BILL_ROWS = { from: 5, to: 45 }
@@ -140,10 +150,10 @@ export function fromWorkbook(wb: Workbook): ImportRead {
   const layout = layoutProblem(wb)
   if (layout) return { ok: false, problem: layout }
   try {
-    const { inputs, problems } = readBudget(wb)
+    const { inputs, levyMonthsUntilDue, problems } = readBudget(wb)
     const firstDue = readBillMonths(wb, new Set(inputs.lines.map((l) => l.id)), problems)
     const figures = runBudget(inputs)
-    return { ok: true, read: { inputs, firstDue, problems, figures, check: checkStored(wb, figures) } }
+    return { ok: true, read: { inputs, firstDue, levyMonthsUntilDue, problems, figures, check: checkStored(wb, figures) } }
   } catch (e) {
     return { ok: false, problem: `RJPACC couldn't read the workbook: ${String(e instanceof Error ? e.message : e)}` }
   }
@@ -162,6 +172,39 @@ export function redrawFromWorkbook(bytes: Uint8Array): RedrawRead {
   const read = importWorkbook(bytes)
   if (!read.ok) return read
   return { ok: true, whatIf: read.read.inputs.loanWhatIf ?? NO_LOAN_WHAT_IF, problems: read.read.problems.filter((p) => p.startsWith('Redraw!')) }
+}
+
+/** The Rates and Levies sheets' inputs alone, for the Loan page's offer (D49). */
+export type WhatIfsRead =
+  | {
+      ok: true
+      whatIfs: WhatIfs
+      /** Levies B5, as the workbook counts them. */
+      levyMonthsUntilDue: number | null
+      /** The line that saves for levies, by its name and group, to find it among the budget's lines; null if none. */
+      levyLine: { name: string; group: Group } | null
+      problems: string[]
+    }
+  | { ok: false; problem: string }
+
+/**
+ * Reads only the Rates and Levies sheets' inputs from a workbook file (the
+ * Loan page offers them once, for a budget imported before step 13, D49), as
+ * redrawFromWorkbook reads Redraw's.
+ */
+export function whatIfsFromWorkbook(bytes: Uint8Array): WhatIfsRead {
+  const read = importWorkbook(bytes)
+  if (!read.ok) return read
+  const { inputs, levyMonthsUntilDue, problems } = read.read
+  const whatIfs = inputs.whatIfs ?? NO_WHAT_IFS
+  const line = inputs.lines.find((l) => l.id === whatIfs.levy.line)
+  return {
+    ok: true,
+    whatIfs,
+    levyMonthsUntilDue,
+    levyLine: line ? { name: line.name, group: line.group } : null,
+    problems: problems.filter((p) => p.startsWith('Rates!') || p.startsWith('Levies!')),
+  }
 }
 
 /** Why this isn't the budget workbook's layout, or null if it is. */

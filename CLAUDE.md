@@ -6,7 +6,7 @@ The workspace rules (`C:\RJP_Development\CLAUDE.md`) and Riley's user-level rule
 
 ```
 npm run typecheck        types (a few seconds)
-npm test                 tests, vitest (about 10 s; 616 on 2026-12-22)
+npm test                 tests, vitest (about 10 s; 667 on 2026-12-22)
 npm run made-up-workbook -- "<real workbook>"    remake tests\fixtures\made-up-budget*.xlsx with Excel (about 30 s; add --list to see what's replaced)
 npm run dev              the dev copy in its window ("RJPACC (dev copy)", orange icon), Vite on port 5180
 npm run dev:web          the screens in a browser at http://localhost:5180, no Tauri

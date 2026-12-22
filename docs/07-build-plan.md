@@ -22,7 +22,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 10 | Emergency reserve and money order screens; built 2026-12-21 (D73–D76) | 3 |
 | 11 | Purchase and the settlement switch; built 2026-12-21 (D77–D80) | 4 |
 | 12 | Loan schedule and redraw; built 2026-12-22 (D84–D87) | 4 |
-| 13 | Interest rates and strata levies | 4 |
+| 13 | Interest rates and strata levies; built 2026-12-22 (D89–D93) | 4 |
 | 14 | Net worth | 5 |
 | 15 | ETF projections | 6 |
 | 15b | Superannuation: tracking and projections; added 2026-12-21 (D81) | 5, 6 |
@@ -132,6 +132,7 @@ The Schedule sheet's monthly loan table (mapped in step 1) and the Redraw page. 
 The Rates and Levies what-ifs. Their inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Rates and Levies sheets.
 - **Riley tries:** their own rate rise and levy scenarios.
+- **Built 2026-12-22** (log §27): `src\engine\whatifs.ts`, `src\data\whatifs.ts`, `src\ui\RatesLevies.tsx`, `LoanBoxes.tsx`, and changes to the workbook reader, the import, `budget.json` and the Loan page. Once settled, a rate change is worked on what's owed today over the months left, from the bank's repayment (D89); the cash-kept table before settlement only (D90); the levy's savings line chosen on the page, the import setting it (D91); the levy due in a month, not a count (D92); boxes per row, points for rate changes, shaded below the cash buffer and red when short, `whatIfs` in `budget.json` with the format number kept, the whole import and the page's offer bringing both sheets in (D93). Every Rates and Levies figure matches Excel in both made-up workbooks.
 
 ## Step 14: Net worth (medium)
 

@@ -6,37 +6,37 @@
 
 | Decision | Summary | Where |
 |---|---|---|
-| D1 | RJPACC lives in its own workspace, `C:\RJP_Development\DEV_RJPACC\RJPACC`, with shared notes in… | [§1](02-discovery-log.md) |
-| D2 | Keep the FJA way of working: Riley's preferences and the laptop's traps move to… | [§1](02-discovery-log.md) |
-| D3 | The repo is private, `RyeJP/RJPACC`, pushed as RyeJP (the repo address includes the username), never as the… | [§1](02-discovery-log.md) |
-| D4 | PC first; a phone version later. The PC version is built so a phone version can follow | [§1](02-discovery-log.md) |
-| D5 | Actual spending comes in two ways: typed in purchase by purchase, and imported from ING's CSV exports. Not… | [§1](02-discovery-log.md) |
-| D6 | The Purchase tool stays, with a "settlement has happened" switch that hides it once Riley sets it | [§1](02-discovery-log.md) |
-| D7 | The first version is built in this order: (1) the monthly budget with its three plans (Normal, Frugal,… | [§1](02-discovery-log.md) |
-| D8 | RJPACC is an installed PC app with a window of its own, built with web technology (its screens are web pages… | [§2](02-discovery-log.md) |
-| D9 | The data lives on the PC only (no cloud). Riley backs it up to a USB drive by hand, so the app keeps all its… | [§2](02-discovery-log.md) |
-| D10 | The app's maths reproduces the workbook's numbers exactly; tests prove it against a made-up copy of the… | [§2](02-discovery-log.md) |
-| D11 | Imported transactions are sorted into the budget's cost lines by rules Riley confirms; a confirmed rule is… | [§2](02-discovery-log.md) |
-| D12 | The first account imported is ING Orange Everyday. Accounts may change later, so the app doesn't assume a… | [§2](02-discovery-log.md) |
-| D13 | How the phone and PC share data is decided once the PC version works. Until then the data is kept in a form… | [§2](02-discovery-log.md) |
-| D14 | The first version has all six parts of D7: the budget and plans, tracking, the money order, the loan… | [§3](02-discovery-log.md) |
-| D15 | The app carries on from year to year, with any past year viewable; no new copy at each year end | [§3](02-discovery-log.md) |
-| D16 | RJPACC is built for one person, Riley. A partner may use it later | [§3](02-discovery-log.md) |
-| D17 | The stack is FJAMNG's: Tauri 2 (window and installer), React (screens), Vite (build), Vitest (tests) | [§3](02-discovery-log.md) |
-| D18 | Setting "settlement has happened" (D6) asks Riley for the actual loan balance and the actual cash kept at… | [§4](02-discovery-log.md) |
-| D19 | The emergency reserve target stays as in the workbook: N months of the Emergency plan's total monthly… | [§4](02-discovery-log.md) |
-| D20 | The maximum purchase price is a setting Riley can change, not a fixed number in the check | [§4](02-discovery-log.md) |
-| D21 | Bill frequencies stay as in the workbook (weekly, fortnightly, monthly, quarterly, annual; quarterly bills… | [§4](02-discovery-log.md) |
-| D22 | Besides regular net pay, the app has room for irregular income (overtime, tax refunds, bonuses) | [§4](02-discovery-log.md) |
-| D23 | The app reminds Riley to back up when it's been a while since the last backup; Riley copies the data to USB… | [§4](02-discovery-log.md) |
-| D24 | The first version allows a second person: income is entered per person (Riley, and optionally one more), not… | [§4](02-discovery-log.md) |
-| D25 | The backup reminder appears when 30 days have passed since Riley last confirmed a backup; it has an "I've… | [§5](02-discovery-log.md) |
-| D26 | Irregular income is never planned in the budget; it counts only once received, in tracking (an ING credit, or… | [§5](02-discovery-log.md) |
-| D27 | The second person (D24) has their own income, spending and accounts too, not just income | [§5](02-discovery-log.md) |
-| D28 | Tracking starts on 1 January 2027. The importer skips transactions dated before then, so an export reaching… | [§6](02-discovery-log.md) |
-| D29 | Money that isn't spending (transfers between the household's own accounts, and international transaction fees… | [§6](02-discovery-log.md) |
-| D30 | Every budget line, account and income has an owner: Shared, Riley, or the partner. The household view counts… | [§7](02-discovery-log.md) |
-| D31 | The build plan (`07-build-plan.md`, steps 0–16) is agreed, with Claude's three design proposals: re-imported… | [§8](02-discovery-log.md) |
+| D1 | RJPACC lives in its own workspace, `C:\RJP_Development\DEV_RJPACC\RJPACC`, with shared notes in… | [§1](02-discovery-log-part1.md) |
+| D2 | Keep the FJA way of working: Riley's preferences and the laptop's traps move to… | [§1](02-discovery-log-part1.md) |
+| D3 | The repo is private, `RyeJP/RJPACC`, pushed as RyeJP (the repo address includes the username), never as the… | [§1](02-discovery-log-part1.md) |
+| D4 | PC first; a phone version later. The PC version is built so a phone version can follow | [§1](02-discovery-log-part1.md) |
+| D5 | Actual spending comes in two ways: typed in purchase by purchase, and imported from ING's CSV exports. Not… | [§1](02-discovery-log-part1.md) |
+| D6 | The Purchase tool stays, with a "settlement has happened" switch that hides it once Riley sets it | [§1](02-discovery-log-part1.md) |
+| D7 | The first version is built in this order: (1) the monthly budget with its three plans (Normal, Frugal,… | [§1](02-discovery-log-part1.md) |
+| D8 | RJPACC is an installed PC app with a window of its own, built with web technology (its screens are web pages… | [§2](02-discovery-log-part1.md) |
+| D9 | The data lives on the PC only (no cloud). Riley backs it up to a USB drive by hand, so the app keeps all its… | [§2](02-discovery-log-part1.md) |
+| D10 | The app's maths reproduces the workbook's numbers exactly; tests prove it against a made-up copy of the… | [§2](02-discovery-log-part1.md) |
+| D11 | Imported transactions are sorted into the budget's cost lines by rules Riley confirms; a confirmed rule is… | [§2](02-discovery-log-part1.md) |
+| D12 | The first account imported is ING Orange Everyday. Accounts may change later, so the app doesn't assume a… | [§2](02-discovery-log-part1.md) |
+| D13 | How the phone and PC share data is decided once the PC version works. Until then the data is kept in a form… | [§2](02-discovery-log-part1.md) |
+| D14 | The first version has all six parts of D7: the budget and plans, tracking, the money order, the loan… | [§3](02-discovery-log-part1.md) |
+| D15 | The app carries on from year to year, with any past year viewable; no new copy at each year end | [§3](02-discovery-log-part1.md) |
+| D16 | RJPACC is built for one person, Riley. A partner may use it later | [§3](02-discovery-log-part1.md) |
+| D17 | The stack is FJAMNG's: Tauri 2 (window and installer), React (screens), Vite (build), Vitest (tests) | [§3](02-discovery-log-part1.md) |
+| D18 | Setting "settlement has happened" (D6) asks Riley for the actual loan balance and the actual cash kept at… | [§4](02-discovery-log-part1.md) |
+| D19 | The emergency reserve target stays as in the workbook: N months of the Emergency plan's total monthly… | [§4](02-discovery-log-part1.md) |
+| D20 | The maximum purchase price is a setting Riley can change, not a fixed number in the check | [§4](02-discovery-log-part1.md) |
+| D21 | Bill frequencies stay as in the workbook (weekly, fortnightly, monthly, quarterly, annual; quarterly bills… | [§4](02-discovery-log-part1.md) |
+| D22 | Besides regular net pay, the app has room for irregular income (overtime, tax refunds, bonuses) | [§4](02-discovery-log-part1.md) |
+| D23 | The app reminds Riley to back up when it's been a while since the last backup; Riley copies the data to USB… | [§4](02-discovery-log-part1.md) |
+| D24 | The first version allows a second person: income is entered per person (Riley, and optionally one more), not… | [§4](02-discovery-log-part1.md) |
+| D25 | The backup reminder appears when 30 days have passed since Riley last confirmed a backup; it has an "I've… | [§5](02-discovery-log-part1.md) |
+| D26 | Irregular income is never planned in the budget; it counts only once received, in tracking (an ING credit, or… | [§5](02-discovery-log-part1.md) |
+| D27 | The second person (D24) has their own income, spending and accounts too, not just income | [§5](02-discovery-log-part1.md) |
+| D28 | Tracking starts on 1 January 2027. The importer skips transactions dated before then, so an export reaching… | [§6](02-discovery-log-part1.md) |
+| D29 | Money that isn't spending (transfers between the household's own accounts, and international transaction fees… | [§6](02-discovery-log-part1.md) |
+| D30 | Every budget line, account and income has an owner: Shared, Riley, or the partner. The household view counts… | [§7](02-discovery-log-part1.md) |
+| D31 | The build plan (`07-build-plan.md`, steps 0–16) is agreed, with Claude's three design proposals: re-imported… | [§8](02-discovery-log-part1.md) |
 | D32 | A design step comes before the skeleton: step 0 becomes 0a (the look, chosen from mockup boards) and 0b (the… | [§9](02-discovery-log.md) |
 | D33 | The look is B, Clear: roomy cards on a soft grey ground, one blue accent, Inter Tight for headings and… | [§10](02-discovery-log.md) |
 | D34 | Until step 3, the theme choice (Match Windows, Light, Dark) is kept in the window's own storage; step 3 moves… | [§11](02-discovery-log.md) |
@@ -94,19 +94,24 @@
 | D86 | The Ready made-up workbook also sets Redraw's three overrides (a later balance, a lender's minimum and months… | [§25](02-discovery-log.md) |
 | D87 | Claude's proposals, agreed with the plan: once settled, the schedule starts from the settlement's loan and… | [§25](02-discovery-log.md) |
 | D88 | In budget vs actual, the first planned repayment is the month after settlement, as the loan schedule's month… | [§26](02-discovery-log.md) |
+| D89 | Once settled, a rate change is worked out on what's owed as scheduled today (the Loan page's first figure)… | [§27](02-discovery-log.md) |
+| D90 | The cash-kept table (the Rates sheet's second) shows before settlement only, and again while the Purchase… | [§27](02-discovery-log.md) |
+| D91 | The levy's savings line is chosen on the page ("Saving for levies on"), from the budget's living and home… | [§27](02-discovery-log.md) |
+| D92 | The levy's first instalment is due in a month (YYYY-MM), not a count: the months of saving before it are… | [§27](02-discovery-log.md) |
+| D93 | Claude's proposals, agreed with the plan: saved so far is typed in (the levy fund's balance is the bank's… | [§27](02-discovery-log.md) |
 
 ## Log sections
 
 | § | Title | Date | File |
 |---|---|---|---|
-| 1 | Kickoff, where it lives, and the first answers | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 2 | Kind of app, data, matching the spreadsheet, the ING import | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 3 | The first version's scope, years, users, the stack | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 4 | Settlement, the spreadsheet's details, backups, a second person, ING's headings | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 5 | The ING file's format, the backup reminder, irregular income, the second person | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 6 | History, money that isn't spending, budgets for two | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 7 | Both budgets; discovery closes | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
-| 8 | The build plan agreed | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
+| 1 | Kickoff, where it lives, and the first answers | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 2 | Kind of app, data, matching the spreadsheet, the ING import | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 3 | The first version's scope, years, users, the stack | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 4 | Settlement, the spreadsheet's details, backups, a second person, ING's headings | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 5 | The ING file's format, the backup reminder, irregular income, the second person | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 6 | History, money that isn't spending, budgets for two | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 7 | Both budgets; discovery closes | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
+| 8 | The build plan agreed | 2026-12-18 | [02-discovery-log-part1.md](02-discovery-log-part1.md) |
 | 9 | Step 0a, the look | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 10 | B picked, and drawn out for every page | 2026-12-18 | [02-discovery-log.md](02-discovery-log.md) |
 | 11 | Step 0b, the app skeleton | 2026-12-20 | [02-discovery-log.md](02-discovery-log.md) |
@@ -125,3 +130,4 @@
 | 24 | Step 11 fix round, no transfers before settlement | 2026-12-21 | [02-discovery-log.md](02-discovery-log.md) |
 | 25 | Step 12, the loan schedule and redraw | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 26 | Step 12 fix round, the settlement's own month | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 27 | Step 13, interest rates and strata levies | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
