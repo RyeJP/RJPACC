@@ -102,6 +102,16 @@ export {
   type SuperStart,
   type SuperYearRow,
 } from './superannuation'
+export {
+  interestSavedThrough,
+  monthlySaving,
+  offsetResults,
+  offsetRows,
+  offsetSchedule,
+  type OffsetResults,
+  type OffsetRow,
+  type OffsetSchedule,
+} from './offset'
 export type { InvestmentCheck } from './cashflow'
 export type { FundingStatus } from './purchase'
 

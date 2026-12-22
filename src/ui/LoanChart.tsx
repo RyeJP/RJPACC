@@ -5,8 +5,11 @@
 // keys, shows both balances at that month under it. "Show as a table" swaps
 // it for the schedule by year, or every month (the Schedule sheet's columns
 // B to K).
+//
+// With an offset account (step 17, D118) the blue line is the loan with the
+// offset instead, and the table shows the offset's months.
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { scheduleMonth, type LoanSchedule } from '../engine'
+import { scheduleMonth, type LoanSchedule, type OffsetSchedule } from '../engine'
 import { niceStep } from './Bills'
 import { dollars, money } from './money'
 import { Switch } from './Switch'
@@ -37,30 +40,71 @@ export const termMonths = (s: LoanSchedule): number => Math.max(1, Math.min(Math
 /** Whether the what-if changes anything: an extra paid or a redraw taken. */
 export const hasExtras = (s: LoanSchedule): boolean => s.results.extraPaid > 0 || s.results.redrawReceived > 0
 
-export function LoanChart({ schedule: s }: { schedule: LoanSchedule }) {
+/** The loan with an offset (step 17), drawn in place of the extras: its schedule, and the line's name ("With the offset"). */
+export interface OffsetLine {
+  schedule: OffsetSchedule
+  name: string
+}
+
+/** What the chart draws: the balance as scheduled, and the other line (the extras, or the offset), if there is one. */
+interface Series {
+  base: (m: number) => number
+  other: ((m: number) => number) | null
+  otherName: string
+  /** When the other line is paid off; null if it isn't within the term. */
+  otherPaidOff: number | null
+  /** The readout's words for the other line at a month, after the balance as scheduled. */
+  readout: (m: number) => string
+}
+
+function seriesOf(s: LoanSchedule, offset?: OffsetLine): Series {
+  const base = (m: number) => (m === 0 ? s.start.balance : s.rows[m - 1].baseClosing)
+  if (offset) {
+    const rows = offset.schedule.rows
+    const closing = (m: number) => (m === 0 ? s.start.balance : rows[m - 1].closing)
+    return {
+      base,
+      other: closing,
+      otherName: offset.name,
+      otherPaidOff: offset.schedule.results.paidOff.withOffset,
+      readout: (m) => ` · ${offset.name.toLowerCase()} $${money(closing(m))} · offset $${money(rows[Math.max(0, m - 1)].offset)}`,
+    }
+  }
+  const withExtras = (m: number) => (m === 0 ? s.start.balance : s.rows[m - 1].closing)
+  return {
+    base,
+    other: hasExtras(s) ? withExtras : null,
+    otherName: hasExtras(s) ? extrasName(s) : '',
+    otherPaidOff: s.results.paidOff.withExtras,
+    readout: (m) => ` · with extras $${money(withExtras(m))} · redraw left $${money(m === 0 ? s.start.available : s.rows[m - 1].redrawLeft)}`,
+  }
+}
+
+export function LoanChart({ schedule: s, offset }: { schedule: LoanSchedule; offset?: OffsetLine }) {
   const [asTable, setAsTable] = useState(false)
+  const series = seriesOf(s, offset)
   return (
     <div className="loan-chart-box">
       <div className="card-head">
-        <Legend schedule={s} />
+        <Legend series={series} />
         <button type="button" className="btn outline" aria-pressed={asTable} onClick={() => setAsTable(!asTable)}>
           {asTable ? 'Show as a chart' : 'Show as a table'}
         </button>
       </div>
-      {asTable ? <ScheduleTable schedule={s} /> : <Chart schedule={s} />}
+      {asTable ? offset ? <OffsetTable schedule={s} offset={offset} /> : <ScheduleTable schedule={s} /> : <Chart schedule={s} series={series} />}
     </div>
   )
 }
 
-function Legend({ schedule: s }: { schedule: LoanSchedule }) {
+function Legend({ series }: { series: Series }) {
   return (
     <div className="chart-legend">
-      {hasExtras(s) && (
+      {series.other && (
         <span>
           <svg width="28" height="10" aria-hidden="true">
             <line x1="0" y1="5" x2="28" y2="5" className="line-series" />
           </svg>
-          {extrasName(s)}
+          {series.otherName}
         </span>
       )}
       <span>
@@ -82,12 +126,12 @@ function extrasName(s: LoanSchedule): string {
   return extra ? `With ${dollars(each)} extra a month` : 'With the redraw'
 }
 
-function Chart({ schedule: s }: { schedule: LoanSchedule }) {
+function Chart({ schedule: s, series }: { schedule: LoanSchedule; series: Series }) {
   const end = termMonths(s)
   const [at, setAt] = useState<number | null>(null)
-  const extras = hasExtras(s)
-  const base = (m: number) => (m === 0 ? s.start.balance : s.rows[m - 1].baseClosing)
-  const withExtras = (m: number) => (m === 0 ? s.start.balance : s.rows[m - 1].closing)
+  const extras = series.other !== null
+  const base = series.base
+  const withExtras = series.other ?? base
   let max = 0
   for (let m = 0; m <= end; m++) max = Math.max(max, base(m), withExtras(m))
   // About five grid lines (niceStep aims at three: a third of what it's given).
@@ -99,7 +143,7 @@ function Chart({ schedule: s }: { schedule: LoanSchedule }) {
     Array.from({ length: end + 1 }, (_, m) => `${m === 0 ? 'M' : 'L'}${x(m).toFixed(1)},${y(f(m)).toFixed(1)}`).join(' ')
   const grid = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step)
   const ticks = yearTicks(end)
-  const paid = s.results.paidOff
+  const paid = { scheduled: s.results.paidOff.scheduled, withExtras: series.otherPaidOff }
   const payoff = extras ? paid.withExtras : paid.scheduled
   /** The higher of the two lines at a point across the chart (in its own units). */
   const lineMax = (px: number) => {
@@ -123,7 +167,7 @@ function Chart({ schedule: s }: { schedule: LoanSchedule }) {
   }
   const summary = `Loan balance by month. As scheduled it's ${paid.scheduled === null ? 'not paid off within the term' : `paid off in ${whenText(s, paid.scheduled)}`}${
     extras
-      ? `; ${extrasName(s).toLowerCase()} ${paid.withExtras === null ? "it isn't paid off within the term" : `it's paid off in ${whenText(s, paid.withExtras)}`}`
+      ? `; ${series.otherName.toLowerCase()} ${paid.withExtras === null ? "it isn't paid off within the term" : `it's paid off in ${whenText(s, paid.withExtras)}`}`
       : ''
   }. Use the arrow keys for the balance at a month, or Show as a table.`
 
@@ -171,7 +215,7 @@ function Chart({ schedule: s }: { schedule: LoanSchedule }) {
         ) : (
           <>
             <b>{at === 0 ? 'At the start' : `After ${whenText(s, at)}`}</b>{`: as scheduled $${money(base(at))}`}
-            {extras && ` · with extras $${money(withExtras(at))} · redraw left $${money(at === 0 ? s.start.available : s.rows[at - 1].redrawLeft)}`}
+            {extras && series.readout(at)}
           </>
         )}
       </p>
@@ -353,6 +397,90 @@ function ScheduleTable({ schedule: s }: { schedule: LoanSchedule }) {
                   <td className="right">{money(r.extra)}</td>
                   <td className="right">{money(r.closing)}</td>
                   <td className="right">{money(r.redrawLeft)}</td>
+                  <td className="right">{money(r.baseClosing)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** The loan with the offset as a table (step 17): a row a year (or a month), beside the balance as scheduled. */
+function OffsetTable({ schedule: s, offset }: { schedule: LoanSchedule; offset: OffsetLine }) {
+  const [rows, setRows] = useState<Rows>('years')
+  const end = termMonths(s)
+  const months = offset.schedule.rows.slice(0, end)
+  const name = (m: number) => (s.start.firstMonth === null ? `Month ${m}` : whenText(s, m))
+  const years: { name: string; baseInterest: number; interest: number; last: (typeof months)[number] }[] = []
+  for (const r of months) {
+    const month = scheduleMonth(s.start, r.month)
+    const year = month === null ? `Year ${Math.ceil(r.month / 12)}` : month.slice(0, 4)
+    const g = years[years.length - 1]
+    if (g && g.name === year) {
+      g.baseInterest += r.baseInterest
+      g.interest += r.interest
+      g.last = r
+    } else years.push({ name: year, baseInterest: r.baseInterest, interest: r.interest, last: r })
+  }
+  const head = (labels: string[]) => (
+    <thead>
+      <tr>
+        {labels.map((l, i) => (
+          <th key={l} scope="col" className={i === 0 ? 'left' : 'right'}>
+            {l}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  )
+  return (
+    <>
+      <Switch<Rows>
+        label="Rows"
+        choices={[
+          { value: 'years', label: 'By year' },
+          { value: 'months', label: 'Every month' },
+        ]}
+        value={rows}
+        onChange={setRows}
+        soft
+      />
+      <div className="table-scroll loan-table">
+        {rows === 'years' ? (
+          <table className="table plain">
+            {head(['Year', 'Balance as scheduled', 'Balance with the offset', 'Interest as scheduled', 'Interest with the offset', 'Offset in its last month'])}
+            <tbody>
+              {years.map((y) => (
+                <tr key={y.name}>
+                  <th scope="row" className="left">
+                    {y.name}
+                  </th>
+                  <td className="right">{money(y.last.baseClosing)}</td>
+                  <td className="right">{money(y.last.closing)}</td>
+                  <td className="right">{money(y.baseInterest)}</td>
+                  <td className="right">{money(y.interest)}</td>
+                  <td className="right">{money(y.last.offset)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <table className="table plain">
+            {head(['Month', 'Opening', 'Offset', 'Interest', 'Repayment', 'Closing', 'As scheduled'])}
+            <tbody>
+              {months.map((r) => (
+                <tr key={r.month}>
+                  <th scope="row" className="left">
+                    {name(r.month)}
+                  </th>
+                  <td className="right">{money(r.opening)}</td>
+                  <td className="right">{money(r.offset)}</td>
+                  <td className="right">{money(r.interest)}</td>
+                  <td className="right">{money(r.paid)}</td>
+                  <td className="right">{money(r.closing)}</td>
                   <td className="right">{money(r.baseClosing)}</td>
                 </tr>
               ))}

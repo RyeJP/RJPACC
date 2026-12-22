@@ -38,6 +38,7 @@ import {
   ACCOUNT_KINDS,
   FORMAT,
   LISTS,
+  LOAN_KINDS,
   RULE_KINDS,
   THEMES,
   type Account,
@@ -52,6 +53,8 @@ import {
   type StoredMonthEnd,
   type StoredMovement,
   type StoredNetWorth,
+  type StoredOffset,
+  type StoredOffsetBalance,
   type StoredSettings,
   type StoredSettlement,
   type StoredSuper,
@@ -75,9 +78,14 @@ export function newId(): string {
   return crypto.randomUUID()
 }
 
-/** The app's own settings, as a new budget starts (tracking from 1 January 2027, D28; backups every 30 days, D25). */
+/** The app's own settings, as a new budget starts (tracking from 1 January 2027, D28; backups every 30 days, D25; a redraw, as the workbook's, D115). */
 function appSettings(today: string) {
-  return { trackingStart: '2027-01-01', backupDays: 30, theme: 'system' as const, lastBackup: null, firstRun: today }
+  return { trackingStart: '2027-01-01', backupDays: 30, theme: 'system' as const, lastBackup: null, firstRun: today, loanKind: 'redraw' as const }
+}
+
+/** The offset's what-if as budget.json keeps it (step 17): ID and time first, then the box. */
+export function storedOffset(addEachMonth: number | null, now: string, id = 'offset'): StoredOffset {
+  return { id, changed: now, addEachMonth }
 }
 
 const NO_PURCHASE: PurchaseInputs = {
@@ -126,6 +134,8 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     super: storedSuper(SUPER_INFLATION, now),
     superPeople: [],
     superBalances: [],
+    offset: storedOffset(null, now),
+    offsetBalances: [],
     removed: [],
   }
 }
@@ -265,6 +275,8 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     super: storedSuper(SUPER_INFLATION, now),
     superPeople: [],
     superBalances: [],
+    offset: storedOffset(null, now),
+    offsetBalances: [],
     removed: [],
   }
 }
@@ -340,7 +352,8 @@ export interface Imported {
  * opening ETF value is the settlement row's ETFs, with NetWorth's (D94).
  *
  * Super (step 15b) isn't in the workbook: its settings and balances are kept
- * as they are (D110).
+ * as they are (D110). Nor is the offset (step 17): the loan's kind, the
+ * offset's what-if and its balances are kept too (D120).
  */
 export function importInto(b: BudgetFile, imp: Imported, now: string, today = localDate(new Date(now))): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
@@ -520,6 +533,8 @@ function readBudget(o: Obj): BudgetFile {
     theme: oneOf(s, 'theme', sw, THEMES),
     lastBackup: dateOrNull(s, 'lastBackup', sw),
     firstRun: date(s, 'firstRun', sw),
+    // A file from before step 17 has none: a redraw, as the workbook's (D115).
+    loanKind: s.loanKind === undefined ? 'redraw' : oneOf(s, 'loanKind', sw, LOAN_KINDS),
   }
 
   const p = obj(o.purchase, `${w} › purchase`)
@@ -668,6 +683,21 @@ function readBudget(o: Obj): BudgetFile {
     if (superBalances.findIndex((x) => x.person === s.person && x.date === s.date) < i) throw new FileProblem(`${w} › superBalances[${i}] is a second balance for the same person on the same day`)
   })
 
+  // A file from before step 17 has no offset: nothing added each month, no balances (D120).
+  const offset = o.offset === undefined ? storedOffset(null, purchase.changed) : readOffset(obj(o.offset, `${w} › offset`), `${w} › offset`)
+  const offsetBalances =
+    o.offsetBalances === undefined
+      ? []
+      : each(o, 'offsetBalances', w, (r, at): StoredOffsetBalance => {
+          const amount = num(r, 'amount', at)
+          if (amount < 0) throw new FileProblem(`${at} › amount can't be below zero`)
+          return { ...stamps(r, at), date: date(r, 'date', at), amount }
+        })
+  uniqueIds(offsetBalances, `${w} › offsetBalances`)
+  offsetBalances.forEach((s, i) => {
+    if (offsetBalances.findIndex((x) => x.date === s.date) < i) throw new FileProblem(`${w} › offsetBalances[${i}] is a second balance on the same day`)
+  })
+
   // A file from before step 5 has no removed list: nothing removed yet (D52).
   const removed =
     o.removed === undefined
@@ -696,9 +726,22 @@ function readBudget(o: Obj): BudgetFile {
     super: superSetting,
     superPeople,
     superBalances,
+    offset,
+    offsetBalances,
     removed,
   }
 }
+
+/** The offset's what-if (step 17): the amount added each month, blank or from 0 to 100,000,000 (D119). */
+function readOffset(r: Obj, at: string): StoredOffset {
+  const add = r.addEachMonth === null ? null : num(r, 'addEachMonth', at)
+  if (add !== null && (add < 0 || add > OFFSET_ADD_MAX)) throw new FileProblem(`${at} › addEachMonth should be from 0 to ${OFFSET_ADD_MAX}`)
+  const { id, changed } = stamps(r, at)
+  return storedOffset(add, changed, id)
+}
+
+/** The most the offset's what-if adds a month (the workbook's limit for monthly amounts, as Investing's). */
+export const OFFSET_ADD_MAX = 100_000_000
 
 /** Whether a figure is in a range (inclusive). */
 const within = (v: number, r: { min: number; max: number }) => v >= r.min && v <= r.max

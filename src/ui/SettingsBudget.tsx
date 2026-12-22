@@ -14,7 +14,7 @@
 import { useEffect, useState } from 'react'
 import type { SettingsChange } from '../data/budget-file'
 import { isDate } from '../data/check'
-import type { StoredPerson, StoredSettings } from '../data/types'
+import type { LoanKind, StoredPerson, StoredSettings } from '../data/types'
 import { PLANS, type Plan } from '../engine/types'
 import { showDate } from './dates'
 import { Dialog } from './Dialog'
@@ -174,6 +174,12 @@ const FIGURES: { key: PlanFigure; label: string; months?: boolean }[] = [
   { key: 'maxPrice', label: 'Maximum purchase price' },
 ]
 
+/** What the loan has beside it (step 17, D115). */
+const LOAN_KIND_CHOICES: { kind: LoanKind; label: string }[] = [
+  { kind: 'redraw', label: 'Redraw' },
+  { kind: 'offset', label: 'Offset account' },
+]
+
 export function PlansCard({ settings, hidden, onChange }: { settings: StoredSettings; hidden: number; onChange: (change: SettingsChange) => void }) {
   return (
     <section className="card wide" aria-labelledby="plans">
@@ -196,6 +202,29 @@ export function PlansCard({ settings, hidden, onChange }: { settings: StoredSett
           ))}
         </div>
         <span className="sub">Tracking (from step 8) and the projections use it; This month marks it.</span>
+      </div>
+      <div className="field">
+        <span className="label" id="loan-kind-label">
+          The loan has
+        </span>
+        <div role="group" aria-labelledby="loan-kind-label" className="switch">
+          {LOAN_KIND_CHOICES.map((c) => (
+            <button
+              key={c.kind}
+              type="button"
+              className="seg"
+              aria-pressed={settings.loanKind === c.kind}
+              onClick={() => settings.loanKind !== c.kind && onChange({ loanKind: c.kind })}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <span className="sub">
+          {settings.loanKind === 'offset'
+            ? 'Loan and what-ifs shows the offset account, and what adding to it would change. The emergency reserve is kept in it.'
+            : 'Loan and what-ifs shows the redraw and extra repayments, as the spreadsheet’s Redraw sheet.'}
+        </span>
       </div>
       <div className="figure-grid">
         {FIGURES.map((f) => (

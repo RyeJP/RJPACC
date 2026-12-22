@@ -14,8 +14,14 @@
 // While every box is blank, the page offers once to bring in the Redraw
 // sheet's figures from the workbook (D49), and the Rates and Levies sheets'
 // the same way.
+//
+// With an offset account (step 17, D115, Settings › Plans and money order),
+// the offset's sections (LoanOffset.tsx) take the redraw's place: "What if I
+// pay extra?", the Redraw sheet's offer and the redraw available are hidden,
+// their figures kept for if Redraw is chosen again.
 import { useRef, useState } from 'react'
 import { loanProblem, offersRedraw, type LoanChange, type LoanField } from '../data/loan'
+import { offsetFigures, type OffsetFigures } from '../data/offset'
 import { rateToPercent } from '../data/purchase'
 import type { BudgetFile } from '../data/types'
 import { offersWhatIfs } from '../data/whatifs'
@@ -26,6 +32,7 @@ import { showDate } from './dates'
 import { Dialog } from './Dialog'
 import { Box, Figure, MonthPicker } from './LoanBoxes'
 import { duration, hasExtras, LoanChart, monthYear, whenText } from './LoanChart'
+import { OffsetCard, OffsetInspect, OffsetWhatIf, type OffsetEdits } from './LoanOffset'
 import { dollars, money } from './money'
 import { RatesLevies, WhatIfsOffer, type WhatIfEdits } from './RatesLevies'
 
@@ -38,6 +45,8 @@ export interface LoanEdits {
   onDecline: () => void
   /** The rate and levy what-ifs (step 13). */
   whatIfs: WhatIfEdits
+  /** The offset account (step 17). */
+  offset: OffsetEdits
 }
 
 export interface LoanProps {
@@ -58,39 +67,47 @@ export function Loan({ budget, figures, today, edits }: LoanProps) {
   const problemOf = (field: LoanField) => (v: number | string | null) => loanProblem(field, v, budget, today)
   const change = (field: LoanField) => (v: number | string | null) => edits.onChange({ [field]: v })
   const dated = s.start.firstMonth !== null
+  const o = budget.settings.loanKind === 'offset' ? offsetFigures(budget, figures, today) : null
 
   return (
     <>
       <div className="page-tools">
         <p className="sub">
           {settled
-            ? `Home loan · settled ${showDate(settled.date)} · $${money(settled.loan)}${term ? ` over ${term} years` : ''}`
-            : `Before settlement: the purchase's estimates, a loan of $${money(figures.loan.balance)}${term ? ` over ${term} years` : ''}. Once settlement is recorded, the loan counts from what happened, month by month.`}
+            ? `Home loan${o ? ' with an offset account' : ''} · settled ${showDate(settled.date)} · $${money(settled.loan)}${term ? ` over ${term} years` : ''}`
+            : `Before settlement: the purchase's estimates, a loan of $${money(figures.loan.balance)}${term ? ` over ${term} years` : ''}${o ? ', with an offset account' : ''}. Once settlement is recorded, the loan counts from what happened, month by month.`}
         </p>
       </div>
-      {offersRedraw(budget) && <RedrawOffer onBringIn={edits.onBringIn} onDecline={edits.onDecline} />}
+      {!o && offersRedraw(budget) && <RedrawOffer onBringIn={edits.onBringIn} onDecline={edits.onDecline} />}
       {offersWhatIfs(budget) && <WhatIfsOffer onBringIn={edits.whatIfs.onBringIn} onDecline={edits.whatIfs.onDecline} />}
       <div className="cards">
-        <Stats schedule={s} today={today} settled={settled !== null} />
+        <Stats schedule={s} today={today} settled={settled !== null} offset={o} />
 
-        <section className="card wide-row" aria-labelledby="pay-extra">
-          <h2 id="pay-extra">What if I pay extra?</h2>
-          <div className="figure-grid">
-            <Box id="loan-extra" label="Extra each month" value={w.extraPerMonth} problemOf={problemOf('extraPerMonth')} onChange={change('extraPerMonth')} />
-            <Box id="loan-redraw" label="One redraw" value={w.redrawAmount} problemOf={problemOf('redrawAmount')} onChange={change('redrawAmount')} />
-            <MonthOf
-              id="loan-redraw-in"
-              label="Redraw in"
-              schedule={s}
-              value={w.redrawMonth}
-              problemOf={problemOf('redrawMonth')}
-              onChange={change('redrawMonth')}
-            />
-          </div>
-          <Strip schedule={s} />
-          <Results schedule={s} />
-          <LoanChart schedule={s} />
-        </section>
+        {o ? (
+          <>
+            <OffsetCard budget={budget} figures={figures} offset={o} today={today} edits={edits.offset} />
+            <OffsetWhatIf budget={budget} figures={figures} offset={o} edits={edits.offset} />
+          </>
+        ) : (
+          <section className="card wide-row" aria-labelledby="pay-extra">
+            <h2 id="pay-extra">What if I pay extra?</h2>
+            <div className="figure-grid">
+              <Box id="loan-extra" label="Extra each month" value={w.extraPerMonth} problemOf={problemOf('extraPerMonth')} onChange={change('extraPerMonth')} />
+              <Box id="loan-redraw" label="One redraw" value={w.redrawAmount} problemOf={problemOf('redrawAmount')} onChange={change('redrawAmount')} />
+              <MonthOf
+                id="loan-redraw-in"
+                label="Redraw in"
+                schedule={s}
+                value={w.redrawMonth}
+                problemOf={problemOf('redrawMonth')}
+                onChange={change('redrawMonth')}
+              />
+            </div>
+            <Strip schedule={s} />
+            <Results schedule={s} />
+            <LoanChart schedule={s} />
+          </section>
+        )}
 
         <section className="card wide-row" aria-labelledby="look-at">
           <h2 id="look-at">At a month you choose</h2>
@@ -103,7 +120,7 @@ export function Loan({ budget, figures, today, edits }: LoanProps) {
               problemOf={problemOf('inspectMonth')}
               onChange={change('inspectMonth')}
             />
-            <Inspect schedule={s} asked={w.inspectMonth} />
+            {o ? <OffsetInspect schedule={s} offset={o} asked={w.inspectMonth} /> : <Inspect schedule={s} asked={w.inspectMonth} />}
           </div>
         </section>
 
@@ -114,14 +131,16 @@ export function Loan({ budget, figures, today, edits }: LoanProps) {
             what-if, never the budget's planned repayment.
           </p>
           <div className="figure-grid">
-            <Box
-              id="loan-available"
-              label="Redraw available now"
-              value={w.redrawAvailable}
-              hint="Blank: none yet. Extra repayments add to it."
-              problemOf={problemOf('redrawAvailable')}
-              onChange={change('redrawAvailable')}
-            />
+            {!o && (
+              <Box
+                id="loan-available"
+                label="Redraw available now"
+                value={w.redrawAvailable}
+                hint="Blank: none yet. Extra repayments add to it."
+                problemOf={problemOf('redrawAvailable')}
+                onChange={change('redrawAvailable')}
+              />
+            )}
             <Box
               id="loan-later"
               label="A later balance"
@@ -171,15 +190,19 @@ export function Loan({ budget, figures, today, edits }: LoanProps) {
 
         <RatesLevies budget={budget} figures={figures} today={today} edits={edits.whatIfs} />
       </div>
-      <p className="sub">Interest is worked out monthly at the loan's rate, as the spreadsheet does. Check redraw access and fees with your lender.</p>
+      <p className="sub">
+        {o
+          ? "Interest is worked out monthly at the loan's rate, on what's owed less the offset at each month's start. Your lender works it out day by day, so its statement is the true figure; this is an estimate."
+          : "Interest is worked out monthly at the loan's rate, as the spreadsheet does. Check redraw access and fees with your lender."}
+      </p>
     </>
   )
 }
 
-/** The board's four figures: the balance, the rate, the repayment, and when it's paid off as scheduled. */
-function Stats({ schedule: s, today, settled }: { schedule: LoanSchedule; today: string; settled: boolean }) {
+/** The board's four figures: the balance, the rate, the repayment, and when it's paid off as scheduled (or, with an offset, with it as it is). */
+function Stats({ schedule: s, today, settled, offset }: { schedule: LoanSchedule; today: string; settled: boolean; offset: OffsetFigures | null }) {
   const now = scheduledToday(s, today)
-  const paid = s.results.paidOff.scheduled
+  const paid = offset ? offset.held.results.paidOff.withOffset : s.results.paidOff.scheduled
   const later = s.start.startsFrom === 'later-balance'
   const balanceNote =
     now === null
@@ -190,7 +213,7 @@ function Stats({ schedule: s, today, settled }: { schedule: LoanSchedule; today:
         ? later
           ? 'the later balance, no repayments since'
           : 'at settlement, no repayments yet'
-        : `after ${now.repayments} repayment${now.repayments === 1 ? '' : 's'}, as scheduled`
+        : `after ${now.repayments} repayment${now.repayments === 1 ? '' : 's'}, ${offset ? 'with the offset, an estimate' : 'as scheduled'}`
   const payment = {
     bank: "a month, the bank's",
     lender: "a month, the lender's minimum",
@@ -198,13 +221,14 @@ function Stats({ schedule: s, today, settled }: { schedule: LoanSchedule; today:
   }[s.start.paymentFrom]
   return (
     <div className="stat-cards">
-      <Stat name="Loan balance" value={dollars(now?.balance ?? s.start.balance)} note={balanceNote} />
+      {/* With an offset, what's owed with it (the same loan as Paid off, D118); before any repayment, the start either way. */}
+      <Stat name="Loan balance" value={dollars(offset && now ? offset.owedNow : (now?.balance ?? s.start.balance))} note={balanceNote} />
       <Stat name="Interest rate" value={`${rateToPercent(s.start.rate).toFixed(2)}%`} note={settled ? "the settlement's" : "the estimate's"} />
       <Stat name="Repayment" value={dollars(s.start.payment)} note={payment} />
       <Stat
         name="Paid off"
         value={paid === null ? 'Not in the term' : s.start.firstMonth ? monthYear(scheduleMonth(s.start, paid)!) : `After ${duration(paid)}`}
-        note={paid === null ? (s.start.balance === 0 ? 'no loan' : "the repayment doesn't clear it") : 'as scheduled'}
+        note={paid === null ? (s.start.balance === 0 ? 'no loan' : "the repayment doesn't clear it") : offset ? 'with the offset as it is' : 'as scheduled'}
       />
     </div>
   )

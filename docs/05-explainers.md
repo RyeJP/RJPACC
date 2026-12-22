@@ -48,6 +48,7 @@ What's particular to this project, in plain words.
 - [Net worth and equity, and a chart that doesn't start at 0](#net-worth-and-equity-and-a-chart-that-doesnt-start-at-0)
 - [ETF projections, and ETFs first or loan first](#etf-projections-and-etfs-first-or-loan-first)
 - [Super: the guarantee, the contributions tax, and today's dollars](#super-the-guarantee-the-contributions-tax-and-todays-dollars)
+- [How an offset saves interest](#how-an-offset-saves-interest)
 - [Installing RJPACC, and its versions](#installing-rjpacc-and-its-versions)
 <!-- /contents -->
 
@@ -453,6 +454,22 @@ Added 2026-12-22 for step 15b (log §30).
 **What isn't counted.** The *concessional cap* is a yearly limit on the employer's contributions and salary sacrifice together; amounts over it are taxed at your own rate. *Division 293* is an extra 15% on concessional contributions when income is high. Neither is in the projection, nor is drawing super down after you retire. They're on the list for later (`04-open-questions.md`).
 
 **Net worth's Super box.** Net worth keeps one Super figure for the household, as the spreadsheet did. When you add a month-end, it starts from the people's newest balances on the Super page added up, so you type each statement once. It does this only when that's newer than the row before and covers everyone who has super balances; otherwise it starts from the row before, like the other boxes.
+
+## How an offset saves interest
+
+Added 2026-12-22 for step 17 (log §34).
+
+**What it is.** An offset account is an ordinary transaction or savings account linked to the home loan. The bank doesn't pay interest on it. Instead, before working out the loan's interest, it takes the offset's balance off what's owed. Owe $450,000 at 6% and a month's interest is about $2,250 (6% ÷ 12 × $450,000). With $20,000 in the offset, it's charged on $430,000 instead: about $2,150, so $100 less that month.
+
+**Why the loan is paid off sooner.** The repayment doesn't change; the bank set it when the loan started. So the $100 that didn't go on interest goes on the loan itself, and next month there's a little less owed, so a little less interest, and so on. Over 25 or 30 years that adds up to years sooner and tens of thousands of dollars of interest. Loan and what-ifs shows both: when it's paid off with the offset, and how much sooner than without it.
+
+**The money stays yours.** Unlike an extra repayment, nothing goes into the loan: you can spend from the offset whenever you like, and the saving simply shrinks while the balance is lower. That's why RJPACC keeps the emergency reserve there (D120): it's ready for an emergency, and lowers the interest meanwhile.
+
+**Offset or extra repayments?** For interest, a dollar in the offset and a dollar paid off the loan save exactly the same. The differences are access (an offset is just an account; getting extra repayments back out is a *redraw*, which some lenders limit or charge for) and, if the home is ever rented out, tax: money redrawn for private use can muddy which part of the loan is deductible, and money in an offset doesn't. That last part is worth asking an accountant about if it ever applies.
+
+**How RJPACC works it out** (D118). Month by month, as the spreadsheet's schedule: each month's interest on what's owed less the offset at the month's start, then the repayment. Months gone by use the offset as you recorded it: your typed balances, or before the first one the reserve's ledger (the reserve is part of the offset). Months to come keep today's offset, plus whatever "What if I add to the offset?" adds. Your bank works interest out *daily* on each day's balance and charges it monthly, so a balance that rises mid-month saves a bit more than RJPACC counts, and one that dips saves a bit less. That's why the page calls it an estimate, and the bank's statement is the true figure. Comparing the two now and then is a good check (a to-do once the loan settles).
+
+**Typing balances.** RJPACC can't read a Macquarie export (it reads ING's), so you type the offset's balance from the bank's app now and then, as with super. Each one is counted from its day until the next. Monthly is plenty: the closer together they are, the closer the estimate.
 
 ## Installing RJPACC, and its versions
 

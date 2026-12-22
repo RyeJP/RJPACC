@@ -47,6 +47,7 @@ import {
 import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleDraft } from '../data/rules'
 import { loadYears, type Loaded, type YearState } from '../data/load'
 import { bringInRedraw, changeLoanWhatIf, declineLoanOffer } from '../data/loan'
+import { addOffsetBalance, changeOffsetAdd, changeOffsetBalance, removeOffsetBalance } from '../data/offset'
 import { bringInWhatIfs, changeWhatIf, declineWhatIfsOffer } from '../data/whatifs'
 import { bringInInvesting, changeInvesting, declineInvestingOffer } from '../data/investing'
 import { addMonthEnd, bringInNetWorth, changeMonthEnd, changeSettlementBalances, declineNetWorthOffer, removeMonthEnd } from '../data/networth'
@@ -487,6 +488,12 @@ export function App({
       onChange: (box, value) => void update((b, now) => changeWhatIf(b, box, value, today, now)),
       onBringIn: (read) => void update((b, now) => bringInWhatIfs(b, read, today, now)),
       onDecline: () => void update((b, now) => declineWhatIfsOffer(b, now)),
+    },
+    // Since step 17, the offset account: the what-if's amount added each month, and its balances.
+    offset: {
+      onAdd: (value) => void update((b, now) => changeOffsetAdd(b, value, now)),
+      onSaveBalance: (id, fields) => update((b, now) => (id ? changeOffsetBalance(b, id, fields, today, now) : addOffsetBalance(b, fields, today, now))),
+      onRemoveBalance: (id) => void update((b, now) => removeOffsetBalance(b, id, now)),
     },
   }
   // Net worth (step 14): the month-ends and the settlement row's own boxes, and the workbook's NetWorth sheet, offered once (D98).

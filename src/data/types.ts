@@ -62,6 +62,10 @@ export interface Account extends Stamped {
   imported: boolean
 }
 
+/** What the loan has beside it (step 17, D115): a redraw, as the workbook's Redraw sheet, or an offset account. */
+export const LOAN_KINDS = ['redraw', 'offset'] as const
+export type LoanKind = (typeof LOAN_KINDS)[number]
+
 export const THEMES = ['system', 'light', 'dark'] as const
 /** Match Windows, Light or Dark (Settings › Look). */
 export type Theme = (typeof THEMES)[number]
@@ -81,6 +85,8 @@ export interface StoredSettings extends Settings, Stamped {
   lastBackup: string | null
   /** The day RJPACC first made its data; the reminder counts from it until the first backup (D45). YYYY-MM-DD. */
   firstRun: string
+  /** Redraw or offset (step 17, D115). A file from before step 17 has none: read as redraw. */
+  loanKind: LoanKind
 }
 
 /**
@@ -168,6 +174,22 @@ export interface StoredSuperPerson extends SuperSettings, Stamped {
 export type StoredSuperBalance = SuperBalance & Stamped
 
 /**
+ * The offset's what-if (step 17, D119): how much more goes into the offset
+ * each month; blank counts as nothing. A file from before step 17 has none:
+ * read as blank.
+ */
+export interface StoredOffset extends Stamped {
+  addEachMonth: number | null
+}
+
+/** The offset account's balance on a day, typed from the lender's app or statement (step 17, D116): one a day. */
+export interface StoredOffsetBalance extends Stamped {
+  /** YYYY-MM-DD. */
+  date: string
+  amount: number
+}
+
+/**
  * What a sorting rule can sort a transaction as: anything but Not sorted
  * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
  * since step 10, D73).
@@ -199,7 +221,7 @@ export interface ClosedMonth extends Stamped, MonthPlan {
 }
 
 /** The lists of records in budget.json. */
-export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months', 'monthEnds', 'superPeople', 'superBalances'] as const
+export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months', 'monthEnds', 'superPeople', 'superBalances', 'offsetBalances'] as const
 export type ListKey = (typeof LISTS)[number]
 
 /**
@@ -244,6 +266,10 @@ export interface BudgetFile {
   superPeople: StoredSuperPerson[]
   /** The people's super balances (step 15b), in the order they were added. A file from before step 15b has none: read as empty. */
   superBalances: StoredSuperBalance[]
+  /** The offset's what-if (step 17). */
+  offset: StoredOffset
+  /** The offset account's balances (step 17), in the order they were added. A file from before step 17 has none: read as empty. */
+  offsetBalances: StoredOffsetBalance[]
   /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
   removed: Removed[]
 }

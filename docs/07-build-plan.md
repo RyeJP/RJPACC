@@ -27,6 +27,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 15 | ETF projections; built 2026-12-22 (D100–D103) | 6 |
 | 15b | Superannuation: tracking and projections; added 2026-12-21 (D81), built 2026-12-22 (D104–D110) | 5, 6 |
 | 16 | Installer and first release; built 2026-12-22 (D111–D113), release 1.0.0 | n/a |
+| 17 | The offset account; added and built 2026-12-22 (D115–D120) | 4 |
 
 ## Step 0a: The look (high)
 
@@ -160,6 +161,13 @@ Added 2026-12-21 at Riley's request (D81, log §22): "We also need to add tracki
 Built with the `fja-release` skill: version, checks, the installer, recorded. Riley installs it, imports the real workbook and an ING export into the real data folder, and runs it alongside the spreadsheet until satisfied (D14).
 - **Riley tries:** installing, the first real import, the first USB backup.
 - **Built 2026-12-22** (log §31): release 1.0.0 (D111), `src-tauri\target\release\bundle\nsis\RJPACC_1.0.0_x64-setup.exe`, tagged `v1.0.0`. The installed RJPACC starts empty in `Documents\RJPACC`, the dev copy keeping its own figures (D112); Settings shows the version, and `tests\version.test.ts` keeps the three files' versions equal (D113).
+
+## Step 17: The offset account (high)
+
+Added 2026-12-22 after release 1.0.0, at Riley's request (log §34): "The loan being used is an offset account not a redraw account now, can you have options for both in setting or something so that I can keep track of what money is in the offset account?" The loan will be with Macquarie, not yet settled; the everyday money stays at ING.
+- **Tested:** with no offset, exactly the Schedule's columns B to D in both made-up workbooks; months with an offset worked by hand; the offset on a day from typed balances, the reserve and the plan; the balances' checks; the screens.
+- **Riley tries:** the switch; the offset before settlement and its what-if; after settlement, typed balances and the interest against the lender's statement.
+- **Built 2026-12-22** (log §34): `src\engine\offset.ts`, `src\data\offset.ts`, `src\ui\LoanOffset.tsx`, `OffsetChart.tsx`, `OffsetBalanceDialog.tsx`, and changes to the Loan page, its chart, Settings and Money order. The loan's kind a setting (D115); balances typed (D116); the offset on a day (D117); the maths and the page (D118); the what-if (D119); elsewhere (D120). Released as 1.1.0.
 
 ## After the first version
 

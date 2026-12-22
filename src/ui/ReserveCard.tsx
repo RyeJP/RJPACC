@@ -18,7 +18,18 @@ export const fullIn = (m: number | 'Paused'): string => (m === 'Paused' ? 'Pause
 /** Months to cover as written in Settings: "1 month", "6 months", "4.5 months". */
 export const monthsText = (n: number): string => `${Math.round(n * 100) / 100} ${n === 1 ? 'month' : 'months'}`
 
-export function ReserveCard({ figures, months, explain = false }: { figures: BudgetFigures; months: number; explain?: boolean }) {
+export function ReserveCard({
+  figures,
+  months,
+  explain = false,
+  inOffset = false,
+}: {
+  figures: BudgetFigures
+  months: number
+  explain?: boolean
+  /** The loan has an offset account, which the reserve is kept in (step 17, D120): Money order says so. */
+  inOffset?: boolean
+}) {
   const r = figures.reserve
   const share = r.target > 0 ? Math.min(1, Math.max(0, r.balance / r.target)) : 0
   return (
@@ -54,6 +65,7 @@ export function ReserveCard({ figures, months, explain = false }: { figures: Bud
           {dollars(figures.expenses.emergency.total)}.
         </p>
       )}
+      {explain && inOffset && <p className="sub">Kept in the offset account, where it lowers the loan's interest (Loan and what-ifs).</p>}
       {r.target > 0 && (
         <dl className="breakdown">
           <div>

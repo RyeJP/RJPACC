@@ -120,6 +120,12 @@
 | D112 | The installed RJPACC starts empty, in its own `Documents\RJPACC`: Riley imports the real workbook and the ING… | [§31](02-discovery-log.md) |
 | D113 | Claude's proposals, agreed with the plan: Settings › Data and backups ends with which RJPACC this is, "RJPACC… | [§31](02-discovery-log.md) |
 | D114 | Every box reads from the left, amounts included (they had read from the right since step 5), also the boxes… | [§32](02-discovery-log.md) |
+| D115 | The loan's kind is a setting, Settings › Plans and money order's "The loan has: Redraw \| Offset account":… | [§34](02-discovery-log.md) |
+| D116 | The offset's balances are typed, from the lender's app or statement (the offset is at another bank, so no… | [§34](02-discovery-log.md) |
+| D117 | The offset on a day: the newest typed balance on or before it. Before the first, once settled, the reserve's… | [§34](02-discovery-log.md) |
+| D118 | The maths, month by month from the schedule's start: interest = rate ÷ 12 × max(0, what's owed − the offset… | [§34](02-discovery-log.md) |
+| D119 | "What if I add to the offset?": one box, Add each month (from next month; month 2 before settlement), blank… | [§34](02-discovery-log.md) |
+| D120 | Elsewhere: Money order's reserve card says it's kept in the offset account. Net worth doesn't change (the… | [§34](02-discovery-log.md) |
 
 ## Log sections
 
@@ -158,3 +164,4 @@
 | 31 | Step 16, the installer and release 1.0.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 32 | Fix round: boxes from the left, no "…" | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 33 | Fix round: the second scroll bar | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 34 | Step 17, the offset account | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

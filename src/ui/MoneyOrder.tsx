@@ -60,7 +60,7 @@ export function MoneyOrder({ budget, figures, today, edits, onGoToPurchase }: Mo
       <div className="cards">
         <CheckCard figures={figures} plan={plan} months={budget.settings.reserveMonths} onGoToPurchase={onGoToPurchase} />
         <StepByStep figures={figures} plan={plan} moved={topUpIn(budget, today.slice(0, 7))} />
-        <ReserveCard figures={figures} months={budget.settings.reserveMonths} explain />
+        <ReserveCard figures={figures} months={budget.settings.reserveMonths} explain inOffset={budget.settings.loanKind === 'offset'} />
         <Ledger budget={budget} figures={figures} onOpen={setOpen} />
       </div>
       <p className="sub">Dollars a month. The cash buffer, the ETF and extra loan targets and the reserve's months are in Settings › Plans and money order.</p>
