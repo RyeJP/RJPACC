@@ -8,7 +8,23 @@
 // formula typed into an input cell counts as its result, and a cost line
 // without a known frequency counts as nothing. Each such cell is listed in
 // `problems` (by cell, never its contents) for step 4's preview to show.
-import { FREQUENCIES, SHARED, type BudgetInputs, type BudgetLine, type Frequency, type Group, type LoanWhatIf, type Plan, type PurchaseInputs, type ReserveMovement, type WhatIfs } from '../engine/types'
+import {
+  FREQUENCIES,
+  SHARED,
+  type BalanceKey,
+  type Balances,
+  type BudgetInputs,
+  type BudgetLine,
+  type Frequency,
+  type Group,
+  type LoanWhatIf,
+  type MonthEnd,
+  type NetWorthInputs,
+  type Plan,
+  type PurchaseInputs,
+  type ReserveMovement,
+  type WhatIfs,
+} from '../engine/types'
 import { isDate, isMonth } from '../data/check'
 import { cellAt, isExcelError, type Workbook } from './xlsx'
 
@@ -103,7 +119,53 @@ export function readBudget(wb: Workbook): ReadBudget {
   }
   const { whatIfs, levyMonthsUntilDue } = readWhatIfs(wb, read, new Set(lines.map((l) => l.id)), problems)
   inputs.whatIfs = whatIfs
+  inputs.netWorth = readNetWorth(read, problems)
   return { inputs, levyMonthsUntilDue, problems }
+}
+
+/** NetWorth's month-end rows: January to December of Summary B28's year. */
+const NET_WORTH_ROWS = { from: 6, to: 17 }
+/** NetWorth's typed-in columns, B to G. */
+const NET_WORTH_COLUMNS: [string, BalanceKey][] = [
+  ['B', 'property'],
+  ['C', 'loan'],
+  ['D', 'cash'],
+  ['E', 'etfs'],
+  ['F', 'super'],
+  ['G', 'otherDebts'],
+]
+
+/**
+ * The NetWorth sheet's inputs (step 14, D94, D98): the settlement row's ETFs
+ * (Investing B5, which NetWorth E5 copies), super (F5) and other debts (G5),
+ * and each month-end row with any balance (rows 6 to 17, January to December
+ * of the trackers' calendar year, Summary B28). A blank stays blank; a balance
+ * below 0 is listed and left blank, as RJPACC's boxes take none. If the year
+ * isn't a year, the month-ends can't be dated: listed, and left out.
+ */
+function readNetWorth(read: Reader, problems: string[]): NetWorthInputs {
+  const amount = (ref: string): number | null => {
+    const v = read.number(ref)
+    if (v === null || v >= 0) return v
+    problems.push(`${ref}: below 0; left blank`)
+    return null
+  }
+  const settlement = { etfs: amount('Investing!B5'), super: amount('NetWorth!F5'), otherDebts: amount('NetWorth!G5') }
+  const monthEnds: MonthEnd[] = []
+  let year: number | null | undefined
+  for (let row = NET_WORTH_ROWS.from; row <= NET_WORTH_ROWS.to; row++) {
+    const b = Object.fromEntries(NET_WORTH_COLUMNS.map(([col, key]) => [key, amount(`NetWorth!${col}${row}`)])) as Balances
+    if (Object.values(b).every((v) => v === null)) continue
+    if (year === undefined) {
+      const y = read.number('Summary!B28')
+      year = y !== null && Number.isInteger(y) && y >= 2000 && y <= 2100 ? y : null
+      if (year === null) problems.push("Summary!B28: not a year, so NetWorth's months can't be dated; its month-ends aren't brought in")
+    }
+    if (year === null) continue
+    const month = `${year}-${String(row - NET_WORTH_ROWS.from + 1).padStart(2, '0')}`
+    monthEnds.push({ id: `NetWorth!${row}`, month, ...b })
+  }
+  return { settlement, monthEnds }
 }
 
 /** Rates' rate changes (A8, no change, is fixed), its cash-kept rows, and the Levies sheet's levy rows. */

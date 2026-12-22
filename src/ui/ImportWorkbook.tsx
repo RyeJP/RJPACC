@@ -57,7 +57,7 @@ export function ImportRow({ empty, onImport }: ImportProps) {
     <div className="row">
       <div className="field">
         <span className="label">Budget workbook</span>
-        <span>Bring in the budget, plans, purchase, reserve ledger, bill months and the loan's what-if from your spreadsheet.</span>
+        <span>Bring in the budget, plans, purchase, reserve ledger, bill months, the loan's what-ifs and net worth from your spreadsheet.</span>
         {done && (
           <span className="sub" role="status">
             {done}
@@ -198,6 +198,7 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
         <Tile figure={lines.length} what="budget lines" note={`${count('living')} living, ${count('home')} home, ${count('subscriptions')} subscriptions`} main />
         <Tile figure={billMonths} what="bill months" note="First due months from Bills" />
         <Tile figure={r.inputs.reserve.length} what="reserve entries" note="The emergency cash ledger" />
+        <Tile figure={r.inputs.netWorth?.monthEnds.length ?? 0} what="month-ends" note="Balances from NetWorth" />
       </div>
       <p className="sub">Also: your net pay (as Riley's, monthly), the plan settings, and the purchase figures. Every line comes in as Shared.</p>
 
@@ -254,8 +255,9 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
 
       <p className="sub">
         Also brought in: the Redraw, Rates and Levies sheets' what-ifs, for Loan and what-ifs (the levy's months until due become the month it falls in,
-        counted from this month). Not brought in now: NetWorth (step 14) and Investing (step 15) come in their own steps, through this same import. Actuals
-        isn't imported: tracking starts from transactions on 1 January 2027.
+        counted from this month), and NetWorth's month-ends and settlement row (with Investing's opening ETF value, the ETFs at settlement), for Net worth.
+        Not brought in now: the rest of Investing comes in step 15, through this same import. Actuals isn't imported: tracking starts from transactions on 1
+        January 2027.
       </p>
 
       {!empty && (
@@ -263,7 +265,7 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
           <div className="banner-text">
             <p>
               <b>This replaces the budget RJPACC has now:</b> the lines and income (Shared and Riley's), the plan settings, the purchase's estimates, the reserve ledger,
-              the bill months and the loan's what-if. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
+              the bill months, the what-ifs, and net worth's month-ends and its settlement row's ETFs, super and other debts. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
               transactions and settlement stay. The budget as it is now is kept as <b>budget.before-import.json</b> in the data folder, so it can be put back; it takes the
               place of any kept by an earlier import.
             </p>

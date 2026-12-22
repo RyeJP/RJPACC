@@ -99,6 +99,12 @@
 | D91 | The levy's savings line is chosen on the page ("Saving for levies on"), from the budget's living and home… | [§27](02-discovery-log.md) |
 | D92 | The levy's first instalment is due in a month (YYYY-MM), not a count: the months of saving before it are… | [§27](02-discovery-log.md) |
 | D93 | Claude's proposals, agreed with the plan: saved so far is typed in (the levy fund's balance is the bank's… | [§27](02-discovery-log.md) |
+| D94 | The Net worth page has one row per month-end, any month up to this one (before settlement too), one row a… | [§28](02-discovery-log.md) |
+| D95 | Equity and net worth are exactly the sheet's: equity needs property and loan, net worth all six balances (0… | [§28](02-discovery-log.md) |
+| D96 | "Add a month-end" suggests the month after the newest row (the settlement's month with none yet, else last… | [§28](02-discovery-log.md) |
+| D97 | Super is one figure for the household, as the workbook's; step 15b decides whether it becomes each person's… | [§28](02-discovery-log.md) |
+| D98 | The whole workbook import brings NetWorth in (D49): its month-ends replace the ones there (onto the removed… | [§28](02-discovery-log.md) |
+| D99 | Claude's proposals, agreed with the plan: the headline is the newest month-end (or settlement) with a net… | [§28](02-discovery-log.md) |
 
 ## Log sections
 
@@ -131,3 +137,4 @@
 | 25 | Step 12, the loan schedule and redraw | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 26 | Step 12 fix round, the settlement's own month | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 27 | Step 13, interest rates and strata levies | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 28 | Step 14, net worth | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

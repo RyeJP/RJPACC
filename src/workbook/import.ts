@@ -16,10 +16,11 @@
 //
 // Redraw's inputs come in since step 12, here and on the Loan page's offer
 // (redrawFromWorkbook, D49); Rates and Levies since step 13, the same way
-// (whatIfsFromWorkbook). NetWorth and Investing come in their own steps, 14
-// and 15, through this same import; Actuals never does.
+// (whatIfsFromWorkbook), and NetWorth since step 14 (netWorthFromWorkbook,
+// with Investing B5, the settlement's ETFs). The rest of Investing comes in
+// step 15, through this same import; Actuals never does.
 import { runBudget, type BudgetFigures } from '../engine'
-import { NO_LOAN_WHAT_IF, NO_WHAT_IFS, PLANS, type BudgetInputs, type Group, type LoanWhatIf, type Plan, type WhatIfs } from '../engine/types'
+import { NO_LOAN_WHAT_IF, NO_NET_WORTH, NO_WHAT_IFS, PLANS, type BudgetInputs, type Group, type LoanWhatIf, type NetWorthInputs, type Plan, type WhatIfs } from '../engine/types'
 import type { CashFlow } from '../engine/cashflow'
 import { readBudget } from './budget-inputs'
 import { cellAt, isExcelError, readWorkbook, type Workbook } from './xlsx'
@@ -105,10 +106,21 @@ export const LAYOUT: Record<string, string> = {
   'Levies!A6': 'Instalment months',
   'Levies!A7': 'Monthly provision',
   'Levies!A10': 'Levy for your lot',
+  'Summary!A28': 'Calendar year',
+  'NetWorth!B4': 'Property value',
+  'NetWorth!C4': 'Loan balance',
+  'NetWorth!D4': 'Cash',
+  'NetWorth!E4': 'ETFs',
+  'NetWorth!F4': 'Super',
+  'NetWorth!G4': 'Other debts',
+  'NetWorth!A5': 'Settlement',
+  'NetWorth!A6': 'Jan',
+  'NetWorth!A17': 'Dec',
+  'Investing!A5': 'Opening ETF value',
 }
 
 /** The sheets the import reads. */
-const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills', 'Redraw', 'Rates', 'Levies']
+const SHEETS = ['Summary', 'Spending', 'Subscriptions', 'Reserve', 'Purchase', 'Bills', 'Redraw', 'Rates', 'Levies', 'NetWorth', 'Investing']
 
 /** The Bills sheet's rows: each copies one Spending or Subscriptions row (its column A formula says which). */
 const BILL_ROWS = { from: 5, to: 45 }
@@ -204,6 +216,26 @@ export function whatIfsFromWorkbook(bytes: Uint8Array): WhatIfsRead {
     levyMonthsUntilDue,
     levyLine: line ? { name: line.name, group: line.group } : null,
     problems: problems.filter((p) => p.startsWith('Rates!') || p.startsWith('Levies!')),
+  }
+}
+
+/** The NetWorth sheet's inputs alone, for the Net worth page's offer (D49, D98). */
+export type NetWorthRead = { ok: true; netWorth: NetWorthInputs; problems: string[] } | { ok: false; problem: string }
+
+/**
+ * Reads only the NetWorth sheet's inputs from a workbook file (the Net worth
+ * page offers them once, for a budget imported before step 14), as
+ * redrawFromWorkbook reads Redraw's: the month-ends, and the settlement row's
+ * ETFs (Investing B5), super and other debts.
+ */
+export function netWorthFromWorkbook(bytes: Uint8Array): NetWorthRead {
+  const read = importWorkbook(bytes)
+  if (!read.ok) return read
+  const { inputs, problems } = read.read
+  return {
+    ok: true,
+    netWorth: inputs.netWorth ?? NO_NET_WORTH,
+    problems: problems.filter((p) => p.startsWith('NetWorth!') || p.startsWith('Investing!') || p.startsWith('Summary!B28')),
   }
 }
 

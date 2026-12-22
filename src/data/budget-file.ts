@@ -7,18 +7,23 @@ import {
   CASH_ROWS,
   FREQUENCIES,
   GROUPS,
+  BALANCE_KEYS,
   LEVY_ROWS,
   NO_LOAN_WHAT_IF,
+  NO_NET_WORTH,
   NO_WHAT_IFS,
   PLANS,
   RATE_ROWS,
   SHARED,
   type BudgetInputs,
   type LoanWhatIf,
+  type MonthEnd,
+  type NetWorthInputs,
   type PayFrequency,
   type PurchaseInputs,
   type ReserveMovement,
   type Settlement,
+  type SettlementBalances,
   type WhatIfs,
 } from '../engine/types'
 import { ledgerDate, RILEY } from '../workbook/budget-inputs'
@@ -39,7 +44,9 @@ import {
   type Rule,
   type StoredLine,
   type StoredLoan,
+  type StoredMonthEnd,
   type StoredMovement,
+  type StoredNetWorth,
   type StoredSettings,
   type StoredSettlement,
   type StoredWhatIfs,
@@ -105,8 +112,34 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     reserve: [],
     rules: [],
     months: [],
+    netWorth: storedNetWorth(NO_NET_WORTH.settlement, now, false),
+    monthEnds: [],
     removed: [],
   }
+}
+
+/** The settlement row's net worth boxes as budget.json keeps them: ID and time first, then the boxes, then whether the page has offered the workbook's. */
+export function storedNetWorth(s: SettlementBalances, now: string, offered: boolean, id = 'netWorth'): StoredNetWorth {
+  return { id, changed: now, etfs: s.etfs, super: s.super, otherDebts: s.otherDebts, offered }
+}
+
+/** A month-end as budget.json keeps it: ID and time first, the month, then the balances in the sheet's order. */
+export function storedMonthEnd(m: Omit<MonthEnd, 'id'>, id: string, now: string): StoredMonthEnd {
+  return { id, changed: now, month: m.month, property: m.property, loan: m.loan, cash: m.cash, etfs: m.etfs, super: m.super, otherDebts: m.otherDebts }
+}
+
+/** The NetWorth sheet's inputs as the engine takes them, without the stamps or the offer. */
+export function netWorthOf(b: BudgetFile): NetWorthInputs {
+  const { etfs, super: sup, otherDebts } = b.netWorth
+  return {
+    settlement: { etfs, super: sup, otherDebts },
+    monthEnds: b.monthEnds.map(({ id, month, property, loan, cash, etfs: e, super: s, otherDebts: d }) => ({ id, month, property, loan, cash, etfs: e, super: s, otherDebts: d })),
+  }
+}
+
+/** Whether net worth holds nothing: no month-ends, and the settlement's boxes blank. */
+export function netWorthBlank(n: NetWorthInputs): boolean {
+  return n.monthEnds.length === 0 && Object.values(n.settlement).every((v) => v === null)
 }
 
 /** The rate and levy what-ifs as budget.json keeps them: ID and time first, then the boxes, then whether the page has offered the workbook's. */
@@ -167,6 +200,8 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     reserve: inputs.reserve.map((r) => stamp(dated(r, app.trackingStart))),
     rules: [],
     months: [],
+    netWorth: storedNetWorth((inputs.netWorth ?? NO_NET_WORTH).settlement, now, false),
+    monthEnds: (inputs.netWorth ?? NO_NET_WORTH).monthEnds.map((m) => storedMonthEnd(m, m.id, now)),
     removed: [],
   }
 }
@@ -175,10 +210,10 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
 export const BEFORE_IMPORT_FILE = 'budget.before-import.json'
 
 /**
- * Nothing an import would replace holds anything yet: no lines, income or
- * reserve entries, and the plan settings, purchase and loan what-if as a new
- * budget has them, with no settlement. Anything else is kept as
- * budget.before-import.json first (D50).
+ * Nothing an import would replace holds anything yet: no lines, income,
+ * reserve entries or month-ends, and the plan settings, purchase, what-ifs and
+ * the settlement's net worth boxes as a new budget has them, with no
+ * settlement. Anything else is kept as budget.before-import.json first (D50).
  */
 export function isEmpty(b: BudgetFile): boolean {
   const { cashBuffer, etfTarget, extraLoanTarget, trackingPlan, reserveMonths, maxPrice } = b.settings
@@ -195,7 +230,8 @@ export function isEmpty(b: BudgetFile): boolean {
     reserveMonths === 0 &&
     maxPrice === 0 &&
     [...Object.values(purchase), ...Object.values(costs), ...Object.values(loanWhatIfOf(b))].every((v) => v === null) &&
-    whatIfsBlank(whatIfsOf(b))
+    whatIfsBlank(whatIfsOf(b)) &&
+    netWorthBlank(netWorthOf(b))
   )
 }
 
@@ -231,6 +267,10 @@ export interface Imported {
  * the levy line is the line brought in from the workbook's levy row, and the
  * due month is the workbook's months until due counted from `today`'s month
  * (YYYY-MM-DD; by default, `now`'s day on this PC's calendar, not UTC's).
+ *
+ * So does the NetWorth sheet (step 14, D98): its month-ends replace the ones
+ * there (each onto the removed list), and its settlement boxes the page's;
+ * once brought in, the Net worth page doesn't offer it again.
  */
 export function importInto(b: BudgetFile, imp: Imported, now: string, today = localDate(new Date(now))): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
@@ -263,6 +303,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string, today = lo
     ...w,
     levy: { ...w.levy, line: levyAt === -1 ? null : lines[levyAt].id, dueMonth: dueMonthFrom(imp.levyMonthsUntilDue ?? null, today) },
   }
+  const netWorth = imp.inputs.netWorth ?? NO_NET_WORTH
   return {
     ...b,
     people,
@@ -274,7 +315,16 @@ export function importInto(b: BudgetFile, imp: Imported, now: string, today = lo
     whatIfs: storedWhatIfs(whatIfs, now, true, b.whatIfs.id),
     reserve: imp.inputs.reserve.map((r) => stamped(dated(r, b.settings.trackingStart), newId())),
     rules: b.rules.filter((r) => !goneRules.includes(r)),
-    removed: [...b.removed, ...gone('incomes', oldIncomes), ...gone('lines', oldLines), ...gone('reserve', b.reserve), ...gone('rules', goneRules)],
+    netWorth: storedNetWorth(netWorth.settlement, now, true, b.netWorth.id),
+    monthEnds: netWorth.monthEnds.map((m) => storedMonthEnd(m, newId(), now)),
+    removed: [
+      ...b.removed,
+      ...gone('incomes', oldIncomes),
+      ...gone('lines', oldLines),
+      ...gone('reserve', b.reserve),
+      ...gone('rules', goneRules),
+      ...gone('monthEnds', b.monthEnds),
+    ],
   }
 }
 
@@ -315,6 +365,7 @@ export function toInputs(b: BudgetFile): BudgetInputs {
     settlement: settlementOf(b),
     loanWhatIf: loanWhatIfOf(b),
     whatIfs: whatIfsOf(b),
+    netWorth: netWorthOf(b),
   }
 }
 
@@ -499,6 +550,23 @@ function readBudget(o: Obj): BudgetFile {
     if (months.findIndex((x) => x.month === m.month) < i) throw new FileProblem(`${w} › months[${i}] is a month already marked complete`)
   })
 
+  // A file from before step 14 has no net worth: the settlement's boxes blank, not yet offered, and no month-ends.
+  const netWorth =
+    o.netWorth === undefined ? storedNetWorth(NO_NET_WORTH.settlement, purchase.changed, false) : readNetWorth(obj(o.netWorth, `${w} › netWorth`), `${w} › netWorth`)
+  const monthEnds =
+    o.monthEnds === undefined
+      ? []
+      : each(o, 'monthEnds', w, (r, at): StoredMonthEnd => {
+          const { id, changed } = stamps(r, at)
+          if (!isMonth(r.month)) throw new FileProblem(`${at} › month should be a month (YYYY-MM)`)
+          const b = balances(r, at, BALANCE_KEYS)
+          return storedMonthEnd({ month: r.month, property: b.property, loan: b.loan, cash: b.cash, etfs: b.etfs, super: b.super, otherDebts: b.otherDebts }, id, changed)
+        })
+  uniqueIds(monthEnds, `${w} › monthEnds`)
+  monthEnds.forEach((m, i) => {
+    if (monthEnds.findIndex((x) => x.month === m.month) < i) throw new FileProblem(`${w} › monthEnds[${i}] is a month that already has a row`)
+  })
+
   // A file from before step 5 has no removed list: nothing removed yet (D52).
   const removed =
     o.removed === undefined
@@ -508,7 +576,32 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, whatIfs, reserve, rules, months, removed }
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, whatIfs, reserve, rules, months, netWorth, monthEnds, removed }
+}
+
+/**
+ * Balances (step 14): each blank (null) or a figure from 0. Not held to
+ * cents: the workbook's may have more, as the loan what-if's may.
+ */
+function balances<K extends string>(r: Obj, at: string, keys: readonly K[]): Record<K, number | null> {
+  const out = {} as Record<K, number | null>
+  for (const key of keys) {
+    if (r[key] === null) {
+      out[key] = null
+      continue
+    }
+    const v = num(r, key, at)
+    if (v < 0) throw new FileProblem(`${at} › ${key} can't be below zero`)
+    out[key] = v
+  }
+  return out
+}
+
+/** The settlement row's net worth boxes (step 14): ETFs, super and other debts, each blank or from 0, and whether the page has offered the workbook's. */
+function readNetWorth(r: Obj, at: string): StoredNetWorth {
+  const b = balances(r, at, ['etfs', 'super', 'otherDebts'] as const)
+  const { id, changed } = stamps(r, at)
+  return storedNetWorth(b, changed, bool(r, 'offered', at), id)
 }
 
 /**

@@ -8,7 +8,7 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, LoanWhatIf, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement, WhatIfs } from '../engine/types'
+import type { BudgetLine, Income, LoanWhatIf, MonthEnd, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement, SettlementBalances, WhatIfs } from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -102,6 +102,20 @@ export interface StoredWhatIfs extends WhatIfs, Stamped {
   offered: boolean
 }
 
+/** A month-end's balances (the NetWorth sheet's rows 6 to 17; step 14, D94). One a month. */
+export type StoredMonthEnd = MonthEnd & Stamped
+
+/**
+ * The NetWorth sheet's settlement row's own boxes (ETFs, super and other
+ * debts at settlement; step 14, D94), and whether the Net worth page has
+ * offered to bring the sheet in from the workbook: once (D49, D98), as the
+ * Loan page's offers. A file from before step 14 has none: read as every box
+ * blank, not yet offered.
+ */
+export interface StoredNetWorth extends SettlementBalances, Stamped {
+  offered: boolean
+}
+
 /**
  * What a sorting rule can sort a transaction as: anything but Not sorted
  * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
@@ -134,7 +148,7 @@ export interface ClosedMonth extends Stamped, MonthPlan {
 }
 
 /** The lists of records in budget.json. */
-export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months'] as const
+export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months', 'monthEnds'] as const
 export type ListKey = (typeof LISTS)[number]
 
 /**
@@ -167,6 +181,10 @@ export interface BudgetFile {
   rules: Rule[]
   /** The months marked complete (step 8, D68), in the order they were marked. A file from before step 8 has none: read as empty. */
   months: ClosedMonth[]
+  /** The settlement row's own net worth boxes and the page's offer (step 14). */
+  netWorth: StoredNetWorth
+  /** The month-ends' balances (step 14), in the order they were added. A file from before step 14 has none: read as empty. */
+  monthEnds: StoredMonthEnd[]
   /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
   removed: Removed[]
 }

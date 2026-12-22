@@ -7,6 +7,7 @@ import { groupTotals, incomeMonthly, lineAnnual, lineMonthly, perPlan, subscript
 import { cashFlow, etfAfterTarget, expenses, investmentCheck, type CashFlow, type Expenses, type InvestmentCheck } from './cashflow'
 import { periods, type Periods } from './frequency'
 import { loanSchedule, type LoanSchedule } from './loan'
+import { netWorthFigures, type NetWorthFigures } from './networth'
 import { loanInUse, purchase, type Loan, type Purchase } from './purchase'
 import { monthsToTarget, reservePosition, type ReservePosition } from './reserve'
 import { SHARED, type BudgetInputs, type BudgetLine, type PerPlan, type Plan } from './types'
@@ -59,6 +60,17 @@ export {
   type RateRow,
   type WhatIfFigures,
 } from './whatifs'
+export {
+  equity,
+  missingBalances,
+  monthEndDay,
+  netWorth,
+  netWorthFigures,
+  scheduledAtMonthEnd,
+  settlementBalances,
+  type NetWorthFigures,
+  type NetWorthRow,
+} from './networth'
 export type { InvestmentCheck } from './cashflow'
 export type { FundingStatus } from './purchase'
 
@@ -115,6 +127,8 @@ export interface BudgetFigures {
   loan: Loan
   /** The loan schedule and its redraw what-if (the Schedule and Redraw sheets; step 12), from the loan in use. */
   schedule: LoanSchedule
+  /** The NetWorth sheet (step 14): the settlement row and the month-ends, with their equity and net worth. */
+  netWorth: NetWorthFigures
   /** Each plan's monthly expenses: living (subscriptions included), mortgage, home, total. */
   expenses: PerPlan<Expenses>
   reserve: Reserve
@@ -174,6 +188,7 @@ export function runBudget(inputs: BudgetInputs): BudgetFigures {
     purchase: estimate,
     loan,
     schedule: loanSchedule(inputs.loanWhatIf, loan, inputs.purchase.termYears),
+    netWorth: netWorthFigures(inputs.netWorth, loan, inputs.purchase.price),
     expenses: planExpenses,
     reserve,
     investmentCheck: check,

@@ -19,6 +19,7 @@
 // Since step 11 it shows Purchase (in the menu until settlement, D77), changes
 // the estimates, and records, changes and takes away the settlement (D78, D79).
 // Since step 12 it shows Loan and what-ifs and changes the loan's what-if.
+// Since step 14 it shows Net worth, and adds, changes and removes month-ends.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -45,6 +46,7 @@ import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleD
 import { loadYears, type Loaded, type YearState } from '../data/load'
 import { bringInRedraw, changeLoanWhatIf, declineLoanOffer } from '../data/loan'
 import { bringInWhatIfs, changeWhatIf, declineWhatIfsOffer } from '../data/whatifs'
+import { addMonthEnd, bringInNetWorth, changeMonthEnd, changeSettlementBalances, declineNetWorthOffer, removeMonthEnd } from '../data/networth'
 import { changePurchase, changeSettlement, purchasePageShown, settle, showPurchasePage, unsettle } from '../data/purchase'
 import { addEntry, changeEntry, removeEntry } from '../data/reserve'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
@@ -72,6 +74,7 @@ import { Bills } from './Bills'
 import { Budget, type BudgetEdits } from './Budget'
 import { Loan, type LoanEdits } from './Loan'
 import { MoneyOrder, type MoneyOrderEdits } from './MoneyOrder'
+import { NetWorth, type NetWorthEdits } from './NetWorth'
 import { PAGES, type PageId } from './pages'
 import { Purchase, type PurchaseEdits } from './Purchase'
 import { Settings } from './Settings'
@@ -480,6 +483,16 @@ export function App({
       onDecline: () => void update((b, now) => declineWhatIfsOffer(b, now)),
     },
   }
+  // Net worth (step 14): the month-ends and the settlement row's own boxes, and the workbook's NetWorth sheet, offered once (D98).
+  const netWorthEdits: NetWorthEdits = {
+    onSave: (id, fields) => update((b, now) => (id ? changeMonthEnd(b, id, fields, today, now) : addMonthEnd(b, fields, today, now))),
+    onRemove: (id) => void update((b, now) => removeMonthEnd(b, id, now)),
+    onSettlement: (s) => update((b, now) => changeSettlementBalances(b, s, now)),
+    onBringIn: (n) => void update((b, now) => bringInNetWorth(b, n, now)),
+    onDecline: () => void update((b, now) => declineNetWorthOffer(b, now)),
+    onGoToPurchase: () => setCurrent('purchase'),
+    onGoToSettings: () => setCurrent('settings'),
+  }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -597,7 +610,8 @@ export function App({
           <h1>{title}</h1>
           {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
-        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase' || page.id === 'loan') && figures?.ok === false ? (
+        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase' || page.id === 'loan' || page.id === 'net-worth') &&
+        figures?.ok === false ? (
           <div className="cards">
             <section className="card">
               <p className="sub">
@@ -612,6 +626,8 @@ export function App({
           <MoneyOrder budget={budget!} figures={figures.figures} today={today} edits={moneyOrderEdits} onGoToPurchase={() => setCurrent('purchase')} />
         ) : shows('loan') && figures?.ok ? (
           <Loan budget={budget!} figures={figures.figures} today={today} edits={loanEdits} />
+        ) : shows('net-worth') && figures?.ok ? (
+          <NetWorth budget={budget!} figures={figures.figures} today={today} edits={netWorthEdits} />
         ) : page.id === 'purchase' && budget && figures?.ok ? (
           <Purchase budget={budget} figures={figures.figures} today={today} edits={purchaseEdits} />
         ) : page.id === 'budget' && budget && figures?.ok ? (
@@ -648,7 +664,7 @@ export function App({
             }}
             dev={store.dev ? { pretend, onPretend: choosePretend } : null}
           />
-        ) : (page.id === 'month' || page.id === 'money-order' || page.id === 'loan') && budget && isEmpty(budget) ? (
+        ) : (page.id === 'month' || page.id === 'money-order' || page.id === 'loan' || page.id === 'net-worth') && budget && isEmpty(budget) ? (
           <div className="cards">
             <section className="card" aria-labelledby="start">
               <h2 id="start">Start by importing your workbook</h2>

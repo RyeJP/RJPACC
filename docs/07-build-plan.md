@@ -139,6 +139,7 @@ The Rates and Levies what-ifs. Their inputs come in from the workbook through st
 The settlement row (or the actual figures after the switch), month-end balances, equity and net worth, and a chart over time. Any rows already in the workbook's NetWorth come in through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's NetWorth sheet.
 - **Riley tries:** enters a month's balances.
+- **Built 2026-12-22** (log §28): `src\engine\networth.ts`, `src\data\networth.ts`, `src\ui\NetWorth.tsx`, `NetWorthChart.tsx`, `MonthEndDialog.tsx`, and changes to the workbook reader, the import and `budget.json`. A row per month-end, any month up to this one, and the settlement row from the loan in use, with its own ETFs (Investing B5, kept here for step 15), super and other debts (D94); equity and net worth exactly the sheet's, a blank leaving them blank (D95); "Add a month-end" from the row before, the loan as scheduled (D96); one Super figure (D97); the whole import and the page's offer bringing NetWorth in (D98); the headline, the chart by date with its readout marking a row, `netWorth` and `monthEnds` in `budget.json` with the format number kept (D99). Every equity and net worth matches Excel in both made-up workbooks.
 
 ## Step 15: ETF projections (high)
 

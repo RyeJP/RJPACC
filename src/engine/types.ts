@@ -192,7 +192,47 @@ export interface BudgetInputs {
   loanWhatIf?: LoanWhatIf
   /** The Rates and Levies sheets' inputs (step 13); missing is all blank. */
   whatIfs?: WhatIfs
+  /** The NetWorth sheet's inputs (step 14); missing is none. */
+  netWorth?: NetWorthInputs
 }
+
+/** A month-end row's six balances, in the NetWorth sheet's column order (B to G). */
+export const BALANCE_KEYS = ['property', 'loan', 'cash', 'etfs', 'super', 'otherDebts'] as const
+export type BalanceKey = (typeof BALANCE_KEYS)[number]
+
+/**
+ * A row's balances (NetWorth B to G; step 14, D94, D95). Each may be blank
+ * (null), as the sheet's cells may; 0 is a balance of nothing, which counts.
+ * The loan and other debts are what's owed, as positive figures.
+ */
+export type Balances = Record<BalanceKey, number | null>
+
+/** One month-end's balances (NetWorth rows 6 to 17): the month, YYYY-MM. */
+export interface MonthEnd extends Balances {
+  id: string
+  month: string
+}
+
+/**
+ * The settlement row's own boxes (NetWorth E5, F5, G5): the ETFs held at
+ * settlement (the workbook's Investing B5, its opening ETF value, kept once
+ * here: D94), super and other debts. The rest of the row is the loan in use's.
+ */
+export interface SettlementBalances {
+  etfs: number | null
+  super: number | null
+  otherDebts: number | null
+}
+
+/** The NetWorth sheet's inputs (step 14). */
+export interface NetWorthInputs {
+  settlement: SettlementBalances
+  /** Any order; one a month. */
+  monthEnds: MonthEnd[]
+}
+
+/** None: the settlement's boxes blank and no month-ends. */
+export const NO_NET_WORTH: NetWorthInputs = { settlement: { etfs: null, super: null, otherDebts: null }, monthEnds: [] }
 
 /** The rate changes typed in (Rates A5 to A7 and A9 to A12; A8, no change, is fixed). */
 export const RATE_ROWS = 7

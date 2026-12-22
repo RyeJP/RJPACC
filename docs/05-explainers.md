@@ -45,6 +45,7 @@ What's particular to this project, in plain words.
 - [What settlement changes](#what-settlement-changes)
 - [The loan schedule and the redraw what-if](#the-loan-schedule-and-the-redraw-what-if)
 - [The rate and levy what-ifs](#the-rate-and-levy-what-ifs)
+- [Net worth and equity, and a chart that doesn't start at 0](#net-worth-and-equity-and-a-chart-that-doesnt-start-at-0)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -401,3 +402,17 @@ A point is one percentage point of the rate: +1 on 5.89% is 6.89%, not 5.89% × 
 **A special levy.** A strata scheme can raise a special levy for big repairs, shared between the lots. The what-if takes your lot's share, takes off what's saved for levies by the time it's due (saved so far, plus the chosen line's monthly amount each month until then, in the plan you're tracking), and splits the rest over the instalment months, interest-free. That monthly instalment comes off each plan's surplus. It holds the due date as a month (D92), so the months of saving count down by themselves as time passes, where the workbook's "months until due" had to be changed by hand.
 
 **The colours.** Red is short each month: that plan wouldn't cover its bills. Shaded is above 0 but under the cash buffer you keep in the account, so the money order would have nothing to put into the reserve, ETFs or extra repayments that month.
+
+## Net worth and equity, and a chart that doesn't start at 0
+
+Added 2026-12-22 for step 14 (log §28).
+
+**Equity** is the part of the home that's yours: what it's worth less what's still owed on the loan. A $550,000 flat with $457,000 owing is $93,000 of equity. It grows two ways: each repayment lowers the loan, and the property's value can rise (or fall). **Net worth** is everything you own less everything you owe: the equity, plus cash, ETFs and super, less any other debts (cards, a car loan). It's the one figure that says whether, month by month, the household is getting ahead.
+
+**Why a blank isn't 0.** The workbook only works a row out when every balance in it is filled in (its `COUNT`), and RJPACC does the same (D95). A blank means "not entered yet", and treating it as 0 would make net worth jump: forget super one month and it looks $50,000 poorer. So a row missing a balance shows a dash and says which is blank, and the chart and headline skip it. If you really have none of something, type 0: that's a balance, and counts.
+
+**Cash, and the redraw.** The workbook's note says to leave redraw out of cash. Extra repayments already lower the loan balance, which raises equity; counting the same money again as cash would count it twice. The emergency reserve, though, is cash: count it once, wherever it's kept.
+
+**The suggestion.** A new month-end starts from the row before it, since most balances move a little each month (D96). The loan starts at the schedule's balance for that month's end: the balance after every repayment due by then, with no extras, as the Loan page's schedule has it. Your bank's figure will differ a little (interest is charged daily, and any extra repayments lower it), so type the statement's figure over it.
+
+**A chart that doesn't start at 0.** Most charts should start at 0, or a small change looks huge. Net worth is the exception the chart rules allow: what matters is the change from month to month, a few thousand dollars on a figure of a hundred and fifty thousand, which would be a flat line on a scale from 0. So the scale fits the figures, and the note under it says where it starts, so the slope is read as it is.
