@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "node scripts/icons.mjs",
+    "guide-pdf": "node scripts/guide-pdf.mjs",
     "tauri": "tauri",
     "made-up-workbook": "node scripts/made-up-workbook/make.ts"
   },

@@ -12,6 +12,7 @@ npm run dev              the dev copy in its window ("RJPACC (dev copy)", orange
 npm run dev:web          the screens in a browser at http://localhost:5180, no Tauri
 npm run build:web        the screens bundled into dist\
 npm run icons            every icon size from src-tauri\icons\source\*.svg
+npm run guide-pdf        docs\08-how-to-use.pdf from docs\08-how-to-use.md, printed by Edge (a few seconds)
 npm run build            the installer, src-tauri\target\release\bundle\nsis\RJPACC_<version>_x64-setup.exe (§ Release)
 cargo check              in src-tauri\: the Rust side compiles (first time about 1.5 min)
 cargo test               in src-tauri\: the Rust side's tests (saving safely, file names, the years listed, the ING exports folder); not in the commit hook
@@ -30,7 +31,7 @@ Follow the `fja-release` skill (log §31, D111–D113). The version is in `packa
 1. Change the version in the three files; `cargo check` in `src-tauri\` updates `Cargo.lock`.
 2. `npm run build` (about 2½ minutes; keep-awake on it): the installer is `src-tauri\target\release\bundle\nsis\RJPACC_<version>_x64-setup.exe`, about 2 MB, not in git. Check its size and its version (`(Get-Item <file>).VersionInfo`).
 3. **Never run the release build or the installer**: it uses Riley's `Documents\RJPACC`. Check the screens in a debug build of the same `dist\` instead (§ Known traps, the data folders): it has the same content security policy.
-4. Record it in the log and in `05-explainers.md` § Installing RJPACC (the version history), commit, push, then `git tag v<version>` and `git push origin v<version>`.
+4. Record it in the log and in `05-explainers.md` § Installing RJPACC (the version history); bring `docs\08-how-to-use.md` up to the new version (its first line, and anything the release changes on screen) and run `npm run guide-pdf`; commit, push, then `git tag v<version>` and `git push origin v<version>`.
 5. Riley installs it over the old one (close RJPACC first); the data folder is never touched by installing. Not code-signed: SmartScreen may ask, More info › Run anyway.
 
 ## Known traps

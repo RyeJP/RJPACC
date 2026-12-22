@@ -32,8 +32,8 @@ package.json              the JavaScript libraries and npm commands (npm test, n
 .claude\fja-checks.json   checks the commit hook runs (type check, tests)
 src\                      the screens (React, TypeScript) in src\ui\, the maths in src\engine\, the data files in src\data\, the .xlsx reader and import in src\workbook\
 src-tauri\                the shell (Tauri, Rust): the window, its icons, saving the data files safely
-scripts\                  helper scripts (icons.mjs; made-up-workbook\, which makes the test workbooks with Excel)
-docs\                     the project's memory (vision, discovery log, decisions index, design, questions, explainers, spreadsheet map, build plan)
+scripts\                  helper scripts (icons.mjs; guide-pdf.mjs, which prints the how-to guide to PDF; made-up-workbook\, which makes the test workbooks with Excel)
+docs\                     the project's memory (vision, discovery log, decisions index, design, questions, explainers, spreadsheet map, build plan, how to use: 08-how-to-use.md and its PDF)
 tests\                    tests and made-up test data only (fixtures\: the made-up workbooks)
 ```
 
