@@ -153,6 +153,10 @@ button { font: inherit; color: inherit; }
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  /* Holds anything placed absolutely (the hidden labels, .visually-hidden) inside
+     the page's own scrolling: without it they're placed against the window, far
+     down, and the window grows a second scroll bar (log §33). */
+  position: relative;
   box-sizing: border-box;
   padding: 28px clamp(16px, 4vw, 44px) 40px;
   display: flex;

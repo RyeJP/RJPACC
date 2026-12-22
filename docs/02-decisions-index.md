@@ -157,3 +157,4 @@
 | 30 | Step 15b, superannuation | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 31 | Step 16, the installer and release 1.0.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 32 | Fix round: boxes from the left, no "…" | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 33 | Fix round: the second scroll bar | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
