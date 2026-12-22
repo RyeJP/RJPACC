@@ -517,3 +517,4 @@ Added 2026-12-22 for step 16 (log §31).
 |---|---|---|
 | 1.0.0 | 2026-12-22 | The first version (D14): the budget and its three plans, tracking with ING import and sorting rules, budget vs actual, the bills calendar, the reserve and money order, the purchase and settlement, the loan and its what-ifs, net worth, ETF projections and super (steps 0b–16, D34–D113). |
 | 1.1.0 | 2026-12-22 | The offset account (step 17, D115–D120): Settings chooses Redraw or Offset account; Loan and what-ifs shows the offset, the interest it saves and what adding to it would change. Every box reads from the left and no button ends in "…" (D114); no second scroll bar on Budget and Loan and what-ifs. |
+| 1.2.0 | 2026-12-22 | ING exports from a folder (step 18, D121–D126): an export saved in `C:\RJP_Documents\ING exports` is offered when RJPACC opens or you switch back to it, imports through the usual preview, and moves to the folder's Imported. |

@@ -173,3 +173,4 @@
 | 34 | Step 17, the offset account | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 35 | Release 1.1.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 36 | Step 18, ING exports from a folder | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 37 | Release 1.2.0 | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
