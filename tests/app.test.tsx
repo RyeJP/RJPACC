@@ -116,9 +116,9 @@ describe('the side menu', () => {
     }
   })
 
-  it('an empty page says which step fills it', async () => {
+  it('with the budget empty, Investing (the last page built, step 15) says to start by importing', async () => {
     await show({ start: 'investing' })
-    expect(host.querySelector('main')?.textContent).toContain('Nothing here yet: built in step 15.')
+    expect(host.querySelector('main')?.textContent).toContain('Start by importing your workbook')
   })
 })
 

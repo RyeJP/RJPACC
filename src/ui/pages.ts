@@ -6,7 +6,7 @@
 // Money order (step 10). Purchase (step 11, D77) is in the menu until
 // settlement, and after it only when shown again (App, purchasePageShown).
 // Loan and what-ifs has the loan schedule and redraw (step 12), and the rates
-// and levies (step 13). Net worth is built in step 14.
+// and levies (step 13). Net worth is built in step 14, Investing in step 15.
 
 export type PageId =
   | 'month'

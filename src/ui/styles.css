@@ -578,3 +578,6 @@ select.input { cursor: pointer; }
 .table tr.muted-row th, .table tr.muted-row td { color: var(--muted); }
 .table tr.marked th, .table tr.marked td { background: var(--tint); }
 .row-note { display: block; font-size: 13px; font-weight: 400; }
+
+/* Investing (step 15): "Ahead" wraps in a narrow window rather than the table scrolling sideways. */
+.table td.ahead { white-space: normal; }

@@ -23,8 +23,8 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 11 | Purchase and the settlement switch; built 2026-12-21 (D77–D80) | 4 |
 | 12 | Loan schedule and redraw; built 2026-12-22 (D84–D87) | 4 |
 | 13 | Interest rates and strata levies; built 2026-12-22 (D89–D93) | 4 |
-| 14 | Net worth | 5 |
-| 15 | ETF projections | 6 |
+| 14 | Net worth; built 2026-12-22 (D94–D99) | 5 |
+| 15 | ETF projections; built 2026-12-22 (D100–D103) | 6 |
 | 15b | Superannuation: tracking and projections; added 2026-12-21 (D81) | 5, 6 |
 | 16 | Installer and first release | n/a |
 
@@ -146,6 +146,7 @@ The settlement row (or the actual figures after the switch), month-end balances,
 Projections at 5, 10, 20 and 30 years; ETFs first versus loan first. Investing's inputs come in from the workbook through step 4's import, offered once on the page (D49).
 - **Tested:** against the made-up workbook's Investing sheet.
 - **Riley tries:** their own return and contribution assumptions.
+- **Built 2026-12-22** (log §29): `src\engine\investing.ts`, `src\data\investing.ts`, `src\ui\Investing.tsx`, and changes to the workbook reader, the import, `budget.json`, the shared boxes and the made-up Ready workbook. Before settlement exactly the workbook; once settled from today, what's owed now, month 1 the next repayment's, the newest month-end's ETFs (D100); the board with the workbook's Plan now and Once funded columns, "Show the detail", the banner, no chart (D101); the tables in whole dollars (D102); `investing` in `budget.json` with the format number kept, the boxes' ranges, the opening ETFs kept on Net worth, the whole import and the page's offer, and the Ready workbook's own Investing inputs (D103). Every Investing figure and Schedule column L to P matches Excel in both made-up workbooks.
 
 ## Step 15b: Superannuation: tracking and projections (high)
 

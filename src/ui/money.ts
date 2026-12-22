@@ -1,6 +1,7 @@
 // Figures on screen, and amounts typed in (D55): tables to the cent, the big
-// headline figures in whole dollars. The engine never rounds (D42); only these
-// do, for showing.
+// headline figures in whole dollars, and the Investing page's projections in
+// whole dollars too (D102). The engine never rounds (D42); only these do, for
+// showing.
 
 /** A figure to the cent, with a real minus sign, as the canvas's boards show them: "2,150.40", "−310.00". */
 export function money(n: number): string {
@@ -12,6 +13,13 @@ export function money(n: number): string {
 export function dollars(n: number): string {
   const rounded = Math.round(Math.abs(n))
   const text = `$${rounded.toLocaleString('en-AU')}`
+  return n < 0 && rounded !== 0 ? `−${text}` : text
+}
+
+/** A projection in a table, in whole dollars with no $ sign, as the canvas's Investing board shows them: "34,845", "−377,922" (D102). */
+export function wholeDollars(n: number): string {
+  const rounded = Math.round(Math.abs(n))
+  const text = rounded.toLocaleString('en-AU')
   return n < 0 && rounded !== 0 ? `−${text}` : text
 }
 

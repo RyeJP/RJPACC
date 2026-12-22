@@ -46,6 +46,7 @@ import { normalWords, sortAll, sortedByRule, wordsProblem, wouldSort, type RuleD
 import { loadYears, type Loaded, type YearState } from '../data/load'
 import { bringInRedraw, changeLoanWhatIf, declineLoanOffer } from '../data/loan'
 import { bringInWhatIfs, changeWhatIf, declineWhatIfsOffer } from '../data/whatifs'
+import { bringInInvesting, changeInvesting, declineInvestingOffer } from '../data/investing'
 import { addMonthEnd, bringInNetWorth, changeMonthEnd, changeSettlementBalances, declineNetWorthOffer, removeMonthEnd } from '../data/networth'
 import { changePurchase, changeSettlement, purchasePageShown, settle, showPurchasePage, unsettle } from '../data/purchase'
 import { addEntry, changeEntry, removeEntry } from '../data/reserve'
@@ -75,6 +76,7 @@ import { Budget, type BudgetEdits } from './Budget'
 import { Loan, type LoanEdits } from './Loan'
 import { MoneyOrder, type MoneyOrderEdits } from './MoneyOrder'
 import { NetWorth, type NetWorthEdits } from './NetWorth'
+import { Investing, type InvestingEdits } from './Investing'
 import { PAGES, type PageId } from './pages'
 import { Purchase, type PurchaseEdits } from './Purchase'
 import { Settings } from './Settings'
@@ -493,6 +495,14 @@ export function App({
     onGoToPurchase: () => setCurrent('purchase'),
     onGoToSettings: () => setCurrent('settings'),
   }
+  // Investing (step 15): the return and monthly amount, and the workbook's Investing sheet, offered once (D49).
+  const investingEdits: InvestingEdits = {
+    onChange: (box, value) => void update((b, now) => changeInvesting(b, box, value, now)),
+    onBringIn: (i) => void update((b, now) => bringInInvesting(b, i, now)),
+    onDecline: () => void update((b, now) => declineInvestingOffer(b, now)),
+    onGoToMoneyOrder: () => setCurrent('money-order'),
+    onGoToNetWorth: () => setCurrent('net-worth'),
+  }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -610,7 +620,7 @@ export function App({
           <h1>{title}</h1>
           {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
-        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase' || page.id === 'loan' || page.id === 'net-worth') &&
+        {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase' || page.id === 'loan' || page.id === 'net-worth' || page.id === 'investing') &&
         figures?.ok === false ? (
           <div className="cards">
             <section className="card">
@@ -628,6 +638,8 @@ export function App({
           <Loan budget={budget!} figures={figures.figures} today={today} edits={loanEdits} />
         ) : shows('net-worth') && figures?.ok ? (
           <NetWorth budget={budget!} figures={figures.figures} today={today} edits={netWorthEdits} />
+        ) : shows('investing') && figures?.ok ? (
+          <Investing budget={budget!} figures={figures.figures} today={today} edits={investingEdits} />
         ) : page.id === 'purchase' && budget && figures?.ok ? (
           <Purchase budget={budget} figures={figures.figures} today={today} edits={purchaseEdits} />
         ) : page.id === 'budget' && budget && figures?.ok ? (
@@ -664,7 +676,7 @@ export function App({
             }}
             dev={store.dev ? { pretend, onPretend: choosePretend } : null}
           />
-        ) : (page.id === 'month' || page.id === 'money-order' || page.id === 'loan' || page.id === 'net-worth') && budget && isEmpty(budget) ? (
+        ) : (page.id === 'month' || page.id === 'money-order' || page.id === 'loan' || page.id === 'net-worth' || page.id === 'investing') && budget && isEmpty(budget) ? (
           <div className="cards">
             <section className="card" aria-labelledby="start">
               <h2 id="start">Start by importing your workbook</h2>

@@ -71,6 +71,27 @@ export {
   type NetWorthFigures,
   type NetWorthRow,
 } from './networth'
+export {
+  etfOrLoan,
+  comparisonMonths,
+  etfsStart,
+  fv,
+  investingFigures,
+  loanStart,
+  monthlyReturn,
+  monthOf,
+  periodEnds,
+  projections,
+  PROJECTION_YEARS,
+  type EtfOrLoan,
+  type ComparisonMonth,
+  type ComparisonRow,
+  type EtfsStart,
+  type InvestingFigures,
+  type LoanStart,
+  type Position,
+  type ProjectionRow,
+} from './investing'
 export type { InvestmentCheck } from './cashflow'
 export type { FundingStatus } from './purchase'
 

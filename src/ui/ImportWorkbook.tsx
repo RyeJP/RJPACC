@@ -255,9 +255,8 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
 
       <p className="sub">
         Also brought in: the Redraw, Rates and Levies sheets' what-ifs, for Loan and what-ifs (the levy's months until due become the month it falls in,
-        counted from this month), and NetWorth's month-ends and settlement row (with Investing's opening ETF value, the ETFs at settlement), for Net worth.
-        Not brought in now: the rest of Investing comes in step 15, through this same import. Actuals isn't imported: tracking starts from transactions on 1
-        January 2027.
+        counted from this month), NetWorth's month-ends and settlement row (with Investing's opening ETF value, the ETFs at settlement), for Net worth, and
+        Investing's return and monthly amount, for Investing. Actuals isn't imported: tracking starts from transactions on 1 January 2027.
       </p>
 
       {!empty && (
@@ -265,7 +264,7 @@ function Preview({ r, empty }: { r: WorkbookImport; empty: boolean }) {
           <div className="banner-text">
             <p>
               <b>This replaces the budget RJPACC has now:</b> the lines and income (Shared and Riley's), the plan settings, the purchase's estimates, the reserve ledger,
-              the bill months, the what-ifs, and net worth's month-ends and its settlement row's ETFs, super and other debts. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
+              the bill months, the what-ifs, net worth's month-ends and its settlement row's ETFs, super and other debts, and Investing's return and monthly amount. A line with the same name stays linked to anything sorted against it. Your theme, backup dates, accounts,
               transactions and settlement stay. The budget as it is now is kept as <b>budget.before-import.json</b> in the data folder, so it can be put back; it takes the
               place of any kept by an earlier import.
             </p>

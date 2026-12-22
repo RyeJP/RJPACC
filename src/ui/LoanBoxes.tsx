@@ -1,15 +1,17 @@
-// The boxes of the Loan and what-ifs page (steps 12 and 13): saved when
-// left or on Enter, a blank kept blank, as the Purchase page's are (D85).
+// The boxes of the Loan and what-ifs page (steps 12 and 13), and the
+// Investing page's (step 15): saved when left or on Enter, a blank kept
+// blank, as the Purchase page's are (D85).
 import { useEffect, useState } from 'react'
 import { percentToRate, rateToPercent } from '../data/purchase'
 import { amountText, parseAmount } from './money'
 
-export type BoxKind = 'amount' | 'months' | 'points'
+export type BoxKind = 'amount' | 'months' | 'points' | 'percent'
 
 /**
  * A box saved when you leave it or press Enter, not on every key. Blank stays
- * blank (null). An amount in dollars, a whole number of months, or a rate
- * change in percentage points (kept as a fraction: +1 point is 0.01). In a
+ * blank (null). An amount in dollars, a whole number of months, a rate
+ * change in percentage points (kept as a fraction: +1 point is 0.01), or a
+ * rate in percent (kept as a fraction too: 6.25% is 0.0625). In a
  * table, the label is for screen readers only (`hideLabel`).
  */
 export function Box({
@@ -48,7 +50,7 @@ export function Box({
       <input
         id={id}
         className={`input amount${hideLabel ? ' in-table' : ''}`}
-        inputMode={kind === 'months' ? 'numeric' : kind === 'points' ? 'text' : 'decimal'}
+        inputMode={kind === 'months' ? 'numeric' : kind === 'points' || kind === 'percent' ? 'text' : 'decimal'}
         value={text}
         aria-invalid={problem !== null}
         aria-describedby={problem ? `${id}-problem` : hint ? `${id}-hint` : undefined}
@@ -71,11 +73,18 @@ export function Box({
   )
 }
 
-/** A box's value as text: a rate change in points with its sign ("+1.5", "−0.25"). */
+/** A box's value as text: a rate change in points with its sign ("+1.5", "−0.25"); a rate in percent ("6.25%", "−2%"). */
 export function boxText(value: number | null, kind: BoxKind): string {
   if (value === null) return ''
-  if (kind !== 'points') return amountText(value)
-  return pointsText(value)
+  if (kind === 'points') return pointsText(value)
+  if (kind === 'percent') return percentText(value)
+  return amountText(value)
+}
+
+/** A rate as a percentage, as typed: "6.25%", "−2%", "0%". */
+export function percentText(rate: number): string {
+  const percent = rateToPercent(rate)
+  return `${percent < 0 ? '−' : ''}${Math.abs(percent)}%`
 }
 
 /** A rate change as points with its sign, as typed: "+1.5", "−0.25", "0". */
@@ -91,7 +100,7 @@ export function readBox(text: string, kind: BoxKind): { ok: true; value: number 
   if (t === '') return { ok: true, value: null }
   if (kind === 'months') return /^\d+$/.test(t) ? { ok: true, value: Number(t) } : { ok: false, problem: 'A whole number of months, like 240' }
   const points = /^([+\-−]?)(\d+(?:\.\d*)?|\.\d+)%?$/.exec(t.replace(/\s/g, ''))
-  if (!points) return { ok: false, problem: 'Percentage points, like +1.5 or −0.25' }
+  if (!points) return { ok: false, problem: kind === 'percent' ? 'A percentage, like 6.5' : 'Percentage points, like +1.5 or −0.25' }
   const n = Number(points[2])
   return { ok: true, value: percentToRate(points[1] === '' || points[1] === '+' ? n : -n) }
 }

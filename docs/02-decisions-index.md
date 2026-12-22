@@ -105,6 +105,10 @@
 | D97 | Super is one figure for the household, as the workbook's; step 15b decides whether it becomes each person's… | [§28](02-discovery-log.md) |
 | D98 | The whole workbook import brings NetWorth in (D49): its month-ends replace the ones there (onto the removed… | [§28](02-discovery-log.md) |
 | D99 | Claude's proposals, agreed with the plan: the headline is the newest month-end (or settlement) with a net… | [§28](02-discovery-log.md) |
+| D100 | Before settlement, Investing is exactly the workbook: from settlement, the purchase's estimated loan, rate… | [§29](02-discovery-log.md) |
+| D101 | The Investing page is the canvas's board with the workbook's two plan columns: a "Not yet" banner while the… | [§29](02-discovery-log.md) |
+| D102 | Investing's two tables are in whole dollars, as the canvas's board has them, not to the cent (amends D55 for… | [§29](02-discovery-log.md) |
+| D103 | Claude's proposals, agreed with the plan: budget.json gains `investing` (the return and monthly amount, each… | [§29](02-discovery-log.md) |
 
 ## Log sections
 
@@ -138,3 +142,4 @@
 | 26 | Step 12 fix round, the settlement's own month | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 27 | Step 13, interest rates and strata levies | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 28 | Step 14, net worth | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 29 | Step 15, ETF projections | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

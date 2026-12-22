@@ -46,6 +46,7 @@ What's particular to this project, in plain words.
 - [The loan schedule and the redraw what-if](#the-loan-schedule-and-the-redraw-what-if)
 - [The rate and levy what-ifs](#the-rate-and-levy-what-ifs)
 - [Net worth and equity, and a chart that doesn't start at 0](#net-worth-and-equity-and-a-chart-that-doesnt-start-at-0)
+- [ETF projections, and ETFs first or loan first](#etf-projections-and-etfs-first-or-loan-first)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -416,3 +417,17 @@ Added 2026-12-22 for step 14 (log §28).
 **The suggestion.** A new month-end starts from the row before it, since most balances move a little each month (D96). The loan starts at the schedule's balance for that month's end: the balance after every repayment due by then, with no extras, as the Loan page's schedule has it. Your bank's figure will differ a little (interest is charged daily, and any extra repayments lower it), so type the statement's figure over it.
 
 **A chart that doesn't start at 0.** Most charts should start at 0, or a small change looks huge. Net worth is the exception the chart rules allow: what matters is the change from month to month, a few thousand dollars on a figure of a hundred and fifty thousand, which would be a flat line on a scale from 0. So the scale fits the figures, and the note under it says where it starts, so the slope is read as it is.
+
+## ETF projections, and ETFs first or loan first
+
+Added 2026-12-22 for step 15 (log §29).
+
+**What a projection is.** The table on Investing answers "if I put $450 in at the end of every month, and it grew at 6.25% a year, what would it be worth?". It's Excel's `FV` (future value): each month the holding grows by the monthly return, then the month's money goes in. A year's 6.25% isn't 6.25 ÷ 12 a month: it's the steady monthly rate that compounds to 6.25% over twelve months, (1 + 0.0625)^(1/12) − 1, about 0.506% (Investing B10). *Paid in* is what you put in; *Growth* is what the return added on top of that and of the ETFs you started with. The return is your own estimate, after tax and fees, and the same every year: real returns jump around, so the figures are a guide to the shape, not a promise.
+
+**ETFs first or loan first.** Both sides spend the same each month: the loan's repayment plus the amount you type. *ETFs first* pays only the repayment and invests the amount. *Loan first* puts both into the loan, so it's paid off sooner; from then on it invests the lot, the repayment included (and in its last month, whatever wasn't needed to finish it). ETFs first does the same once its own, slower, loan is paid off. Each figure is the ETFs less what's still owed, so the two can be compared like for like. Paying off the loan "earns" its interest rate for certain, with no tax on it; ETFs earn their return, after tax, but not for certain. Roughly, the one with the higher rate wins, but the loan's rate is charged monthly (rate ÷ 12 each month), while the return here is a yearly figure, so they aren't quite the same measure: the table works it out month by month rather than comparing the two numbers.
+
+**Why the gap is the same at 5 and 10 years, from settlement or from today.** While neither loan is paid off, both sides pay the same repayment on loans that start the same; the only difference is where the extra amount went. So the gap is just the amount grown at the ETFs' return less the amount "grown" at the loan's rate, whatever the balance. It changes only once a loan is paid off.
+
+**Before and after settlement** (D100). Before settlement it's the workbook exactly: from settlement, with the purchase's estimated loan and repayment and the ETFs you'll have then. Once settled, the question becomes "from here, where should the next dollar go?", so it starts from today: what's owed now as the loan's schedule has it, the repayment you're paying (the bank's, or the lender's minimum if you typed one on Loan and what-ifs), and your ETFs at the newest month-end on Net worth. Month 1 is your next repayment's month, and each row's date is the last month of that period.
+
+**Not yet.** The banner at the top is the money order's investment check: until the reserve is full, the money order puts nothing into ETFs, so the "Plan now" column grows only what you already hold. The tables still work as what-ifs.

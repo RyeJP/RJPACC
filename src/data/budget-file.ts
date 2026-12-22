@@ -9,6 +9,7 @@ import {
   GROUPS,
   BALANCE_KEYS,
   LEVY_ROWS,
+  NO_INVESTING,
   NO_LOAN_WHAT_IF,
   NO_NET_WORTH,
   NO_WHAT_IFS,
@@ -16,6 +17,7 @@ import {
   RATE_ROWS,
   SHARED,
   type BudgetInputs,
+  type InvestingInputs,
   type LoanWhatIf,
   type MonthEnd,
   type NetWorthInputs,
@@ -42,6 +44,7 @@ import {
   type ListKey,
   type Removed,
   type Rule,
+  type StoredInvesting,
   type StoredLine,
   type StoredLoan,
   type StoredMonthEnd,
@@ -114,8 +117,24 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     months: [],
     netWorth: storedNetWorth(NO_NET_WORTH.settlement, now, false),
     monthEnds: [],
+    investing: storedInvesting(NO_INVESTING, now, false),
     removed: [],
   }
+}
+
+/** The Investing sheet's return and monthly amount as budget.json keeps them: ID and time first, then the boxes, then whether the page has offered the workbook's. */
+export function storedInvesting(i: InvestingInputs, now: string, offered: boolean, id = 'investing'): StoredInvesting {
+  return { id, changed: now, annualReturn: i.annualReturn, monthly: i.monthly, offered }
+}
+
+/** The Investing sheet's return and monthly amount as the engine takes them, without the stamps or the offer. */
+export function investingOf(b: BudgetFile): InvestingInputs {
+  return { annualReturn: b.investing.annualReturn, monthly: b.investing.monthly }
+}
+
+/** Whether both of Investing's boxes are blank. */
+export function investingBlank(i: InvestingInputs): boolean {
+  return i.annualReturn === null && i.monthly === null
 }
 
 /** The settlement row's net worth boxes as budget.json keeps them: ID and time first, then the boxes, then whether the page has offered the workbook's. */
@@ -202,6 +221,7 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     months: [],
     netWorth: storedNetWorth((inputs.netWorth ?? NO_NET_WORTH).settlement, now, false),
     monthEnds: (inputs.netWorth ?? NO_NET_WORTH).monthEnds.map((m) => storedMonthEnd(m, m.id, now)),
+    investing: storedInvesting(inputs.investing ?? NO_INVESTING, now, false),
     removed: [],
   }
 }
@@ -211,8 +231,8 @@ export const BEFORE_IMPORT_FILE = 'budget.before-import.json'
 
 /**
  * Nothing an import would replace holds anything yet: no lines, income,
- * reserve entries or month-ends, and the plan settings, purchase, what-ifs and
- * the settlement's net worth boxes as a new budget has them, with no
+ * reserve entries or month-ends, and the plan settings, purchase, what-ifs,
+ * the settlement's net worth boxes and Investing's as a new budget has them, with no
  * settlement. Anything else is kept as budget.before-import.json first (D50).
  */
 export function isEmpty(b: BudgetFile): boolean {
@@ -231,7 +251,8 @@ export function isEmpty(b: BudgetFile): boolean {
     maxPrice === 0 &&
     [...Object.values(purchase), ...Object.values(costs), ...Object.values(loanWhatIfOf(b))].every((v) => v === null) &&
     whatIfsBlank(whatIfsOf(b)) &&
-    netWorthBlank(netWorthOf(b))
+    netWorthBlank(netWorthOf(b)) &&
+    investingBlank(investingOf(b))
   )
 }
 
@@ -271,6 +292,9 @@ export interface Imported {
  * So does the NetWorth sheet (step 14, D98): its month-ends replace the ones
  * there (each onto the removed list), and its settlement boxes the page's;
  * once brought in, the Net worth page doesn't offer it again.
+ *
+ * And Investing's return and monthly amount (step 15), the same way; its
+ * opening ETF value is the settlement row's ETFs, with NetWorth's (D94).
  */
 export function importInto(b: BudgetFile, imp: Imported, now: string, today = localDate(new Date(now))): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
@@ -317,6 +341,7 @@ export function importInto(b: BudgetFile, imp: Imported, now: string, today = lo
     rules: b.rules.filter((r) => !goneRules.includes(r)),
     netWorth: storedNetWorth(netWorth.settlement, now, true, b.netWorth.id),
     monthEnds: netWorth.monthEnds.map((m) => storedMonthEnd(m, newId(), now)),
+    investing: storedInvesting(imp.inputs.investing ?? NO_INVESTING, now, true, b.investing.id),
     removed: [
       ...b.removed,
       ...gone('incomes', oldIncomes),
@@ -366,6 +391,7 @@ export function toInputs(b: BudgetFile): BudgetInputs {
     loanWhatIf: loanWhatIfOf(b),
     whatIfs: whatIfsOf(b),
     netWorth: netWorthOf(b),
+    investing: investingOf(b),
   }
 }
 
@@ -567,6 +593,10 @@ function readBudget(o: Obj): BudgetFile {
     if (monthEnds.findIndex((x) => x.month === m.month) < i) throw new FileProblem(`${w} › monthEnds[${i}] is a month that already has a row`)
   })
 
+  // A file from before step 15 has no Investing boxes: both blank, not yet offered.
+  const investing =
+    o.investing === undefined ? storedInvesting(NO_INVESTING, purchase.changed, false) : readInvesting(obj(o.investing, `${w} › investing`), `${w} › investing`)
+
   // A file from before step 5 has no removed list: nothing removed yet (D52).
   const removed =
     o.removed === undefined
@@ -576,7 +606,18 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, whatIfs, reserve, rules, months, netWorth, monthEnds, removed }
+  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, whatIfs, reserve, rules, months, netWorth, monthEnds, investing, removed }
+}
+
+/** Investing's boxes (step 15): each blank (null) or a figure: the return a fraction from −0.99 to 1 (the workbook's range), the monthly amount from 0. */
+function readInvesting(r: Obj, at: string): StoredInvesting {
+  const annualReturn = r.annualReturn === null ? null : num(r, 'annualReturn', at)
+  if (annualReturn !== null && (annualReturn < -0.99 || annualReturn > 1)) throw new FileProblem(`${at} › annualReturn should be a fraction from -0.99 to 1 (0.0625 is 6.25%)`)
+  const monthly = r.monthly === null ? null : num(r, 'monthly', at)
+  if (monthly !== null && monthly < 0) throw new FileProblem(`${at} › monthly can't be below zero`)
+  if (monthly !== null && monthly > 100_000_000) throw new FileProblem(`${at} › monthly should be at most 100000000, as the workbook allows`)
+  const { id, changed } = stamps(r, at)
+  return storedInvesting({ annualReturn, monthly }, changed, bool(r, 'offered', at), id)
 }
 
 /**

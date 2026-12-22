@@ -89,10 +89,10 @@ describe('the two variants', () => {
     expect(wb.figure('Summary!D16')).toBe(0)
   })
 
-  it("differ only in the reserve ledger and Redraw's three overrides (step 12)", () => {
-    const redraw = ['Redraw!B5', 'Redraw!B9', 'Redraw!B15']
-    expect(Object.keys(inputs.ready).every((ref) => ref.startsWith('Reserve!') || redraw.includes(ref))).toBe(true)
-    expect(redraw.every((ref) => ref in inputs.ready)).toBe(true)
+  it("differ only in the reserve ledger, Redraw's three overrides (step 12) and Investing's inputs (step 15)", () => {
+    const set = ['Redraw!B5', 'Redraw!B9', 'Redraw!B15', 'Investing!B5', 'Investing!B6', 'Investing!B7']
+    expect(Object.keys(inputs.ready).every((ref) => ref.startsWith('Reserve!') || set.includes(ref))).toBe(true)
+    expect(set.every((ref) => ref in inputs.ready)).toBe(true)
   })
 })
 

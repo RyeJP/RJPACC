@@ -194,7 +194,24 @@ export interface BudgetInputs {
   whatIfs?: WhatIfs
   /** The NetWorth sheet's inputs (step 14); missing is none. */
   netWorth?: NetWorthInputs
+  /** The Investing sheet's return and monthly amount (step 15); missing is both blank. Its opening ETF value is the settlement row's ETFs (D94). */
+  investing?: InvestingInputs
 }
+
+/**
+ * The Investing sheet's own inputs (B6 and B7; step 15). Each may be blank
+ * (null), which counts as 0, as the workbook's cells do. The opening ETF
+ * value (B5) is kept once, as the settlement row's ETFs (D94).
+ */
+export interface InvestingInputs {
+  /** The return after tax and fees, a year, as a fraction (0.0625 is 6.25%): −0.99 to 1, as the workbook allows. */
+  annualReturn: number | null
+  /** The monthly amount to compare with (the workbook's "Monthly contribution"), from 0. */
+  monthly: number | null
+}
+
+/** Both blank. */
+export const NO_INVESTING: InvestingInputs = { annualReturn: null, monthly: null }
 
 /** A month-end row's six balances, in the NetWorth sheet's column order (B to G). */
 export const BALANCE_KEYS = ['property', 'loan', 'cash', 'etfs', 'super', 'otherDebts'] as const

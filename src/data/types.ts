@@ -8,7 +8,7 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, LoanWhatIf, MonthEnd, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement, SettlementBalances, WhatIfs } from '../engine/types'
+import type { BudgetLine, Income, InvestingInputs, LoanWhatIf, MonthEnd, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement, SettlementBalances, WhatIfs } from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -117,6 +117,17 @@ export interface StoredNetWorth extends SettlementBalances, Stamped {
 }
 
 /**
+ * The Investing sheet's return and monthly amount (B6 and B7; step 15, log
+ * §29), and whether the Investing page has offered to bring them in from the
+ * workbook: once (D49), as the other pages' offers. A file from before step
+ * 15 has none: read as both blank, not yet offered. The opening ETF value
+ * (B5) is the settlement row's ETFs, in StoredNetWorth (D94).
+ */
+export interface StoredInvesting extends InvestingInputs, Stamped {
+  offered: boolean
+}
+
+/**
  * What a sorting rule can sort a transaction as: anything but Not sorted
  * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
  * since step 10, D73).
@@ -185,6 +196,8 @@ export interface BudgetFile {
   netWorth: StoredNetWorth
   /** The month-ends' balances (step 14), in the order they were added. A file from before step 14 has none: read as empty. */
   monthEnds: StoredMonthEnd[]
+  /** The Investing sheet's return and monthly amount, and the page's offer (step 15). */
+  investing: StoredInvesting
   /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
   removed: Removed[]
 }

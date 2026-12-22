@@ -17,6 +17,7 @@ import {
   type BudgetLine,
   type Frequency,
   type Group,
+  type InvestingInputs,
   type LoanWhatIf,
   type MonthEnd,
   type NetWorthInputs,
@@ -120,7 +121,28 @@ export function readBudget(wb: Workbook): ReadBudget {
   const { whatIfs, levyMonthsUntilDue } = readWhatIfs(wb, read, new Set(lines.map((l) => l.id)), problems)
   inputs.whatIfs = whatIfs
   inputs.netWorth = readNetWorth(read, problems)
+  inputs.investing = readInvesting(read, problems)
   return { inputs, levyMonthsUntilDue, problems }
+}
+
+/**
+ * The Investing sheet's own inputs (step 15): the return after tax and fees
+ * (B6) and the monthly amount to compare with (B7). Its opening ETF value (B5)
+ * is the settlement row's ETFs, read with NetWorth's (D94). A blank stays
+ * blank; a value the workbook's own checks wouldn't take (a return outside
+ * −0.99 to 1, an amount outside 0 to 100,000,000) is listed and left blank.
+ */
+function readInvesting(read: Reader, problems: string[]): InvestingInputs {
+  const within = (ref: string, ok: (v: number) => boolean, what: string): number | null => {
+    const v = read.number(ref)
+    if (v === null || ok(v)) return v
+    problems.push(`${ref}: ${what}; left blank`)
+    return null
+  }
+  return {
+    annualReturn: within('Investing!B6', (v) => v >= -0.99 && v <= 1, 'not a return from −99% to 100%'),
+    monthly: within('Investing!B7', (v) => v >= 0 && v <= 100_000_000, 'not an amount from 0 to 100,000,000'),
+  }
 }
 
 /** NetWorth's month-end rows: January to December of Summary B28's year. */

@@ -1,6 +1,6 @@
 // The loan schedule and its redraw what-if (step 12; design §5; D84–D87): the
 // workbook's Schedule sheet, columns B to K, and the Redraw sheet's figures
-// (06-spreadsheet-map.md §5). Columns L to P, Investing's, come in step 15.
+// (06-spreadsheet-map.md §5). Columns L to P, Investing's, are in investing.ts (step 15).
 //
 // Two copies of the loan run side by side, month by month, for up to 360
 // months: "as scheduled" (columns B to D: only the repayment) and "with

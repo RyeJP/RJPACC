@@ -93,6 +93,8 @@ So "ETFs first" pays only the required repayment and invests c, then invests the
 
 Investing's own projections (not from Schedule): for 5, 10, 20 and 30 years, `FV(m, years × 12, −contribution, −opening ETFs)` for three contributions: the comparison amount, what the tracking plan allows now (Summary row 15) and once funded (Reserve row 17).
 
+Built in step 15 (log §29, `src\engine\investing.ts`): every cell in columns L to P and Investing B8 to B10, B13 to F16 and B21 to F24 match Excel in both made-up workbooks; the Ready one has its own B5 to B7 (D103). Investing's inputs: B5 opening ETF value (kept as Net worth's settlement ETFs, D94), B6 net annual return (the workbook allows −0.99 to 1), B7 monthly contribution (0 to 100,000,000). Once settled, RJPACC starts the comparison from today rather than settlement (D100).
+
 **Stored results.** The workbook was written by a script (openpyxl), not saved by Excel: its formulas carry no stored results until Excel opens and saves it (the file asks for a full calculation on opening). Riley's copy has been saved in Excel since: step 4 found its Summary results and they match RJPACC's (log §15). The import reads only inputs, and uses stored results only to check itself (D51); the made-up workbooks are saved by Excel, so they have results too (05-explainers, "Inside an .xlsx").
 
 **Figures written into the template.** Purchase B29's funding status has the maximum price written into its formula, and Purchase B5's validation limits the price to the same figure (D20 makes it a setting). Other numbers written into formulas are tolerances (0.005, 0.01, 0.0001) or the schedule's length.

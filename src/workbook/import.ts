@@ -17,10 +17,10 @@
 // Redraw's inputs come in since step 12, here and on the Loan page's offer
 // (redrawFromWorkbook, D49); Rates and Levies since step 13, the same way
 // (whatIfsFromWorkbook), and NetWorth since step 14 (netWorthFromWorkbook,
-// with Investing B5, the settlement's ETFs). The rest of Investing comes in
-// step 15, through this same import; Actuals never does.
+// with Investing B5, the settlement's ETFs), and the rest of Investing since
+// step 15 (investingFromWorkbook); Actuals never does.
 import { runBudget, type BudgetFigures } from '../engine'
-import { NO_LOAN_WHAT_IF, NO_NET_WORTH, NO_WHAT_IFS, PLANS, type BudgetInputs, type Group, type LoanWhatIf, type NetWorthInputs, type Plan, type WhatIfs } from '../engine/types'
+import { NO_INVESTING, NO_LOAN_WHAT_IF, NO_NET_WORTH, NO_WHAT_IFS, PLANS, type BudgetInputs, type Group, type InvestingInputs, type LoanWhatIf, type NetWorthInputs, type Plan, type WhatIfs } from '../engine/types'
 import type { CashFlow } from '../engine/cashflow'
 import { readBudget } from './budget-inputs'
 import { cellAt, isExcelError, readWorkbook, type Workbook } from './xlsx'
@@ -117,6 +117,8 @@ export const LAYOUT: Record<string, string> = {
   'NetWorth!A6': 'Jan',
   'NetWorth!A17': 'Dec',
   'Investing!A5': 'Opening ETF value',
+  'Investing!A6': 'Net annual return',
+  'Investing!A7': 'Monthly contribution',
 }
 
 /** The sheets the import reads. */
@@ -235,7 +237,27 @@ export function netWorthFromWorkbook(bytes: Uint8Array): NetWorthRead {
   return {
     ok: true,
     netWorth: inputs.netWorth ?? NO_NET_WORTH,
-    problems: problems.filter((p) => p.startsWith('NetWorth!') || p.startsWith('Investing!') || p.startsWith('Summary!B28')),
+    problems: problems.filter((p) => p.startsWith('NetWorth!') || p.startsWith('Investing!B5') || p.startsWith('Summary!B28')),
+  }
+}
+
+/** The Investing sheet's return and monthly amount alone, for the Investing page's offer (D49). */
+export type InvestingRead = { ok: true; investing: InvestingInputs; problems: string[] } | { ok: false; problem: string }
+
+/**
+ * Reads only the Investing sheet's return and monthly amount from a workbook
+ * file (the Investing page offers them once, for a budget imported before
+ * step 15), as redrawFromWorkbook reads Redraw's. The opening ETF value comes
+ * with the NetWorth sheet (D94), so it isn't read here.
+ */
+export function investingFromWorkbook(bytes: Uint8Array): InvestingRead {
+  const read = importWorkbook(bytes)
+  if (!read.ok) return read
+  const { inputs, problems } = read.read
+  return {
+    ok: true,
+    investing: inputs.investing ?? NO_INVESTING,
+    problems: problems.filter((p) => p.startsWith('Investing!B6') || p.startsWith('Investing!B7')),
   }
 }
 
