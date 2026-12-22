@@ -99,7 +99,7 @@ describe('the side menu', () => {
   it('lists the pages in order, This month first, Purchase until settlement', async () => {
     await show()
     expect(menu().map((b) => b.textContent)).toEqual([
-      'This month', 'Budget', 'Tracking', 'Bills', 'Money order', 'Purchase', 'Loan and what-ifs', 'Net worth', 'Investing', 'Settings',
+      'This month', 'Budget', 'Tracking', 'Bills', 'Money order', 'Purchase', 'Loan and what-ifs', 'Net worth', 'Investing', 'Super', 'Settings',
     ])
     // This month's title is the month itself (the canvas's board: "March 2027").
     expect(title()).toBe(monthTitle())
@@ -116,9 +116,16 @@ describe('the side menu', () => {
     }
   })
 
-  it('with the budget empty, Investing (the last page built, step 15) says to start by importing', async () => {
+  it('with the budget empty, Investing (step 15) says to start by importing', async () => {
     await show({ start: 'investing' })
     expect(host.querySelector('main')?.textContent).toContain('Start by importing your workbook')
+  })
+
+  it('with the budget empty, Super (step 15b) still works: super isn’t in the workbook', async () => {
+    await show({ start: 'super' })
+    const main = host.querySelector('main')!.textContent!
+    expect(main).not.toContain('Start by importing your workbook')
+    expect(main).toContain('No balance yet')
   })
 })
 

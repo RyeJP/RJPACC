@@ -16,6 +16,7 @@ import {
   PLANS,
   RATE_ROWS,
   SHARED,
+  SUPER_INFLATION,
   type BudgetInputs,
   type InvestingInputs,
   type LoanWhatIf,
@@ -26,6 +27,7 @@ import {
   type ReserveMovement,
   type Settlement,
   type SettlementBalances,
+  type SuperSettings,
   type WhatIfs,
 } from '../engine/types'
 import { ledgerDate, RILEY } from '../workbook/budget-inputs'
@@ -52,6 +54,9 @@ import {
   type StoredNetWorth,
   type StoredSettings,
   type StoredSettlement,
+  type StoredSuper,
+  type StoredSuperBalance,
+  type StoredSuperPerson,
   type StoredWhatIfs,
 } from './types'
 
@@ -118,8 +123,43 @@ export function emptyBudget(today: string, now: string): BudgetFile {
     netWorth: storedNetWorth(NO_NET_WORTH.settlement, now, false),
     monthEnds: [],
     investing: storedInvesting(NO_INVESTING, now, false),
+    super: storedSuper(SUPER_INFLATION, now),
+    superPeople: [],
+    superBalances: [],
     removed: [],
   }
+}
+
+/** The household's super setting as budget.json keeps it: ID and time first, then inflation. */
+export function storedSuper(inflation: number | null, now: string, id = 'super'): StoredSuper {
+  return { id, changed: now, inflation }
+}
+
+/**
+ * What each super box may hold (step 15b, D110), but the month of birth: from
+ * `min` to `max`, whole years for the retirement age. Rates are fractions.
+ */
+export const SUPER_RANGES: Record<Exclude<keyof SuperSettings, 'born'>, { min: number; max: number }> = {
+  retireAge: { min: 50, max: 80 },
+  salary: { min: 0, max: 100_000_000 },
+  employerRate: { min: 0, max: 1 },
+  salarySacrifice: { min: 0, max: 100_000_000 },
+  afterTax: { min: 0, max: 100_000_000 },
+  fees: { min: 0, max: 100_000_000 },
+  annualReturn: { min: -0.99, max: 1 },
+  salaryGrowth: { min: -0.2, max: 0.2 },
+}
+
+/** What inflation may be (D110): −10% to 20% a year. */
+export const INFLATION_RANGE = { min: -0.1, max: 0.2 }
+
+/** The super settings' boxes, in the order budget.json and the page have them. */
+export const SUPER_SETTING_KEYS = ['born', 'retireAge', 'salary', 'employerRate', 'salarySacrifice', 'afterTax', 'fees', 'annualReturn', 'salaryGrowth'] as const satisfies readonly (keyof SuperSettings)[]
+
+/** A person's super settings record as budget.json keeps it: ID and time first, the person, then the boxes in order. */
+export function storedSuperPerson(person: string, s: SuperSettings, id: string, now: string): StoredSuperPerson {
+  const { born, retireAge, salary, employerRate, salarySacrifice, afterTax, fees, annualReturn, salaryGrowth } = s
+  return { id, changed: now, person, born, retireAge, salary, employerRate, salarySacrifice, afterTax, fees, annualReturn, salaryGrowth }
 }
 
 /** The Investing sheet's return and monthly amount as budget.json keeps them: ID and time first, then the boxes, then whether the page has offered the workbook's. */
@@ -222,6 +262,9 @@ export function fromInputs(inputs: BudgetInputs, today: string, now: string): Bu
     netWorth: storedNetWorth((inputs.netWorth ?? NO_NET_WORTH).settlement, now, false),
     monthEnds: (inputs.netWorth ?? NO_NET_WORTH).monthEnds.map((m) => storedMonthEnd(m, m.id, now)),
     investing: storedInvesting(inputs.investing ?? NO_INVESTING, now, false),
+    super: storedSuper(SUPER_INFLATION, now),
+    superPeople: [],
+    superBalances: [],
     removed: [],
   }
 }
@@ -295,6 +338,9 @@ export interface Imported {
  *
  * And Investing's return and monthly amount (step 15), the same way; its
  * opening ETF value is the settlement row's ETFs, with NetWorth's (D94).
+ *
+ * Super (step 15b) isn't in the workbook: its settings and balances are kept
+ * as they are (D110).
  */
 export function importInto(b: BudgetFile, imp: Imported, now: string, today = localDate(new Date(now))): BudgetFile {
   const replaced = (owner: string) => owner === SHARED || owner === RILEY.id
@@ -597,6 +643,31 @@ function readBudget(o: Obj): BudgetFile {
   const investing =
     o.investing === undefined ? storedInvesting(NO_INVESTING, purchase.changed, false) : readInvesting(obj(o.investing, `${w} › investing`), `${w} › investing`)
 
+  // A file from before step 15b has no super: inflation at 2.5%, no one's settings (so the starting ones), no balances.
+  const superSetting = o.super === undefined ? storedSuper(SUPER_INFLATION, purchase.changed) : readSuper(obj(o.super, `${w} › super`), `${w} › super`)
+  const personOf = (r: Obj, at: string) => {
+    const v = str(r, 'person', at)
+    if (!people.some((p) => p.id === v)) throw new FileProblem(`${at} › person isn't one of the people`)
+    return v
+  }
+  const superPeople = o.superPeople === undefined ? [] : each(o, 'superPeople', w, (r, at) => readSuperPerson(r, at, personOf(r, at)))
+  uniqueIds(superPeople, `${w} › superPeople`)
+  superPeople.forEach((s, i) => {
+    if (superPeople.findIndex((x) => x.person === s.person) < i) throw new FileProblem(`${w} › superPeople[${i}] is a second record for the same person`)
+  })
+  const superBalances =
+    o.superBalances === undefined
+      ? []
+      : each(o, 'superBalances', w, (r, at): StoredSuperBalance => {
+          const amount = num(r, 'amount', at)
+          if (amount < 0) throw new FileProblem(`${at} › amount can't be below zero`)
+          return { ...stamps(r, at), person: personOf(r, at), date: date(r, 'date', at), amount }
+        })
+  uniqueIds(superBalances, `${w} › superBalances`)
+  superBalances.forEach((s, i) => {
+    if (superBalances.findIndex((x) => x.person === s.person && x.date === s.date) < i) throw new FileProblem(`${w} › superBalances[${i}] is a second balance for the same person on the same day`)
+  })
+
   // A file from before step 5 has no removed list: nothing removed yet (D52).
   const removed =
     o.removed === undefined
@@ -606,7 +677,56 @@ function readBudget(o: Obj): BudgetFile {
           return { id, list: oneOf(r, 'list', at, LISTS), changed }
         })
 
-  return { format: FORMAT, people, incomes, lines, accounts, settings, purchase, loan, whatIfs, reserve, rules, months, netWorth, monthEnds, investing, removed }
+  return {
+    format: FORMAT,
+    people,
+    incomes,
+    lines,
+    accounts,
+    settings,
+    purchase,
+    loan,
+    whatIfs,
+    reserve,
+    rules,
+    months,
+    netWorth,
+    monthEnds,
+    investing,
+    super: superSetting,
+    superPeople,
+    superBalances,
+    removed,
+  }
+}
+
+/** Whether a figure is in a range (inclusive). */
+const within = (v: number, r: { min: number; max: number }) => v >= r.min && v <= r.max
+
+/** The household's super setting (step 15b): inflation, blank or a fraction from −0.1 to 0.2. */
+function readSuper(r: Obj, at: string): StoredSuper {
+  const inflation = r.inflation === null ? null : num(r, 'inflation', at)
+  if (inflation !== null && !within(inflation, INFLATION_RANGE)) throw new FileProblem(`${at} › inflation should be a fraction from -0.1 to 0.2 (0.025 is 2.5%)`)
+  const { id, changed } = stamps(r, at)
+  return storedSuper(inflation, changed, id)
+}
+
+/** A person's super settings (step 15b): each box blank or in its range (SUPER_RANGES); the month of birth a month from 1900. */
+function readSuperPerson(r: Obj, at: string, person: string): StoredSuperPerson {
+  if (r.born !== null && (!isMonth(r.born) || r.born < '1900-01')) throw new FileProblem(`${at} › born should be a month (YYYY-MM) from 1900`)
+  const s = { born: r.born as string | null } as SuperSettings
+  for (const key of Object.keys(SUPER_RANGES) as (keyof typeof SUPER_RANGES)[]) {
+    const range = SUPER_RANGES[key]
+    if (r[key] === null) {
+      s[key] = null
+      continue
+    }
+    const v = key === 'retireAge' ? whole(r, key, at, range.min, range.max) : num(r, key, at)
+    if (!within(v, range)) throw new FileProblem(`${at} › ${key} should be from ${range.min} to ${range.max}`)
+    s[key] = v
+  }
+  const { id, changed } = stamps(r, at)
+  return storedSuperPerson(person, s, id, changed)
 }
 
 /** Investing's boxes (step 15): each blank (null) or a figure: the return a fraction from −0.99 to 1 (the workbook's range), the monthly amount from 0. */
@@ -787,9 +907,13 @@ export function cantRemove(b: BudgetFile, key: ListKey, id: string): string | nu
     ...b.incomes.filter((i) => i.owner === id).map(() => 'income'),
     ...b.accounts.filter((a) => a.owner === id).map(() => 'account'),
   ]
-  if (owns.length === 0) return null
   const name = b.people.find((p) => p.id === id)?.name ?? 'This person'
-  return `${name} still owns ${owns.length} ${owns.length === 1 ? 'thing' : 'things'} (budget lines, income or accounts): remove them, or make them Shared or Riley's, first`
+  const balances = b.superBalances.filter((s) => s.person === id).length
+  if (owns.length > 0) {
+    return `${name} still owns ${owns.length} ${owns.length === 1 ? 'thing' : 'things'} (budget lines, income or accounts): remove them, or make them Shared or Riley's, first`
+  }
+  if (balances > 0) return `${name} still has ${balances} super ${balances === 1 ? 'balance' : 'balances'}: delete ${balances === 1 ? 'it' : 'them'} on the Super page first`
+  return null
 }
 
 /**
@@ -798,13 +922,21 @@ export function cantRemove(b: BudgetFile, key: ListKey, id: string): string | nu
  * The transactions are in their own files, so App does their part (step 6): a
  * removed line's transactions go back to Not sorted (unsortLine, after the
  * line's dialog says how many), and an account with any is refused (inAccount).
+ * A person's super settings go with them, onto the removed list too (D110).
  */
 export function removeRecord(b: BudgetFile, key: ListKey, id: string, now: string): BudgetFile {
   const records = b[key] as { id: string }[]
   if (!records.some((r) => r.id === id)) throw new Error(`No ${key} record has the id ${id}`)
   const why = cantRemove(b, key, id)
   if (why) throw new Error(why)
-  return { ...b, [key]: records.filter((r) => r.id !== id), removed: [...b.removed, { id, list: key, changed: now }] }
+  const removed = { ...b, [key]: records.filter((r) => r.id !== id), removed: [...b.removed, { id, list: key, changed: now }] }
+  if (key !== 'people') return removed
+  const settings = b.superPeople.filter((s) => s.person === id)
+  return {
+    ...removed,
+    superPeople: b.superPeople.filter((s) => s.person !== id),
+    removed: [...removed.removed, ...settings.map((s) => ({ id: s.id, list: 'superPeople' as const, changed: now }))],
+  }
 }
 
 /** The second person (D16, D24): there's Riley and at most one more. */

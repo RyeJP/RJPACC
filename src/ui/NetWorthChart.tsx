@@ -29,13 +29,13 @@ export interface ChartPoint {
 }
 
 /** Days since 1970, to place points by date. */
-const day = (date: string) => {
+export const day = (date: string) => {
   const [y, m, d] = date.split('-').map(Number)
   return Date.UTC(y, m - 1, d) / 86_400_000
 }
 
 /** "$170k", "−$5k", "$1.2m", "$800". */
-function short(v: number): string {
+export function short(v: number): string {
   const sign = v < 0 ? '−' : ''
   const a = Math.abs(v)
   if (a >= 1_000_000) return `${sign}$${Number((a / 1_000_000).toFixed(2))}m`

@@ -213,6 +213,65 @@ export interface InvestingInputs {
 /** Both blank. */
 export const NO_INVESTING: InvestingInputs = { annualReturn: null, monthly: null }
 
+/**
+ * A person's super settings (step 15b, D105): what their projection works
+ * from. Each may be blank (null): a blank amount or rate counts as 0, as
+ * Investing's boxes do (D103); without a month of birth or a retirement age
+ * there's no projection. Rates are fractions (0.12 is 12%).
+ */
+export interface SuperSettings {
+  /** The month of birth, YYYY-MM. */
+  born: string | null
+  /** The age the projection runs to, in whole years. */
+  retireAge: number | null
+  /** Salary before tax, a year, without super: what the employer's rate is paid on. */
+  salary: number | null
+  /** The employer's contributions as a share of salary (the super guarantee is 12% since 1 July 2025). */
+  employerRate: number | null
+  /** Salary sacrifice, a year: before-tax pay put into super, taxed 15% in the fund as the employer's is. */
+  salarySacrifice: number | null
+  /** Your own contributions from after-tax pay, a year: not taxed again going in. */
+  afterTax: number | null
+  /** Fixed fees and insurance premiums taken from the balance, a year. */
+  fees: number | null
+  /** The return after investment fees and tax, a year: −0.99 to 1. */
+  annualReturn: number | null
+  /** How much the salary rises each year: −0.2 to 0.2. */
+  salaryGrowth: number | null
+}
+
+/** The retirement age a person's settings start with (D105): the Age Pension age. */
+export const SUPER_RETIRE_AGE = 67
+/** The employer rate a person's settings start with (D105): the super guarantee since 1 July 2025. */
+export const SUPER_GUARANTEE = 0.12
+/** The inflation the household's super settings start with (D107): the middle of the Reserve Bank's 2–3% target. */
+export const SUPER_INFLATION = 0.025
+/** The tax the fund takes from concessional (before-tax) contributions: the employer's and salary sacrifice. */
+export const CONTRIBUTIONS_TAX = 0.15
+
+/** A person's settings before any is typed: retirement age and employer rate filled in, the rest blank (D105). */
+export const NEW_SUPER_SETTINGS: SuperSettings = {
+  born: null,
+  retireAge: SUPER_RETIRE_AGE,
+  salary: null,
+  employerRate: SUPER_GUARANTEE,
+  salarySacrifice: null,
+  afterTax: null,
+  fees: null,
+  annualReturn: null,
+  salaryGrowth: null,
+}
+
+/** A person's super balance on a date, from the fund's statement or app (step 15b, D104). */
+export interface SuperBalance {
+  id: string
+  /** The person's ID. */
+  person: string
+  /** YYYY-MM-DD. */
+  date: string
+  amount: number
+}
+
 /** A month-end row's six balances, in the NetWorth sheet's column order (B to G). */
 export const BALANCE_KEYS = ['property', 'loan', 'cash', 'etfs', 'super', 'otherDebts'] as const
 export type BalanceKey = (typeof BALANCE_KEYS)[number]

@@ -38,6 +38,8 @@ export interface MonthEndDialogProps {
   month: string
   /** What a new one's boxes start with, for a month (D96). */
   suggest: (month: string) => Balances
+  /** For a new one, where its Super comes from (D108), for a month; null if from the row before. */
+  superNote?: (month: string) => string | null
   /** The data's own check (monthEndProblems), with the row's ID. */
   problemsOf: (fields: MonthEndFields) => MonthEndProblems
   /** Today, YYYY-MM-DD: no month after this one. */
@@ -62,7 +64,7 @@ function readBoxes(keys: readonly BalanceKey[], text: (k: BalanceKey) => string)
   return { values, problems }
 }
 
-export function MonthEndDialog({ row, month: suggestedMonth, suggest, problemsOf, today, onSave, onRemove, onClose }: MonthEndDialogProps) {
+export function MonthEndDialog({ row, month: suggestedMonth, suggest, superNote, problemsOf, today, onSave, onRemove, onClose }: MonthEndDialogProps) {
   const [month, setMonth] = useState(row?.month ?? suggestedMonth)
   // A new row's untouched boxes follow the suggestion for the month chosen; an opened row's start as it is.
   const [texts, setTexts] = useState<Texts>(row ? Object.fromEntries(BALANCE_KEYS.map((k) => [k, amountText(row[k])])) : {})
@@ -80,6 +82,8 @@ export function MonthEndDialog({ row, month: suggestedMonth, suggest, problemsOf
   const failing = Object.keys(problems).length > 0
   const e = equity(fields)
   const n = netWorth(fields)
+  // Where an untouched Super box's figure comes from (D108), while it shows the suggestion.
+  const fromSuper = !row && superNote && texts.super === undefined ? superNote(isMonth(month) ? month : suggestedMonth) : null
 
   const save = () => {
     setTried(true)
@@ -162,6 +166,7 @@ export function MonthEndDialog({ row, month: suggestedMonth, suggest, problemsOf
             numeric
           />
         ))}
+        {fromSuper && <p className="sub wide">{fromSuper}</p>}
         {BALANCE_KEYS.filter((k) => BALANCE_HINTS[k]).map((k) => (
           <p key={k} className="sub wide">
             {BALANCE_NAMES[k]}: {BALANCE_HINTS[k]}

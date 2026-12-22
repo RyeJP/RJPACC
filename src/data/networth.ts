@@ -8,6 +8,7 @@ import { monthEndDay, scheduledAtMonthEnd, type BudgetFigures } from '../engine'
 import { BALANCE_KEYS, type BalanceKey, type Balances, type NetWorthInputs, type SettlementBalances } from '../engine/types'
 import { addRecord, changeRecord, netWorthBlank, netWorthOf, newId, removeRecord, storedMonthEnd, storedNetWorth } from './budget-file'
 import { isMonth } from './check'
+import { superSumAt } from './superannuation'
 import type { BudgetFile, StoredMonthEnd } from './types'
 
 /** A month-end's own fields, as the dialog gives them. */
@@ -131,20 +132,50 @@ export function suggestedMonth(b: BudgetFile, settledOn: string | null, today: s
  * there; the loan, once settled, as scheduled at the month's end (no extras),
  * where the schedule reaches; each to the cent. Nothing before the first row:
  * every box blank.
+ *
+ * Super, given the budget (step 15b, D108): from the Super page when it
+ * has something newer than the row before (suggestedSuper); else the row
+ * before's, as the other boxes.
  */
-export function suggestedBalances(month: string, figures: BudgetFigures): Balances {
-  const end = monthEndDay(month)
-  // By the month's end (a settlement on its last day counts), and not a row for the month itself (one being added has none: it would be a second).
-  const before = figures.netWorth.rows.filter((r) => !r.estimated && !(r.kind === 'month-end' && r.month === month) && r.date !== null && r.date <= end).at(-1)
+export function suggestedBalances(month: string, figures: BudgetFigures, b?: BudgetFile): Balances {
+  const before = rowBefore(month, figures)
   const base: Balances = before ? { ...before.balances } : { property: null, loan: null, cash: null, etfs: null, super: null, otherDebts: null }
   const loan = figures.loan
   if (loan.settled && loan.date !== null && month >= loan.date.slice(0, 7)) {
     const scheduled = scheduledAtMonthEnd(figures.schedule, month)
     if (scheduled !== null) base.loan = scheduled
   }
+  const fromSuper = b ? suggestedSuper(month, figures, b) : null
+  if (fromSuper !== null) base.super = fromSuper.total
   // To the cent, as a box takes it: the schedule's balance isn't rounded (D42), nor is a workbook's figure.
   for (const k of BALANCE_KEYS) if (base[k] !== null) base[k] = Math.round(base[k]! * 100) / 100
   return base
+}
+
+/** The row a new month-end starts from (D96): the last by the month's end (a settlement on its last day counts), not a row for the month itself. */
+function rowBefore(month: string, figures: BudgetFigures) {
+  const end = monthEndDay(month)
+  // A row for the month itself is left out: one being added has none (it would be a second).
+  return figures.netWorth.rows.filter((r) => !r.estimated && !(r.kind === 'month-end' && r.month === month) && r.date !== null && r.date <= end).at(-1)
+}
+
+/**
+ * A new month-end's Super from the Super page (step 15b, D108): each
+ * person's newest balance by the month's end, added up. Only when it says
+ * more than the row before: everyone who has any balance on the Super page
+ * has one by then (so it isn't one person's super standing for two), and the
+ * newest of them is after the row before (so an old balance doesn't replace a
+ * newer figure typed there); or the row before has no Super. Null otherwise.
+ */
+export function suggestedSuper(month: string, figures: BudgetFigures, b: BudgetFile): ReturnType<typeof superSumAt> {
+  const sum = superSumAt(b, monthEndDay(month))
+  if (sum === null) return null
+  const tracked = b.people.filter((p) => b.superBalances.some((s) => s.person === p.id))
+  if (sum.parts.length < tracked.length) return null
+  const before = rowBefore(month, figures)
+  if (!before || before.balances.super === null) return sum
+  const newest = sum.parts.reduce((d, p) => (p.balance.date > d ? p.balance.date : d), '')
+  return newest > before.date! ? sum : null
 }
 
 /** Whether the page offers the workbook's NetWorth sheet (D98): not yet offered, and nothing typed in. */

@@ -1,5 +1,5 @@
 // The window: the side menu with the pages (design §11), and the page chosen.
-// Plain React state, no router: the app has one window and ten pages, Purchase
+// Plain React state, no router: the app has one window and eleven pages, Purchase
 // among them only until settlement (D77).
 //
 // Since step 3 it holds the budget loaded from budget.json (src/data/load.ts)
@@ -20,6 +20,8 @@
 // the estimates, and records, changes and takes away the settlement (D78, D79).
 // Since step 12 it shows Loan and what-ifs and changes the loan's what-if.
 // Since step 14 it shows Net worth, and adds, changes and removes month-ends.
+// Since step 15 it shows Investing; since step 15b, Super, with the Household /
+// person view, and adds, changes and removes each person's super balances.
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -50,6 +52,7 @@ import { bringInInvesting, changeInvesting, declineInvestingOffer } from '../dat
 import { addMonthEnd, bringInNetWorth, changeMonthEnd, changeSettlementBalances, declineNetWorthOffer, removeMonthEnd } from '../data/networth'
 import { changePurchase, changeSettlement, purchasePageShown, settle, showPurchasePage, unsettle } from '../data/purchase'
 import { addEntry, changeEntry, removeEntry } from '../data/reserve'
+import { addSuperBalance, changeInflation, changeSuperBalance, changeSuperSetting, removeSuperBalance } from '../data/superannuation'
 import { createSaver, type Saver, type SaveState } from '../data/saver'
 import type { Store } from '../data/store'
 import { localDate, pretendDate, setPretendDate } from '../data/today'
@@ -80,6 +83,7 @@ import { Investing, type InvestingEdits } from './Investing'
 import { PAGES, type PageId } from './pages'
 import { Purchase, type PurchaseEdits } from './Purchase'
 import { Settings } from './Settings'
+import { Super, type SuperEdits } from './Super'
 import { ING_ORANGE } from './SettingsAccounts'
 import { HOUSEHOLD, viewOf, ViewSwitch, type ViewId } from './Switch'
 import { applyTheme, type Theme } from './theme'
@@ -503,6 +507,13 @@ export function App({
     onGoToMoneyOrder: () => setCurrent('money-order'),
     onGoToNetWorth: () => setCurrent('net-worth'),
   }
+  // Super (step 15b): each person's settings and balances, and the household's inflation.
+  const superEdits: SuperEdits = {
+    onSetting: (person, box, value) => void update((b, now) => changeSuperSetting(b, person, box, value, today, now)),
+    onInflation: (value) => void update((b, now) => changeInflation(b, value, now)),
+    onSaveBalance: (id, fields) => update((b, now) => (id ? changeSuperBalance(b, id, fields, today, now) : addSuperBalance(b, fields, today, now))),
+    onRemoveBalance: (id) => void update((b, now) => removeSuperBalance(b, id, now)),
+  }
   const refusedYears = Object.entries(years).filter((e): e is [string, { ok: false; problem: string }] => !e[1].ok)
   const failedYears = Object.entries(yearSaves).filter((e): e is [string, { state: 'failed'; problem: string }] => e[1].state === 'failed')
 
@@ -618,7 +629,7 @@ export function App({
         )}
         <div className="page-head">
           <h1>{title}</h1>
-          {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
+          {budget && (page.id === 'month' || page.id === 'budget' || page.id === 'tracking' || page.id === 'bills' || page.id === 'super') && <ViewSwitch people={budget.people} view={view} onView={setViewId} />}
         </div>
         {(page.id === 'month' || page.id === 'budget' || page.id === 'money-order' || page.id === 'purchase' || page.id === 'loan' || page.id === 'net-worth' || page.id === 'investing') &&
         figures?.ok === false ? (
@@ -640,6 +651,8 @@ export function App({
           <NetWorth budget={budget!} figures={figures.figures} today={today} edits={netWorthEdits} />
         ) : shows('investing') && figures?.ok ? (
           <Investing budget={budget!} figures={figures.figures} today={today} edits={investingEdits} />
+        ) : page.id === 'super' && budget ? (
+          <Super budget={budget} today={today} view={view} edits={superEdits} />
         ) : page.id === 'purchase' && budget && figures?.ok ? (
           <Purchase budget={budget} figures={figures.figures} today={today} edits={purchaseEdits} />
         ) : page.id === 'budget' && budget && figures?.ok ? (

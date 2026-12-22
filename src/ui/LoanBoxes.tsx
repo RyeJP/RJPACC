@@ -5,11 +5,11 @@ import { useEffect, useState } from 'react'
 import { percentToRate, rateToPercent } from '../data/purchase'
 import { amountText, parseAmount } from './money'
 
-export type BoxKind = 'amount' | 'months' | 'points' | 'percent'
+export type BoxKind = 'amount' | 'months' | 'years' | 'points' | 'percent'
 
 /**
  * A box saved when you leave it or press Enter, not on every key. Blank stays
- * blank (null). An amount in dollars, a whole number of months, a rate
+ * blank (null). An amount in dollars, a whole number of months or years, a rate
  * change in percentage points (kept as a fraction: +1 point is 0.01), or a
  * rate in percent (kept as a fraction too: 6.25% is 0.0625). In a
  * table, the label is for screen readers only (`hideLabel`).
@@ -50,7 +50,7 @@ export function Box({
       <input
         id={id}
         className={`input amount${hideLabel ? ' in-table' : ''}`}
-        inputMode={kind === 'months' ? 'numeric' : kind === 'points' || kind === 'percent' ? 'text' : 'decimal'}
+        inputMode={kind === 'months' || kind === 'years' ? 'numeric' : kind === 'points' || kind === 'percent' ? 'text' : 'decimal'}
         value={text}
         aria-invalid={problem !== null}
         aria-describedby={problem ? `${id}-problem` : hint ? `${id}-hint` : undefined}
@@ -99,6 +99,7 @@ export function readBox(text: string, kind: BoxKind): { ok: true; value: number 
   const t = text.trim()
   if (t === '') return { ok: true, value: null }
   if (kind === 'months') return /^\d+$/.test(t) ? { ok: true, value: Number(t) } : { ok: false, problem: 'A whole number of months, like 240' }
+  if (kind === 'years') return /^\d+$/.test(t) ? { ok: true, value: Number(t) } : { ok: false, problem: 'A whole number of years, like 67' }
   const points = /^([+\-−]?)(\d+(?:\.\d*)?|\.\d+)%?$/.exec(t.replace(/\s/g, ''))
   if (!points) return { ok: false, problem: kind === 'percent' ? 'A percentage, like 6.5' : 'Percentage points, like +1.5 or −0.25' }
   const n = Number(points[2])

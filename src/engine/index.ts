@@ -92,6 +92,16 @@ export {
   type Position,
   type ProjectionRow,
 } from './investing'
+export {
+  ageIn,
+  superProjection,
+  todaysDollars,
+  type SuperFirstMonth,
+  type SuperMonth,
+  type SuperProjection,
+  type SuperStart,
+  type SuperYearRow,
+} from './superannuation'
 export type { InvestmentCheck } from './cashflow'
 export type { FundingStatus } from './purchase'
 

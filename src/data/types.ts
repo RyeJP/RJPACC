@@ -8,7 +8,24 @@
 // later phone–PC sync needs to merge two copies record by record. The fields
 // beyond those are the engine's own (src/engine/types.ts), so the engine works
 // straight from the file (toInputs in budget-file.ts).
-import type { BudgetLine, Income, InvestingInputs, LoanWhatIf, MonthEnd, MonthPlan, Owner, Person, PurchaseInputs, ReserveMovement, Settings, Settlement, SettlementBalances, WhatIfs } from '../engine/types'
+import type {
+  BudgetLine,
+  Income,
+  InvestingInputs,
+  LoanWhatIf,
+  MonthEnd,
+  MonthPlan,
+  Owner,
+  Person,
+  PurchaseInputs,
+  ReserveMovement,
+  Settings,
+  Settlement,
+  SettlementBalances,
+  SuperBalance,
+  SuperSettings,
+  WhatIfs,
+} from '../engine/types'
 
 /**
  * The files' format number. A file with a higher number was written by a newer
@@ -128,6 +145,29 @@ export interface StoredInvesting extends InvestingInputs, Stamped {
 }
 
 /**
+ * The household's super setting (step 15b, D107): the inflation that turns a
+ * projection into today's dollars, as a fraction (0.025 is 2.5%); blank
+ * counts as 0. A file from before step 15b has none: read as 2.5%.
+ */
+export interface StoredSuper extends Stamped {
+  inflation: number | null
+}
+
+/**
+ * A person's super settings (step 15b, D105): one record per person, made the
+ * first time one is changed. A person without one has the starting settings
+ * (NEW_SUPER_SETTINGS: 67 and 12%, the rest blank), as a file from before
+ * step 15b does. Removing the person removes it (D110).
+ */
+export interface StoredSuperPerson extends SuperSettings, Stamped {
+  /** The person's ID. */
+  person: string
+}
+
+/** A person's super balance on a date (step 15b, D104): one per person per date. */
+export type StoredSuperBalance = SuperBalance & Stamped
+
+/**
  * What a sorting rule can sort a transaction as: anything but Not sorted
  * (design §4; Mortgage since step 8, D66; ETF contribution and Extra repayment
  * since step 10, D73).
@@ -159,7 +199,7 @@ export interface ClosedMonth extends Stamped, MonthPlan {
 }
 
 /** The lists of records in budget.json. */
-export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months', 'monthEnds'] as const
+export const LISTS = ['people', 'incomes', 'lines', 'accounts', 'reserve', 'rules', 'months', 'monthEnds', 'superPeople', 'superBalances'] as const
 export type ListKey = (typeof LISTS)[number]
 
 /**
@@ -198,6 +238,12 @@ export interface BudgetFile {
   monthEnds: StoredMonthEnd[]
   /** The Investing sheet's return and monthly amount, and the page's offer (step 15). */
   investing: StoredInvesting
+  /** The household's super setting, inflation (step 15b). */
+  super: StoredSuper
+  /** Each person's super settings (step 15b), at most one per person. A file from before step 15b has none: read as empty. */
+  superPeople: StoredSuperPerson[]
+  /** The people's super balances (step 15b), in the order they were added. A file from before step 15b has none: read as empty. */
+  superBalances: StoredSuperBalance[]
   /** Records removed, oldest first (D52). A file from before step 5 has none: read as empty. */
   removed: Removed[]
 }

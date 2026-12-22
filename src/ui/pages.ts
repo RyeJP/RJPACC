@@ -6,7 +6,8 @@
 // Money order (step 10). Purchase (step 11, D77) is in the menu until
 // settlement, and after it only when shown again (App, purchasePageShown).
 // Loan and what-ifs has the loan schedule and redraw (step 12), and the rates
-// and levies (step 13). Net worth is built in step 14, Investing in step 15.
+// and levies (step 13). Net worth is built in step 14, Investing in step 15,
+// and Super in step 15b.
 
 export type PageId =
   | 'month'
@@ -18,6 +19,7 @@ export type PageId =
   | 'loan'
   | 'net-worth'
   | 'investing'
+  | 'super'
   | 'settings'
 
 export type Page = { id: PageId; name: string; builtIn: string }
@@ -32,5 +34,6 @@ export const PAGES: readonly Page[] = [
   { id: 'loan', name: 'Loan and what-ifs', builtIn: 'steps 12 and 13' },
   { id: 'net-worth', name: 'Net worth', builtIn: 'step 14' },
   { id: 'investing', name: 'Investing', builtIn: 'step 15' },
+  { id: 'super', name: 'Super', builtIn: 'step 15b' },
   { id: 'settings', name: 'Settings', builtIn: 'steps 3 to 11' },
 ]

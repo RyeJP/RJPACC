@@ -109,6 +109,13 @@
 | D101 | The Investing page is the canvas's board with the workbook's two plan columns: a "Not yet" banner while the… | [§29](02-discovery-log.md) |
 | D102 | Investing's two tables are in whole dollars, as the canvas's board has them, not to the cent (amends D55 for… | [§29](02-discovery-log.md) |
 | D103 | Claude's proposals, agreed with the plan: budget.json gains `investing` (the return and monthly amount, each… | [§29](02-discovery-log.md) |
+| D104 | Super tracks each person's balance on a date, typed from the fund's statement or app: any day up to today,… | [§30](02-discovery-log.md) |
+| D105 | Each person's projection is salary-based, from their own settings: month of birth, retirement age (67 to… | [§30](02-discovery-log.md) |
+| D106 | Super has its own page, after Investing. "Projections for years going forward" means super only in this step;… | [§30](02-discovery-log.md) |
+| D107 | Projections show today's dollars, with the figure then beside each (the headline, the table and the chart).… | [§30](02-discovery-log.md) |
+| D108 | Net worth keeps one Super figure (D97 settled). "Add a month-end" starts its Super box from the Super page:… | [§30](02-discovery-log.md) |
+| D109 | The page has a chart for each person: the balances as dots, the projection to retirement as a line in the… | [§30](02-discovery-log.md) |
+| D110 | Claude's proposals, agreed with the plan | [§30](02-discovery-log.md) |
 
 ## Log sections
 
@@ -143,3 +150,4 @@
 | 27 | Step 13, interest rates and strata levies | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 28 | Step 14, net worth | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
 | 29 | Step 15, ETF projections | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |
+| 30 | Step 15b, superannuation | 2026-12-22 | [02-discovery-log.md](02-discovery-log.md) |

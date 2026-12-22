@@ -47,6 +47,7 @@ What's particular to this project, in plain words.
 - [The rate and levy what-ifs](#the-rate-and-levy-what-ifs)
 - [Net worth and equity, and a chart that doesn't start at 0](#net-worth-and-equity-and-a-chart-that-doesnt-start-at-0)
 - [ETF projections, and ETFs first or loan first](#etf-projections-and-etfs-first-or-loan-first)
+- [Super: the guarantee, the contributions tax, and today's dollars](#super-the-guarantee-the-contributions-tax-and-todays-dollars)
 <!-- /contents -->
 
 ## How Claude's rules files stack up
@@ -431,3 +432,23 @@ Added 2026-12-22 for step 15 (log §29).
 **Before and after settlement** (D100). Before settlement it's the workbook exactly: from settlement, with the purchase's estimated loan and repayment and the ETFs you'll have then. Once settled, the question becomes "from here, where should the next dollar go?", so it starts from today: what's owed now as the loan's schedule has it, the repayment you're paying (the bank's, or the lender's minimum if you typed one on Loan and what-ifs), and your ETFs at the newest month-end on Net worth. Month 1 is your next repayment's month, and each row's date is the last month of that period.
 
 **Not yet.** The banner at the top is the money order's investment check: until the reserve is full, the money order puts nothing into ETFs, so the "Plan now" column grows only what you already hold. The tables still work as what-ifs.
+
+## Super: the guarantee, the contributions tax, and today's dollars
+
+Added 2026-12-22 for step 15b (log §30).
+
+**What goes in.** Your employer must pay a share of your salary into your super fund: the *super guarantee*, 12% since 1 July 2025. It's on top of your salary, which is why the Super page asks for the salary *without* super. You can add more two ways. *Salary sacrifice* is before-tax pay your employer sends to super instead of to you. *Your own contributions* come from pay you've already been taxed on (a transfer from your bank account, say).
+
+**The 15% contributions tax.** The employer's contributions and salary sacrifice are *concessional*: they haven't been taxed as income, so the fund takes 15% as they arrive. For most people that's less than their own tax rate, which is the point of salary sacrifice. Your own after-tax contributions aren't taxed again. So $80,000 at 12% is $9,600 a year from the employer, of which $8,160 reaches your balance.
+
+**What comes out.** Funds charge two kinds of fee. *Investment fees* come out of the return, so they're inside the "return after fees and tax" you type. *Fixed fees* and *insurance premiums* (death, disability, income protection, if your fund has them on) come out of the balance as dollars: that's the "Fees and insurance, a year" box. The fund also pays tax on its earnings (up to 15%), which is also inside the return figure, as your fund's published returns usually are.
+
+**How it's worked out.** Month by month from your newest balance: the balance earns a month's return; a twelfth of the year's contributions goes in (less the 15% where it applies); a twelfth of the fees comes out. The salary rises by its growth each year. It stops in the month you turn the retirement age. With no salary growth this is exactly Excel's `FV`, the same sum Investing uses, and the tests hold it to that.
+
+**Today's dollars.** A dollar in 30 years buys less than a dollar now, because prices rise. So a projection of $1.6 million in 2057 says little on its own. *Today's dollars* divides it by the price rise from now until then: at 2.5% a year, prices in 30 years are 1.025³⁰, about 2.1 times today's, so $1.6 million then buys what about $760,000 does now. That's the figure the headline shows, with the "then" figure beside it (what the statement would say). The inflation is a setting: 2.5% is the middle of the Reserve Bank's 2–3% target. Fund calculators show today's dollars too, though some shrink by wage growth instead (a bit more than inflation), which makes their figure a little lower.
+
+**Why it won't match a fund's calculator exactly.** Each calculator makes its own small choices: when in the month or year contributions go in, when the salary rises, how insurance is charged as you get older, the inflation or wage growth it divides by, and the return it assumes for your option. RJPACC's are written above, so a gap can be traced. A few per cent is normal; a big gap means a figure is typed differently in the two.
+
+**What isn't counted.** The *concessional cap* is a yearly limit on the employer's contributions and salary sacrifice together; amounts over it are taxed at your own rate. *Division 293* is an extra 15% on concessional contributions when income is high. Neither is in the projection, nor is drawing super down after you retire. They're on the list for later (`04-open-questions.md`).
+
+**Net worth's Super box.** Net worth keeps one Super figure for the household, as the spreadsheet did. When you add a month-end, it starts from the people's newest balances on the Super page added up, so you type each statement once. It does this only when that's newer than the row before and covers everyone who has super balances; otherwise it starts from the row before, like the other boxes.

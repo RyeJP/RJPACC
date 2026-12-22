@@ -9,7 +9,7 @@
 // as scheduled (D96); a row opens its own. While nothing's typed in, the page
 // offers once to bring in the workbook's NetWorth sheet (D49, D98).
 import { useRef, useState } from 'react'
-import { monthEndProblems, monthWords, offersNetWorth, settlementProblems, suggestedBalances, suggestedMonth, type MonthEndFields } from '../data/networth'
+import { monthEndProblems, monthWords, offersNetWorth, settlementProblems, suggestedBalances, suggestedMonth, suggestedSuper, type MonthEndFields } from '../data/networth'
 import type { BudgetFile, StoredMonthEnd } from '../data/types'
 import type { BudgetFigures, NetWorthRow } from '../engine'
 import { BALANCE_KEYS, type NetWorthInputs, type SettlementBalances } from '../engine/types'
@@ -76,7 +76,8 @@ export function NetWorth({ budget, figures, today, edits }: NetWorthProps) {
           key={open === 'new' ? 'new' : open.id}
           row={open === 'new' ? null : open}
           month={suggestedMonth(budget, loan.settled ? loan.date : null, today)}
-          suggest={(month) => suggestedBalances(month, figures)}
+          suggest={(month) => suggestedBalances(month, figures, budget)}
+          superNote={(month) => superNote(budget, figures, month)}
           problemsOf={(fields) => monthEndProblems(fields, budget, today, open === 'new' ? null : open.id)}
           today={today}
           onSave={(fields) => {
@@ -105,6 +106,18 @@ export function NetWorth({ budget, figures, today, edits }: NetWorthProps) {
       )}
     </>
   )
+}
+
+/**
+ * Where a new month-end's Super comes from (D108): "Super starts from Riley's
+ * balance on 15 Mar 2027 on the Super page."; null when it starts from the
+ * row before, as the other boxes (suggestedSuper).
+ */
+function superNote(b: BudgetFile, figures: BudgetFigures, month: string): string | null {
+  const sum = suggestedSuper(month, figures, b)
+  if (sum === null) return null
+  const parts = sum.parts.map((p) => `${b.people.find((x) => x.id === p.person)?.name ?? 'Someone'}’s balance on ${showDate(p.balance.date)}`)
+  return `Super starts from ${listWords(parts)} on the Super page${sum.parts.length > 1 ? ', added up' : ''}.`
 }
 
 /** "since the end of February 2027", "since settlement". */

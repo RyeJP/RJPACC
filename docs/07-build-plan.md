@@ -25,7 +25,7 @@ The real workbook and ING exports are read only on Riley's PC, and only in steps
 | 13 | Interest rates and strata levies; built 2026-12-22 (D89–D93) | 4 |
 | 14 | Net worth; built 2026-12-22 (D94–D99) | 5 |
 | 15 | ETF projections; built 2026-12-22 (D100–D103) | 6 |
-| 15b | Superannuation: tracking and projections; added 2026-12-21 (D81) | 5, 6 |
+| 15b | Superannuation: tracking and projections; added 2026-12-21 (D81), built 2026-12-22 (D104–D110) | 5, 6 |
 | 16 | Installer and first release | n/a |
 
 ## Step 0a: The look (high)
@@ -153,6 +153,7 @@ Projections at 5, 10, 20 and 30 years; ETFs first versus loan first. Investing's
 Added 2026-12-21 at Riley's request (D81, log §22): "We also need to add tracking for superannuation and projections for years going forward." The workbook has no super sheet beyond NetWorth's month-end super balance, so this step starts with a short discovery of its own when it's planned (Q23): what's tracked for each person (D24, D27), whether balances from the fund's statements, contributions (employer, salary sacrifice, your own), fees and returns; how far ahead the projections go and on what assumptions (return, contributions, fees, tax inside super), with Riley's own figures as settings; where it lives (its own page, or on Net worth or Investing); and whether "projections for years going forward" covers super only or the household's whole position year by year (net worth, the loan, ETFs and super together).
 - **Tested:** the projection maths on made-up figures, worked by hand (there's no workbook sheet to match), and the tracking's editing logic.
 - **Riley tries:** enters a super statement for each person, and checks a projection against the fund's own calculator.
+- **Built 2026-12-22** (log §30): `src\engine\superannuation.ts`, `src\data\superannuation.ts`, `src\ui\Super.tsx`, `SuperChart.tsx`, `SuperBalanceDialog.tsx`, and changes to `budget.json`, Net worth's Add a month-end and the people's removal. Discovery (Q23): balances only, typed from the fund's statement (D104); a salary-based projection from each person's own settings (D105); its own page, super only, the household's whole position later (D106); today's dollars with the figure then, inflation a setting (D107); Net worth's Add a month-end starting Super from the people's balances when they say more than the row before (D108); a chart per person (D109); the maths month by month, exactly Excel's FV with no salary growth, year by year to each birthday, `super`, `superPeople` and `superBalances` in `budget.json` with the format number kept (D110).
 
 ## Step 16: Installer and first release (medium)
 
@@ -161,4 +162,4 @@ Built with the `fja-release` skill: version, checks, the installer, recorded. Ri
 
 ## After the first version
 
-The phone version and sync (D4, D13), splitting shared costs when a partner joins (D30): each starts with discovery of its own.
+The phone version and sync (D4, D13), splitting shared costs when a partner joins (D30), and the household's whole position projected year by year (the home's value, the loan, ETFs and super together; D106): each starts with discovery of its own.
